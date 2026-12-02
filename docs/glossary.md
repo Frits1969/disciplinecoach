@@ -1,49 +1,359 @@
-# Glossary
+# DisciplineCoach Glossary
 
-## Discipline
-
-A discipline represents a domain, specialisation, field of interest, area of expertise, activity, community or subject area.
-
-Examples include:
-
-- Badminton
-- Football
-- Music
-- First Aid
-- Leadership
-- Languages
-- Project Management
-
-A discipline is the central organising concept within DisciplineCoach.
-
-A discipline contains shared data and translated data.
+## Version 0.1.6
 
 ---
 
-## Discipline ID
+# Introduction
 
-The unique identifier of a discipline.
+This glossary defines the most important terms used within DisciplineCoach.
+
+The purpose of this document is to ensure consistent terminology throughout:
+
+- Source code
+- Database structure
+- Documentation
+- User interface
+- Future development
+
+---
+
+# A
+
+## Active Membership
+
+A membership that connects a user to a discipline.
+
+Example:
+
+```text
+User John
+↓
+Gymnastics
+```
+
+The connection is stored in:
+
+```text
+#__dc_discipline_memberships
+```
+
+---
+
+## Alias
+
+A language-specific, SEO-friendly identifier for a discipline.
+
+Example:
+
+```text
+Title : Gymnastics
+Alias : gymnastics
+```
+
+Aliases must be unique within the same language.
+
+---
+
+## Approved Request
+
+A discipline request that has been accepted by an administrator.
+
+Status value:
+
+```text
+approved
+```
+
+An approved request may automatically:
+
+- Create a discipline
+- Create a membership
+- Assign moderator privileges
+- Link the request to the discipline
+
+---
+
+# D
+
+## Dashboard
+
+The administrator start page of DisciplineCoach.
+
+Provides access to:
+
+- Disciplines
+- Memberships
+- Requests
+- Statistics
+
+Additional dashboard information will be introduced in later releases.
+
+---
+
+## Discipline
+
+A discipline represents an activity within the system.
+
+Examples:
+
+```text
+Gymnastics
+Football
+Judo
+Swimming
+```
+
+Disciplines are multilingual and can contain:
+
+- Translations
+- Memberships
+- Moderators
+
+---
+
+## Discipline Membership
+
+The relationship between:
+
+```text
+User
+↓
+Discipline
+```
 
 Stored in:
 
 ```text
-#__dc_disciplines.id
+#__dc_discipline_memberships
 ```
-
-Every discipline translation and membership ultimately refers to a discipline ID.
 
 ---
 
+## Discipline Request
+
+A request submitted by a user for a discipline that does not yet exist.
+
+A request contains:
+
+- Requested discipline name
+- Request explanation
+- Moderator preference
+
+Stored in:
+
+```text
+#__dc_discipline_requests
+```
+
+---
+
+## Discipline Translation
+
+Language-specific information belonging to a discipline.
+
+Examples:
+
+```text
+Title
+Alias
+```
+
+Stored in:
+
+```text
+#__dc_disciplines_lang
+```
+
+---
+
+# F
+
+## Frontend
+
+The public Joomla site visible to users.
+
+Examples:
+
+```text
+Discipline Selection
+Discipline Request Form
+Personal Membership Views
+```
+
+---
+
+# M
+
+## Membership
+
+The connection between a user and a discipline.
+
+Characteristics:
+
+```text
+A user can belong to multiple disciplines.
+
+A discipline can have multiple users.
+```
+
+---
+
+## Moderator
+
+A user with elevated permissions within a discipline.
+
+Moderators are stored as memberships with:
+
+```text
+is_moderator = 1
+```
+
+---
+
+## Moderator Assignment
+
+The process of assigning moderator rights to a membership.
+
+This can happen:
+
+```text
+Automatically
+```
+
+during request approval.
+
+Or:
+
+```text
+Manually
+```
+
+through future administration tools.
+
+---
+
+## Multilingual Discipline
+
+A discipline that has information available in multiple languages.
+
+Example:
+
+```text
+nl-NL
+Turnen
+```
+
+```text
+en-GB
+Gymnastics
+```
+
+---
+
+# P
+
+## Pending Request
+
+A request awaiting administrator review.
+
+Status value:
+
+```text
+pending
+```
+
+Administrators may:
+
+- Approve
+- Reject
+
+or:
+
+- Return the request to pending
+
+---
+
+## Processed Date
+
+The date a request was handled by an administrator.
+
+Stored in:
+
+```text
+processed
+```
+
+---
+
+## Processed User
+
+The administrator who handled a request.
+
+Stored in:
+
+```text
+processed_by
+```
+
+---
+
+# R
+
+## Rejected Request
+
+A request that has been declined.
+
+Status value:
+
+```text
+rejected
+```
+
+Administrators may later return the request to:
+
+```text
+pending
+```
+
+if required.
+
+---
+
+## Request Workflow
+
+The complete process:
+
+```text
+Request
+↓
+Review
+↓
+Approve or Reject
+↓
+Discipline Creation
+↓
+Membership Creation
+↓
+Moderator Assignment
+```
+
+---
+
+# S
+
 ## Shared Discipline Data
 
-Data that applies to all translations of a discipline.
+Discipline data that is language-independent.
 
-Current shared fields:
+Examples:
 
-- Image
-- Publication state
-- Creation information
-- Modification information
+```text
+Image
+Published State
+Created Date
+Modified Date
+```
 
 Stored in:
 
@@ -53,438 +363,131 @@ Stored in:
 
 ---
 
-## Discipline Translation
+## Status
 
-Language-specific values belonging to a discipline.
+The current state of a request.
 
-Current translated fields:
-
-- Title
-- Alias
-
-Stored in:
+Possible values:
 
 ```text
-#__dc_disciplines_lang
+pending
+approved
+rejected
 ```
 
-Each translation belongs to exactly one discipline and one Joomla content language.
-
----
-
-## Translation Table
-
-A database table containing language-dependent information.
-
-Current DisciplineCoach translation table:
-
-```text
-#__dc_disciplines_lang
-```
-
----
-
-## Translation ID
-
-The unique identifier of a translation record.
-
-Stored in:
-
-```text
-#__dc_disciplines_lang.id
-```
-
-A translation ID identifies a translation record, not a discipline.
-
----
-
-## Language Code
-
-A Joomla content language code.
+Displayed to administrators in translated form.
 
 Examples:
 
 ```text
-nl-NL
-en-GB
-de-DE
+In behandeling
+Goedgekeurd
+Afgekeurd
 ```
 
 ---
 
-## Content Language
+# T
 
-A Joomla language used for multilingual website content.
+## Trainer
 
-DisciplineCoach uses published Joomla content languages to determine required discipline translations.
+A Joomla user who participates in one or more disciplines.
 
-A content language is different from the administrator interface language.
+A trainer may:
 
----
-
-## Interface Language
-
-The language used by Joomla and DisciplineCoach to display the user interface.
-
-Examples:
-
-- Buttons
-- Labels
-- Messages
-- Headings
-
-Interface translations are stored in language files.
+- Request disciplines
+- Join disciplines
+- Become a moderator
 
 ---
 
-## Default Site Language
+## Translation
 
-The primary language configured for the Joomla frontend.
+Language-specific content belonging to a discipline.
 
-DisciplineCoach uses this language whenever a default language must be determined.
-
----
-
-## Active Language
-
-The currently selected content language.
-
-The active language determines which translated discipline information is displayed or edited.
-
----
-
-## Language Tab
-
-A tab shown in the multilingual discipline editor.
-
-Each tab displays the discipline fields for one content language.
-
----
-
-## Title
-
-The translated name of a discipline.
-
-Examples:
+Includes:
 
 ```text
-nl-NL: Voetbal
-en-GB: Football
-de-DE: Fußball
+Title
+Alias
 ```
 
 ---
 
-## Alias
-
-A language-specific URL-safe version of a title.
-
-Examples:
-
-```text
-nl-NL: voetbal
-en-GB: football
-de-DE: fussball
-```
-
-Aliases must be unique within the same language.
-
----
-
-## Publication State
-
-Indicates whether a discipline is available for use.
-
-Values:
-
-```text
-0 = Unpublished
-1 = Published
-```
-
----
-
-## Discipline Image
-
-An image associated with a discipline.
-
-The image is shared by all language translations.
-
-Images are selected through Joomla Media Manager.
-
----
+# U
 
 ## User
 
-A Joomla user.
+A Joomla user account.
 
-DisciplineCoach uses Joomla user accounts and does not replace Joomla user management.
-
-Joomla remains responsible for:
-
-- Login
-- Logout
-- Registration
-- Password management
-- User profiles
-
----
-
-## Membership
-
-The relationship between a Joomla user and a discipline.
-
-A membership indicates that a user has selected or joined a discipline.
-
-A user may belong to multiple disciplines.
-
-A discipline may contain multiple users.
-
-Memberships are stored in:
+Users may become:
 
 ```text
-#__dc_discipline_memberships
+Trainer
+Moderator
+Administrator
 ```
+
+depending on their role inside DisciplineCoach.
 
 ---
 
-## Discipline Membership
+# V
 
-A single record connecting one Joomla user to one discipline.
+## Version 0.1.6
 
-Examples:
+The release that introduced:
+
+- Discipline request workflow
+- Request administration
+- Request details
+- Automatic membership creation
+- Automatic moderator assignment
+- Request-to-discipline linking
+- Processing audit information
+
+---
+
+# W
+
+## Wants Moderator
+
+A flag set by the requester indicating a desire to become moderator of the newly created discipline.
+
+Stored as:
 
 ```text
-User → Football
-User → Badminton
-User → Leadership
+wants_moderator
 ```
 
-A user may have multiple discipline memberships.
-
----
-
-## Membership Table
-
-The database table used to store discipline selections.
-
-Current table:
+within:
 
 ```text
-#__dc_discipline_memberships
+#__dc_discipline_requests
 ```
 
-The combination of:
+When approved:
 
 ```text
-user_id + discipline_id
+is_moderator = 1
 ```
 
-must be unique.
+is automatically assigned to the created membership.
 
 ---
 
-## Discipline Selection
+# Component
 
-The process by which an authenticated user selects one or more disciplines in the frontend.
+DisciplineCoach
 
-Selections are stored permanently and automatically restored.
+# Status
 
----
+Stable Release
 
-## Discipline Card
+# Version
 
-A visual representation of a discipline.
+0.1.6
 
-A discipline card currently contains:
+# Author
 
-- Discipline image
-- Discipline title
-
-The entire card acts as a selection control.
-
----
-
-## Selected Discipline
-
-A discipline currently chosen by a user.
-
-Selected disciplines use a highlighted visual appearance.
-
----
-
-## Unselected Discipline
-
-A discipline not currently chosen by a user.
-
-Unselected disciplines use a neutral visual appearance.
-
----
-
-## Coach
-
-A Joomla user who actively participates within one or more disciplines.
-
-Coach administration is planned for future versions.
-
----
-
-## Moderator
-
-A Joomla user with additional responsibilities within a specific discipline.
-
-Moderator privileges are discipline-specific and stored directly as an attribute (`is_moderator`) on the discipline membership record (`#__dc_discipline_memberships`).
-
-A moderator remains a normal discipline member with elevated permissions.
-
----
-
-## Clickable Rows
-
-An interactive user interface pattern where an entire table row acts as a button or link to open the corresponding record's edit view.
-
-DisciplineCoach uses `.dc-row-clickable` with hover background highlighting (`#e7f1ff`) and a pointer cursor across overview tables. The checkbox cell intercepts click events (`event.stopPropagation()`) so administrators can select items for bulk actions without triggering row navigation.
-
----
-
-## Super Administrator
-
-A Joomla Super Administrator.
-
-A Super Administrator can currently:
-
-- Manage disciplines
-- Manage translations
-- Manage memberships through administration functions as they become available
-
----
-
-## Discipline Request
-
-A future request submitted by a user when a required discipline does not exist.
-
-A Super Administrator will review the request and decide whether the discipline should be created.
-
----
-
-## Content
-
-Information belonging to a discipline.
-
-Future examples:
-
-- Exercises
-- Documents
-- Articles
-- Training plans
-- Certifications
-- Knowledge resources
-
----
-
-## Terminology
-
-The words displayed to users that describe component concepts.
-
-The component currently uses:
-
-- Discipline
-- Membership
-- Coach
-- Moderator
-
-Future versions may allow administrators to replace these labels.
-
-Examples:
-
-```text
-Discipline → Sport
-Discipline → Subject
-Discipline → Domain
-
-Coach → Trainer
-Coach → Instructor
-Coach → Teacher
-```
-
----
-
-## Database Transaction
-
-A database operation that either succeeds completely or fails completely.
-
-DisciplineCoach uses transactions when saving multilingual discipline information.
-
----
-
-## Foreign Key
-
-A database constraint connecting records in different tables.
-
-Examples:
-
-```text
-#__dc_disciplines_lang.discipline_id
-    ↓
-#__dc_disciplines.id
-```
-
-and
-
-```text
-#__dc_discipline_memberships.discipline_id
-    ↓
-#__dc_disciplines.id
-```
-
----
-
-## Cascading Deletion
-
-Database behaviour that automatically removes dependent records.
-
-Examples:
-
-Deleting a discipline automatically removes:
-
-- Discipline translations
-- Discipline memberships
-
----
-
-## Form Token
-
-A Joomla security token used to verify form submissions.
-
-Form tokens help prevent CSRF attacks.
-
----
-
-## Administrator Dashboard
-
-The central navigation page of DisciplineCoach.
-
-Current dashboard modules:
-
-- Disciplines
-- Coaches
-- Requests
-- Configuration
-
-The dashboard serves as the primary navigation hub for administrators.
-
----
-
-## Frontend
-
-The public Joomla site.
-
-Version 0.1.4 introduces frontend discipline selection for authenticated users.
-
----
-
-## Backend
-
-The Joomla administrator environment.
-
-The backend contains administrative functionality for managing disciplines and future component administration.
+Frits van Leeuwen

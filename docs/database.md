@@ -1,290 +1,419 @@
-# Database Design
+# DisciplineCoach Database Documentation
 
-## Current Status
+## Version 0.1.6
 
-The database structure for DisciplineCoach version 0.1.5 is implemented and operational.
+---
 
-The current schema contains three core entities:
+# Overview
+
+DisciplineCoach uses a relational database model designed for:
+
+- Multilingual disciplines
+- Trainer memberships
+- Moderator assignments
+- Discipline requests
+- Request processing workflows
+
+The database separates shared discipline data from language-specific content and stores all request history for auditing purposes.
+
+---
+
+# Database Tables
+
+## Core Tables
+
+```text
+#__dc_disciplines
+#__dc_disciplines_lang
+#__dc_discipline_memberships
+#__dc_discipline_requests
+```
+
+---
+
+# Table: #__dc_disciplines
+
+Stores the shared discipline information.
+
+## Purpose
+
+Contains data common to all languages.
+
+## Fields
+
+| Field | Type | Purpose |
+|---------|---------|---------|
+| id | INT | Primary key |
+| image | VARCHAR(255) | Discipline image |
+| published | TINYINT(1) | Published state |
+| created | DATETIME | Creation date |
+| created_by | INT | Creating user |
+| modified | DATETIME | Last modification date |
+| modified_by | INT | User that modified the record |
+
+## Example
+
+```text
+id           : 12
+image        : images/disciplines/turnen.jpg
+published    : 1
+created      : 2026-11-16 20:00:00
+created_by   : 541
+```
+
+---
+
+# Table: #__dc_disciplines_lang
+
+Stores multilingual discipline information.
+
+## Purpose
+
+Allows every discipline to have titles and aliases in multiple languages.
+
+## Fields
+
+| Field | Type | Purpose |
+|---------|---------|---------|
+| id | INT | Primary key |
+| discipline_id | INT | Linked discipline |
+| language | VARCHAR(10) | Joomla language code |
+| title | VARCHAR(255) | Discipline title |
+| alias | VARCHAR(255) | SEO alias |
+
+## Example
+
+```text
+discipline_id : 12
+language      : nl-NL
+title         : Turnen
+alias         : turnen
+```
+
+```text
+discipline_id : 12
+language      : en-GB
+title         : Gymnastics
+alias         : gymnastics
+```
+
+---
+
+# Table: #__dc_discipline_memberships
+
+Stores trainer memberships and moderator assignments.
+
+## Purpose
+
+Creates the relationship between users and disciplines.
+
+A user may belong to multiple disciplines.
+
+A discipline may contain multiple users.
+
+## Fields
+
+| Field | Type | Purpose |
+|---------|---------|---------|
+| id | INT | Primary key |
+| user_id | INT | Joomla user |
+| discipline_id | INT | Discipline |
+| is_moderator | TINYINT(1) | Moderator flag |
+| created | DATETIME | Creation date |
+
+## Example Member
+
+```text
+user_id        : 544
+discipline_id  : 12
+is_moderator   : 0
+```
+
+## Example Moderator
+
+```text
+user_id        : 544
+discipline_id  : 12
+is_moderator   : 1
+```
+
+---
+
+# Table: #__dc_discipline_requests
+
+Stores requests for disciplines that do not yet exist.
+
+## Purpose
+
+Allows trainers to request new disciplines from the frontend.
+
+Administrators can review and process these requests.
+
+Requests are never automatically removed and remain available for audit purposes.
+
+## Fields
+
+| Field | Type | Purpose |
+|---------|---------|---------|
+| id | INT | Primary key |
+| user_id | INT | Requesting trainer |
+| discipline_name | VARCHAR(255) | Requested discipline |
+| discipline_id | INT | Linked discipline after approval |
+| request_text | TEXT | Explanation |
+| wants_moderator | TINYINT(1) | Moderator request |
+| status | VARCHAR(20) | Request status |
+| requested | DATETIME | Submission date |
+| processed | DATETIME | Processing date |
+| processed_by | INT | Processing administrator |
+| remarks | TEXT | Internal remarks |
+
+## Status Values
+
+### Pending
+
+```text
+pending
+```
+
+Request is waiting for administrator review.
+
+### Approved
+
+```text
+approved
+```
+
+Request has been approved and linked to a discipline.
+
+### Rejected
+
+```text
+rejected
+```
+
+Request has been rejected.
+
+---
+
+# Request Workflow
+
+## Frontend
+
+Trainer submits:
+
+```text
+Discipline Name
+Moderator Request
+Explanation
+```
+
+Request is stored as:
+
+```text
+status = pending
+```
+
+---
+
+## Administrator
+
+Administrator reviews request.
+
+Available actions:
+
+```text
+Approve
+Reject
+Return to Pending
+```
+
+---
+
+## Approval Workflow
+
+```text
+Request
+↓
+Approve
+↓
+Discipline Form
+↓
+Save Discipline
+```
+
+Automatic processing:
+
+```text
+Create discipline
+↓
+Create membership
+↓
+Assign moderator (optional)
+↓
+Update request
+```
+
+---
+
+# Automatic Membership Creation
+
+When a request is approved and saved:
+
+```text
+Trainer
+↓
+Membership
+```
+
+is automatically created.
+
+Example:
+
+```text
+user_id       = 544
+discipline_id = 12
+```
+
+---
+
+# Automatic Moderator Assignment
+
+When:
+
+```text
+wants_moderator = 1
+```
+
+the created membership receives:
+
+```text
+is_moderator = 1
+```
+
+This automatically assigns moderator permissions for the newly created discipline.
+
+---
+
+# Request Linking
+
+When approval is completed:
+
+```text
+discipline_id
+```
+
+is written back to the request.
+
+Example:
+
+```text
+request_id    = 17
+discipline_id = 12
+```
+
+This creates a permanent relationship between the request and the created discipline.
+
+---
+
+# Audit Information
+
+All processed requests store:
+
+```text
+processed
+processed_by
+```
+
+Example:
+
+```text
+processed     = 2026-11-16 22:14:31
+processed_by  = 541
+```
+
+This allows complete auditing of request handling.
+
+---
+
+# Relationships
+
+## Discipline
+
+```text
+#__dc_disciplines
+        |
+        +---- #__dc_disciplines_lang
+        |
+        +---- #__dc_discipline_memberships
+```
+
+---
+
+## Trainer
+
+```text
+#__users
+        |
+        +---- #__dc_discipline_memberships
+                |
+                +---- #__dc_disciplines
+```
+
+---
+
+## Discipline Request
+
+```text
+#__dc_discipline_requests
+            |
+            +---- approved
+                    |
+                    +---- #__dc_disciplines
+                    |
+                    +---- #__dc_discipline_memberships
+```
+
+---
+
+# Current Database Status
+
+Implemented in Version 0.1.6:
 
 - Disciplines
 - Discipline translations
-- User discipline memberships (including moderator flag)
-
-Implemented tables:
-
-- #__dc_disciplines
-- #__dc_disciplines_lang
-- #__dc_discipline_memberships
-
-Joomla replaces #__ with the configured database prefix.
-
-The current database supports:
-
-- Multilingual disciplines
-- Frontend discipline selection
-- User discipline memberships
-- Future moderator assignment expansion
-
-## Design Principles
-
-- Joomla manages users
-- DisciplineCoach extends Joomla user functionality
-- Users may belong to multiple disciplines
-- Disciplines may contain multiple members
-- Moderator permissions are discipline-specific
-- Shared data is not duplicated per language
-- Translated content is stored separately
-- Joomla content languages define translations
-- Relationships are protected by foreign keys
-- Duplicate memberships are prevented
-- Duplicate translations are prevented
-- Related records are automatically removed through cascading deletion
-
-## Naming Conventions
-
-All DisciplineCoach tables use:
-
-as component-specific prefixing.
-
-## Auditing
-
-### Disciplines
-
-The discipline table contains:
-
-- created
-- created_by
-- modified
-- modified_by
-
-### Memberships
-
-The membership table currently contains:
-
-- created
-
-Additional audit fields may be added in future releases.
+- Membership management
+- Moderator assignments
+- Discipline requests
+- Request processing
+- Automatic membership creation
+- Automatic moderator assignment
+- Request-to-discipline linking
+- Processing audit logging
 
 ---
 
-# Implemented Entities
+# Future Expansion
 
-## Disciplines
+Planned for future versions:
 
-Shared discipline data is stored in:
-
-### Fields
-
-| Field | Type |
-|---------|---------|
-| id | INT UNSIGNED |
-| image | VARCHAR(255) |
-| published | TINYINT(1) |
-| created | DATETIME |
-| created_by | INT UNSIGNED |
-| modified | DATETIME |
-| modified_by | INT UNSIGNED |
-
-### Purpose
-
-Stores information that applies to every translation of a discipline.
-
-Examples:
-
-- Publication status
-- Image
-- Audit information
-
-### Indexes
-
-- Primary key on id
-- Index on published
+- Membership history
+- Moderator administration views
+- Request statistics
+- Dashboard statistics
+- Reporting
+- Export functionality
+- Notifications
 
 ---
 
-## Discipline Translations
+# Author
 
-Translated discipline data is stored in:
+Frits van Leeuwen
 
-### Fields
+# Component
 
-| Field | Type |
-|---------|---------|
-| id | INT UNSIGNED |
-| discipline_id | INT UNSIGNED |
-| language | VARCHAR(7) |
-| title | VARCHAR(100) |
-| alias | VARCHAR(100) |
+DisciplineCoach
 
-### Purpose
+# Database Version
 
-Stores language-specific discipline data.
-
-### Example
-
-### Indexes
-
-- Primary key on id
-- Unique index on discipline_id + language
-- Unique index on alias + language
-- Index on discipline_id
-- Index on language
-- Index on title
-
-### Foreign Key
-
-### Delete Behaviour
-
-Deleting a discipline automatically removes all translations.
-
----
-
-## Discipline Memberships
-
-User discipline selections and administrator memberships are stored in:
-
-### Fields
-
-| Field | Type |
-|---------|---------|
-| id | INT UNSIGNED |
-| user_id | INT |
-| discipline_id | INT UNSIGNED |
-| is_moderator | TINYINT(1) |
-| created | DATETIME |
-
-### Purpose
-
-Stores the relationship between a Joomla user and a discipline, as well as whether the member holds moderator privileges for that discipline.
-
-### Examples
-
-The same user can belong to multiple disciplines.
-
-The same discipline can contain multiple users.
-
-### Indexes
-
-- Primary key on id
-- Unique index on user_id + discipline_id
-- Index on user_id
-- Index on discipline_id
-- Index on created
-
-### Unique Membership Rule
-
-A user may only have one membership record per discipline.
-
-Enforced through:
-
-### User Relationship
-
-### Discipline Relationship
-
-### Delete Behaviour
-
-If a Joomla user is deleted, all memberships are removed automatically.
-
-If a discipline is deleted, all memberships are removed automatically.
-
----
-
-# Entity Relationships
-
-## Discipline Translation
-
-Relationship:
-
----
-
-## User Membership
-
-Relationship:
-
-implemented through:
-
----
-
-# Installation
-
-The database schema for clean installations is defined in:
-
-Installation order:
-
-1. #__dc_disciplines
-2. #__dc_disciplines_lang
-3. #__dc_discipline_memberships
-
----
-
-# Uninstallation
-
-The uninstall script is located in:
-
-Recommended removal order:
-
-1. #__dc_discipline_memberships
-2. #__dc_disciplines_lang
-3. #__dc_disciplines
-
----
-
-# Database Updates
-
-Incremental updates are stored in:
-
-Examples:
-
-Each release introduces only the schema changes required since the previous version.
-
----
-
-# Database Evolution
-
-## Moderator Implementation (Version 0.1.5)
-
-Moderator privileges were finalized and implemented in version 0.1.5 as an attribute on `#__dc_discipline_memberships`:
-
-This direct relationship links moderator privileges to the user's discipline membership without requiring an auxiliary table.
-
----
-
-# Future Database Expansion
-
-Planned entities include:
-
-## Discipline Requests
-
-Possible future fields:
-
-- title
-- requester_id
-- status
-- administrator_notes
-- created
-- modified
-
-## Configuration
-
-Possible future entities:
-
-- terminology settings
-- application settings
-- language settings
-
----
-
-# Current Status
-
-Version 0.1.5 database implementation includes:
-
-- Discipline management
-- Multilingual discipline content
-- User discipline memberships
-- Moderator management via `is_moderator`
-- Frontend discipline selection storage
-- Membership uniqueness validation
-- Cascading relationship cleanup
-- Transaction-safe discipline management
-
-The schema supports full moderator management implemented in version 0.1.5.
+0.1.6

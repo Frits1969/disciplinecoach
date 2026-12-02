@@ -1,701 +1,635 @@
-# Design Decisions
+# DisciplineCoach Decisions Log
 
-This document records the currently accepted architectural, functional and technical decisions for DisciplineCoach.
-
-Version: 0.1.5
-Date: 2026-11-22
+## Version 0.1.6
 
 ---
 
-# Project Philosophy
+# Purpose
 
-## Generic by Design
+This document records important architectural, functional and technical decisions made during the development of DisciplineCoach.
 
-DisciplineCoach is not limited to sports.
+The purpose is to:
 
-A discipline may represent:
+- Preserve project knowledge
+- Document architectural choices
+- Explain implementation decisions
+- Prevent repeating previous discussions
+- Support future development
 
-- A sport
-- A musical instrument
-- A subject
-- An area of expertise
-- A hobby
-- A profession
-- A community
-- A knowledge domain
+---
+
+# Decision Log
+
+---
+
+## Version 0.1.0
+
+### Component Foundation
+
+#### Decision
+
+Create a dedicated Joomla 6 component for discipline management.
+
+#### Reason
+
+Existing solutions did not provide the required flexibility and multilingual discipline structure.
+
+#### Result
+
+DisciplineCoach was started as a standalone Joomla 6 component.
+
+---
+
+## Version 0.1.1
+
+### Separate Shared Data From Translations
+
+#### Decision
+
+Store language-independent data separately from language-specific data.
+
+#### Reason
+
+Supports unlimited content languages while avoiding data duplication.
+
+#### Result
+
+Tables created:
+
+```text
+#__dc_disciplines
+#__dc_disciplines_lang
+```
+
+---
+
+## Version 0.1.2
+
+### Language Based Translation Storage
+
+#### Decision
+
+Use Joomla content language codes inside translations.
+
+#### Reason
+
+Native Joomla support for multilingual environments.
+
+#### Result
+
+Translations indexed by:
+
+```text
+language
+```
 
 Examples:
 
-- Badminton
-- Football
-- Hockey
-- Piano
-- Leadership
-- Languages
-- First Aid
-- Project Management
-
-The software is designed to remain reusable across different domains.
-
-Status:
-
-Accepted
+```text
+nl-NL
+en-GB
+de-DE
+```
 
 ---
 
-## Joomla First
+## Version 0.1.3
 
-DisciplineCoach follows Joomla standards whenever possible.
+### Discipline Images
 
-The component reuses Joomla functionality instead of replacing it.
+#### Decision
 
-Examples:
+Store discipline images in the shared discipline table.
 
-- Authentication
-- Registration
-- Password management
-- User profiles
-- ACL
-- Language management
-- Media management
-- MVC architecture
+#### Reason
 
-Status:
+Images are language-independent.
 
-Accepted
+#### Result
+
+Images are maintained once and reused by all translations.
 
 ---
 
-## Documentation Driven Development
+## Version 0.1.4
 
-Architecture and documentation are maintained alongside development.
+### Frontend Discipline Selection
 
-All major architectural decisions are documented before or during implementation.
+#### Decision
 
-Status:
+Allow users to select disciplines through a frontend interface.
 
-Accepted
+#### Reason
 
----
+Reduce administrator workload and improve user self-service.
 
-# User Management
+#### Result
 
-## Joomla Owns User Accounts
-
-User administration remains the responsibility of Joomla.
-
-DisciplineCoach does not maintain its own user table.
-
-Joomla is responsible for:
-
-- Login
-- Logout
-- Registration
-- Password resets
-- User profiles
-- User groups
-- Access levels
-
-DisciplineCoach extends Joomla users through discipline-related information.
-
-Status:
-
-Accepted
+Discipline selection became available on the frontend.
 
 ---
-
-## Multiple Disciplines Per User
-
-A user may belong to multiple disciplines.
-
-Examples:
-
-- Badminton
-- Football
-- Leadership
-
-at the same time.
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.4
-
----
-
-## Multiple Users Per Discipline
-
-A discipline may contain multiple members.
-
-Examples:
-
-Badminton may contain:
-
-- User A
-- User B
-- User C
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.4
-
----
-
-# Discipline Model
-
-## Discipline As Core Entity
-
-The discipline is the central entity within DisciplineCoach.
-
-All future functionality is connected to a discipline.
-
-Examples:
-
-- Memberships
-- Moderators
-- Requests
-- Content
-- Communities
-
-Status:
-
-Accepted
-
----
-
-## Shared and Translated Data Separation
-
-Discipline information is split into:
-
-### Shared Data
-
-Stored once:
-
-- Image
-- Publication state
-- Audit information
-
-### Translated Data
-
-Stored per language:
-
-- Title
-- Alias
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.3
-
----
-
-## Discipline Images
-
-Each discipline may contain one image.
-
-The image is shared by all translations.
-
-Images are selected through Joomla Media Manager.
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.2
-
----
-
-## Discipline Publication State
-
-The publication state belongs to the discipline itself and not to individual translations.
-
-Publishing or unpublishing a discipline affects all translations.
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.3
-
----
-
-# Multilingual Architecture
-
-## Interface Versus Content
-
-Interface translations and content translations are separate concepts.
-
-### Interface
-
-Stored in Joomla language files.
-
-Examples:
-
-- Buttons
-- Labels
-- Messages
-- Headings
-
-### Content
-
-Stored in the database.
-
-Examples:
-
-- Discipline titles
-- Discipline aliases
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.3
-
----
-
-## Joomla Content Languages
-
-Published Joomla content languages determine required translations.
-
-DisciplineCoach does not maintain a separate language configuration.
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.3
-
----
-
-## One Translation Per Language
-
-A discipline may only contain one translation for the same language.
-
-Example:
-
-Allowed:
-
-Not allowed:
-
-both within en-GB.
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.3
-
----
-
-## Alias Uniqueness
-
-A discipline alias must be unique within a language.
-
-Examples:
-
-Allowed:
-
-Not allowed:
-
-inside en-GB.
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.3
-
----
-
-# Membership Architecture
-
-## Membership Table
-
-Memberships are stored separately from disciplines.
-
-Implemented table:
-
-Purpose:
-
-Connect
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.4
-
----
-
-## Membership Uniqueness
-
-The combination
-
-must be unique.
-
-A user can select a discipline once.
-
-Duplicate memberships are not allowed.
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.4
-
----
-
-## Persistent Memberships
-
-Discipline selections are permanently stored.
-
-Selections survive:
-
-- Logout
-- Login
-- Browser restarts
-- Session expiration
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.4
-
----
-
-## Moderator As Membership Attribute
-
-A moderator is not a distinct user account or standalone table entity. Moderator responsibilities extend a discipline membership.
-
-Implemented via:
-
-Values:
-
-- `0` = Standard discipline member
-- `1` = Discipline moderator
-
-Status:
-Accepted
-Implemented in version 0.1.5
-
----
-
-## Native Joomla Table and AdminModel for Memberships
-
-The backend membership management interface follows standard Joomla 6 MVC architecture:
-
-- `MembershipTable` (`administrator/src/Table/MembershipTable.php`) handles data persistence and uniqueness validation.
-- `MembershipModel` extends `AdminModel` to leverage native Joomla save, apply, cancel, validation, and session state workflows.
-- `MembershipsController` extends `AdminController` to handle list actions such as bulk deletion.
-
-Status:
-Accepted
-Implemented in version 0.1.5
-
----
-
-## Clickable Row Pattern with Checkbox Isolation
-
-Overview tables (Disciplines and Memberships) make entire table rows clickable (`.dc-row-clickable`) to navigate to the item's edit view.
-
-To allow users to select multiple items for bulk operations (e.g. deletion) without triggering row navigation, the checkbox cell isolates event propagation via `event.stopPropagation()`.
-
-Status:
-Accepted
-Implemented in version 0.1.5
-
----
-
-# Frontend Design
-
-## Discipline Selection By Users
-
-Users manage their own discipline memberships.
-
-Administrators do not maintain user selections.
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.4
-
----
-
-## Card Based User Interface
-
-Disciplines are displayed as cards.
-
-Each card contains:
-
-- Image
-- Title
-
-The complete card serves as the selection control.
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.4
-
----
-
-## Visual Selection State
-
-Selected disciplines are displayed using:
-
-- Full colour image
-- Distinct border
-- Selection highlighting
-
-Unselected disciplines are displayed using:
-
-- Desaturated image
-- Neutral border
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.4
-
----
-
-## Selection Persistence
-
-Selections are restored automatically when a user revisits the page.
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.4
-
----
-
-## Frontend Routing
-
-Frontend pages are accessed using Joomla menu items.
-
-Reason:
-
-- Multilingual routing
-- SEO friendly URLs
-- Joomla compatibility
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.4
-
----
-
-# Security
-
-## Joomla Authentication Required
-
-Only authenticated Joomla users may save discipline selections.
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.4
-
----
-
-## Own Memberships Only
-
-Users may only manage their own discipline selections.
-
-Users cannot alter disciplines for another Joomla account.
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.4
-
----
-
-## Published Disciplines Only
-
-Only published disciplines can be selected.
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.4
-
----
-
-## Form Token Validation
-
-Frontend and administrator forms use Joomla token validation.
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.3
-
----
-
-# Dashboard Strategy
-
-The administrator dashboard remains the primary entry point.
-
-Current modules:
-
-- Disciplines
-- Coaches
-- Requests
-- Configuration
-
-Additional functionality will be added through existing dashboard modules.
-
-Status:
-
-Accepted
-
-Implemented
-
----
-
-# Moderator Strategy
-
-## Moderator Assignment
-
-Moderators are assigned by an administrator.
-
-Moderator permissions are discipline specific.
-
-Examples:
-
-- Moderator of Badminton
-- Member of Football
-- Moderator of Hockey
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.5
-
----
-
-## Moderator Is Not A Separate User Type
-
-A moderator remains a normal discipline member.
-
-Moderator responsibilities extend a membership.
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.5
-
----
-
-## Multiple Moderators
-
-A discipline may have multiple moderators.
-
-Examples:
-
-Badminton:
-
-- Moderator A
-- Moderator B
-
-Status:
-
-Accepted
-
-Implemented in version 0.1.5
-
----
-
-# Terminology
-
-## Internal Terminology
-
-The system internally uses:
-
-Status:
-
-Accepted
-
----
-
-## Future Terminology Configuration
-
-Future versions may allow administrators to replace labels.
-
-Examples:
-
-Database structures remain unchanged.
-
-Status:
-
-Accepted
-
-Planned
-
----
-
-# Future Expansion
-
-The architecture must support:
-
-- Membership administration
-- Moderator management
-- Discipline requests
-- Approval workflows
-- Notifications
-- Reporting
-- Community features
-- Microsoft 365 integration
-
-Status:
-
-Accepted
-
----
-
-# Current Release Status
 
 ## Version 0.1.5
 
-Implemented:
+### Membership Architecture
 
-- Joomla 6 administrator foundation
-- Administrator dashboard
-- Discipline administration
-- Multilingual disciplines
-- Image support
-- Frontend discipline selection
-- Discipline memberships
-- Membership persistence
-- Administrator membership management (`view=memberships` & `view=membership`)
-- Moderator assignment flag per membership
-- Native Joomla Table (`MembershipTable`) & AdminModel integration
-- Clickable overview table rows with checkbox isolation
-- Dutch and English translations
-- Frontend card interface
+#### Decision
 
-Planned:
+Introduce a membership table.
 
-- Advanced moderator management & discipline overview per moderator
-- Discipline requests
-- Configuration management
-- Community functionality
+#### Reason
+
+A user can belong to multiple disciplines.
+
+A discipline can contain multiple users.
+
+#### Result
+
+Table introduced:
+
+```text
+#__dc_discipline_memberships
+```
+
+---
+
+### Moderator Architecture
+
+#### Decision
+
+Store moderator status inside memberships.
+
+#### Reason
+
+A moderator is fundamentally a member with additional privileges.
+
+#### Result
+
+Field added:
+
+```text
+is_moderator
+```
+
+#### Alternative Rejected
+
+Separate moderator table.
+
+Reason:
+
+Unnecessary complexity.
+
+---
+
+## Version 0.1.6
+
+### Discipline Request Workflow
+
+#### Decision
+
+Users cannot create disciplines directly.
+
+Users submit requests instead.
+
+#### Reason
+
+Disciplines must remain under administrator control.
+
+#### Result
+
+Table added:
+
+```text
+#__dc_discipline_requests
+```
+
+---
+
+### Request Status Values
+
+#### Decision
+
+Three statuses are supported:
+
+```text
+pending
+approved
+rejected
+```
+
+#### Reason
+
+Simple workflow with clear administrative control.
+
+#### Result
+
+Requests can be:
+
+- Approved
+- Rejected
+- Returned to pending
+
+---
+
+### Requests Remain Stored Permanently
+
+#### Decision
+
+Requests are never automatically deleted.
+
+#### Reason
+
+Requests contain valuable audit information.
+
+#### Result
+
+Full request history remains available.
+
+---
+
+### Request Detail Screen
+
+#### Decision
+
+Every request receives its own detail screen.
+
+#### Reason
+
+Administrators need access to all request information before making a decision.
+
+#### Result
+
+Request details show:
+
+```text
+Discipline
+Trainer
+Moderator Request
+Status
+Request Text
+Processing Information
+```
+
+---
+
+### Request Approval Workflow
+
+#### Decision
+
+Approval opens the discipline creation form.
+
+#### Reason
+
+The administrator must confirm discipline information before final creation.
+
+#### Result
+
+Workflow:
+
+```text
+Request
+↓
+Approve
+↓
+Discipline Form
+↓
+Save Discipline
+```
+
+---
+
+### Request Information Transfer
+
+#### Decision
+
+Discipline name is automatically transferred from the request.
+
+#### Reason
+
+Reduce duplicate data entry.
+
+#### Result
+
+Administrators start with prefilled information.
+
+---
+
+### Automatic Membership Creation
+
+#### Decision
+
+Approved requests automatically create a discipline membership.
+
+#### Reason
+
+The requesting trainer should immediately gain access to the approved discipline.
+
+#### Result
+
+Memberships are automatically created during discipline creation.
+
+---
+
+### Automatic Moderator Assignment
+
+#### Decision
+
+Moderator requests are handled automatically.
+
+#### Reason
+
+Users explicitly request moderator rights during creation.
+
+#### Result
+
+When:
+
+```text
+wants_moderator = 1
+```
+
+the created membership receives:
+
+```text
+is_moderator = 1
+```
+
+---
+
+### Request-To-Discipline Linking
+
+#### Decision
+
+Approved requests are linked to the resulting discipline.
+
+#### Reason
+
+Maintain traceability.
+
+#### Result
+
+Field used:
+
+```text
+discipline_id
+```
+
+---
+
+### Processing Information
+
+#### Decision
+
+Store processing date and processing administrator.
+
+#### Reason
+
+Provide complete audit information.
+
+#### Result
+
+Fields used:
+
+```text
+processed
+processed_by
+```
+
+---
+
+### Return To Pending
+
+#### Decision
+
+Approved and rejected requests can return to pending.
+
+#### Reason
+
+Administrators can make mistakes.
+
+#### Result
+
+Workflow:
+
+```text
+pending
+↓
+approved
+↓
+pending
+```
+
+and
+
+```text
+pending
+↓
+rejected
+↓
+pending
+```
+
+---
+
+### Request Status Visualization
+
+#### Decision
+
+Use visual status indicators.
+
+#### Reason
+
+Improve usability.
+
+#### Result
+
+Colors:
+
+```text
+Pending   : Default
+Approved  : Light Green
+Rejected  : Light Red
+```
+
+---
+
+# General Architecture Decisions
+
+---
+
+### Joomla Native Architecture
+
+#### Decision
+
+Follow Joomla 6 MVC conventions wherever possible.
+
+#### Reason
+
+Maintainability and compatibility.
+
+#### Result
+
+Standard Joomla structure is used throughout the component.
+
+---
+
+### Query Builder Usage
+
+#### Decision
+
+Use Joomla Database Query Builder.
+
+#### Reason
+
+Security and maintainability.
+
+#### Result
+
+Named parameters and protected queries are used.
+
+---
+
+### Multilingual First
+
+#### Decision
+
+Every discipline supports multiple languages.
+
+#### Reason
+
+Multilingual support is a core requirement.
+
+#### Result
+
+Translation support is built into the architecture.
+
+---
+
+### Business Logic Separation
+
+#### Decision
+
+Keep business logic outside templates.
+
+#### Reason
+
+Maintainable architecture.
+
+#### Result
+
+Templates only handle presentation.
+
+---
+
+# Planned Decisions For Version 0.1.7
+
+These items are expected but not yet finalized.
+
+---
+
+## Dashboard Statistics
+
+Possible counters:
+
+```text
+Disciplines
+Memberships
+Moderators
+Requests
+Pending Requests
+```
+
+---
+
+## Moderator Visibility
+
+Potential options:
+
+```text
+Icons
+Badges
+Status Labels
+```
+
+Final implementation still to be decided.
+
+---
+
+## User Experience Improvements
+
+Under evaluation:
+
+```text
+Dashboard enhancements
+Navigation improvements
+Visual feedback
+Relationship visibility
+```
+
+---
+
+# Rejected Concepts
+
+## Separate Moderator Table
+
+Rejected because:
+
+```text
+Membership + Moderator Flag
+```
+
+is simpler.
+
+---
+
+## Direct User Discipline Creation
+
+Rejected because:
+
+```text
+Request Review Workflow
+```
+
+provides better administrative control.
+
+---
+
+# Current Stable Release
+
+```text
+Version 0.1.6
+```
+
+Status:
+
+```text
+Stable
+```
+
+---
+
+# Next Development Version
+
+```text
+Version 0.1.7
+```
+
+Status:
+
+```text
+Planned
+```
+
+---
+
+# Component
+
+DisciplineCoach
+
+# Author
+
+Frits van Leeuwen
+
+# Last Updated
+
+2026-11-16
