@@ -12,8 +12,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-11-11
- * Modified    : 2026-11-12
- * Version     : 0.1.4
+ * Modified    : 2026-11-30
+ * Version     : 0.1.6
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -163,5 +163,67 @@ class DisciplinesModel extends ListModel
             );
 
         return $query;
+    }
+
+    /**
+     * Returns all pending discipline requests
+     * for the current user.
+     *
+     * @return array
+     */
+    public function getPendingRequests(): array
+    {
+        $application = Factory::getApplication();
+        $identity    = $application->getIdentity();
+
+        $userId = (int) ($identity->id ?? 0);
+
+        if ($userId === 0)
+        {
+            return [];
+        }
+
+        $database = $this->getDatabase();
+
+        $query = $database->createQuery();
+
+        $userIdValue = $userId;
+        $statusValue = 'pending';
+
+        $query
+            ->select('*')
+            ->from(
+                $database->quoteName(
+                    '#__dc_discipline_requests'
+                )
+            )
+            ->where(
+                $database->quoteName('user_id')
+                . ' = :user_id'
+            )
+            ->where(
+                $database->quoteName('status')
+                . ' = :status'
+            )
+            ->order(
+                $database->quoteName('requested')
+                . ' ASC'
+            );
+
+        $query->bind(
+            ':user_id',
+            $userIdValue,
+            ParameterType::INTEGER
+        );
+
+        $query->bind(
+            ':status',
+            $statusValue,
+            ParameterType::STRING
+        );
+
+        $database->setQuery($query);
+
+        return (array) $database->loadObjectList();
     }
 }

@@ -1,189 +1,298 @@
 # DisciplineCoach Roadmap
 
-## Phase 1 - Foundation ✅ Completed (Version 0.1.0)
+## Project Vision
 
-### Documentation
+DisciplineCoach is a Joomla 6 component for managing disciplines, trainers, memberships, moderators and discipline requests.
 
-- GitHub repository created
-- Architecture defined
-- Database design documented
-- Design decisions documented
-- Terminology defined
-- Project roadmap established
+The project focuses on:
 
-### Joomla 6 Foundation
+- Simplicity
+- Multilingual support
+- Joomla 6 compatibility
+- Reusable architecture
+- Clear administrative workflows
 
-- Joomla component skeleton created
-- Installation manifest created
-- Service Provider implemented
-- Component class implemented
-- Display Controller implemented
-- Dashboard View implemented
-- Dashboard Template implemented
-- Administrator menu integration completed
-- Working Joomla MVC architecture established
-
-### Result
-
-DisciplineCoach installs successfully and provides a working Joomla administrator environment.
+The long-term goal is to provide a complete discipline management system that can be used by sports organizations, associations and other communities.
 
 ---
 
-## Phase 2 - Dashboard ✅ Completed (Version 0.1.1)
+# Completed Releases
 
-### Dashboard
+## Version 0.1.0
 
-- Dashboard CSS implemented
-- Dashboard icon support implemented
-- Dashboard graphics integrated
-- Dashboard tile navigation implemented
+### Foundation
 
-### Dashboard Modules
-
-- Disciplines
-- Coaches
-- Requests
-- Configuration
-
-### Result
-
-The dashboard serves as the central navigation hub of DisciplineCoach.
+- Initial Joomla 6 component structure
+- Installation package
+- Administrator dashboard
+- Database architecture
 
 ---
 
-## Phase 3 - Discipline Management ✅ Completed (Version 0.1.2)
+## Version 0.1.1
 
-### Administration
+### Core Discipline Management
 
-- Discipline overview
-- Create discipline
-- Edit discipline
-- Delete discipline
-- Publish discipline
-- Unpublish discipline
-- Bulk operations
-- Search and filtering
-- Sorting
-- Image management
-- Media Manager integration
-
-### Result
-
-Administrators can fully manage disciplines.
+- Discipline administration
+- Create disciplines
+- Edit disciplines
+- Delete disciplines
+- Publish disciplines
 
 ---
 
-## Phase 4 - Multilingual Support ✅ Completed (Version 0.1.3)
+## Version 0.1.2
 
-### Administrator
+### Multilingual Disciplines
 
-- Dutch language support
-- English language support
-- Multilingual dashboard
-- Multilingual forms
-- Multilingual validation messages
-
-### Disciplines
-
-- Multilingual discipline names
-- Multilingual aliases
-- Language-aware administration
-- Translation storage architecture
-
-### Result
-
-DisciplineCoach became fully multilingual.
+- Discipline translations
+- Language specific aliases
+- Language tabs
+- Translation storage
 
 ---
 
-## Phase 5 - User Discipline Selection ✅ Completed (Version 0.1.4)
+## Version 0.1.3
 
-### Frontend
+### User Experience Improvements
 
-- Frontend menu item support
-- Discipline overview
-- Discipline card layout
-- Discipline image display
-- Responsive frontend interface
-
-### User Selection
-
-- Users can select disciplines
-- Users can deselect disciplines
-- User selections are stored
-- Previous selections are automatically restored
-
-### Language Support
-
-- Dutch frontend translations
-- English frontend translations
-
-### Database
-
-- User-discipline relationship storage
-
-### Result
-
-Authenticated users can select and manage their preferred disciplines from the frontend.
+- Improved administration screens
+- Better navigation
+- Translation enhancements
+- Discipline image support
 
 ---
 
-## Phase 6 - Membership & Moderator Foundation ✅ Completed (Version 0.1.5)
+## Version 0.1.4
 
-### Membership Administration
+### Frontend Discipline Selection
 
-- Membership overview (`view=memberships`)
-- Membership create and edit interface (`view=membership&layout=edit`)
-- Membership deletion and bulk deletion
-- Native Joomla MVC Table (`MembershipTable`) implementation
-- AdminModel integration with automatic data binding and validation
-- Form definition with user selection, discipline SQL dropdown and moderator toggle
-- Clickable overview table rows with hover highlighting (`#e7f1ff`) and pointer cursor
-- Checkbox event propagation isolation
+- Frontend discipline selection
+- Discipline cards
+- Responsive layout
+- Improved styling
+
+---
+
+## Version 0.1.5
+
+### Membership Foundation
+
+- Membership administration
+- Membership management
+- Trainer discipline relationships
+- Moderator support foundation
+
+---
+
+## Version 0.1.6 ✅ Current Stable Release
+
+### Discipline Requests
+
+#### Frontend
+
+- Submit discipline requests
+- Request moderator privileges
+- Add request explanation
+
+#### Administrator
+
+- Request overview
+- Clickable request rows
+- Request details screen
+- Visual status display
+
+#### Workflow
+
+- Approve requests
+- Reject requests
+- Return requests to pending
+
+#### Automatic Processing
+
+When a request is approved:
+
+- Discipline creation starts automatically
+- Request information is transferred
+- Trainer is linked to the discipline
+- Moderator role is assigned when requested
+- Request is linked to the created discipline
+- Processing date is stored
+- Processing administrator is stored
+
+#### Administration Improvements
+
+- Request status highlighting
+- Dutch status translations
+- Toolbar actions
+- Improved request handling
+
+---
+
+# Planned Releases
+
+## Version 0.1.7
+
+### Dashboard Enhancements
+
+#### Statistics
+
+- Total disciplines
+- Total memberships
+- Total moderators
+- Total requests
+- Pending request count
+- Approved request count
+- Rejected request count
+
+#### Dashboard Tiles
+
+- Clickable statistics tiles
+- Visual indicators
+- Improved dashboard overview
+
+---
+
+### Moderator Visibility
+
+#### Membership Administration
+
+Display clearly when a trainer is:
+
+- Member
+- Moderator
+
+Visual indicators:
+
+- Icons
+- Badges
+- Highlighting
+
+---
+
+### User Experience
+
+#### Administration
+
+- Better navigation
+- Additional shortcuts
+- Improved workflows
+
+#### Lists
+
+- Additional filtering
+- Improved searching
+- Better visual feedback
+
+---
+
+### Request Management
+
+#### Overview Improvements
+
+- Link request to discipline
+- Open discipline from request
+- Better request history overview
+
+---
+
+## Version 0.1.8
 
 ### Moderator Management
 
-- Assign moderator responsibilities to discipline members
-- Update or revoke moderator status via the edit form
-- Visual moderator status indicators (✓ / ✕) in the overview table
-- Database storage via `is_moderator` column in `#__dc_discipline_memberships`
-
-### System & Installer
-
-- Modernized `script.php` implementing `InstallerScriptInterface`
-- Native PHP filesystem operations replacing deprecated `Joomla\CMS\Filesystem\Folder` for Joomla 6
-- Exception handling in installer asset routines
-- Full Dutch (`nl-NL`) and English (`en-GB`) language support
-
-### Database
-
-- Added `is_moderator` column to `#__dc_discipline_memberships`
-- Created schema update script `0.1.5.sql`
-
-### Result
-
-Administrators can fully manage trainer-discipline memberships and designate moderators with a refined, clickable user interface.
+- Dedicated moderator overview
+- Moderator administration screen
+- Moderator statistics
+- Moderator search and filtering
 
 ---
 
-## Phase 7 - Discipline Requests (Version 0.1.6)
+### Membership Improvements
 
-### Request Workflow
-
-- Request new discipline
-- Submit request
-- Approve request
-- Reject request
-
-### Administration
-
-- Request overview
-- Request processing
-- Audit information
-- Status tracking
-
-### Result
-
-Users can request new disciplines and administrators can manage the approval process.
+- Membership history
+- Membership status tracking
+- Membership timeline
 
 ---
+
+## Version 0.1.9
+
+### Reporting
+
+- Discipline statistics
+- Membership statistics
+- Moderator statistics
+- Request statistics
+
+### Export
+
+- CSV export
+- Excel export
+
+---
+
+## Version 0.2.0
+
+### Production Release
+
+#### Goals
+
+- Stable architecture
+- Complete discipline lifecycle
+- Complete request workflow
+- Complete membership workflow
+- Complete moderator workflow
+
+#### Documentation
+
+- Administrator manual
+- User manual
+- Installation guide
+- Developer guide
+
+---
+
+# Future Ideas
+
+These ideas are intentionally not planned yet.
+
+### Notifications
+
+- Email notifications
+- Request updates
+- Moderator notifications
+
+### Frontend
+
+- Trainer profile
+- Personal dashboard
+- Membership overview
+
+### API
+
+- Joomla Web Services integration
+- External application integration
+
+### Multi Organization Support
+
+- Multiple clubs
+- Multiple departments
+- Shared disciplines
+
+---
+
+# Release Status
+
+| Version | Status |
+|----------|----------|
+| 0.1.0 | Completed |
+| 0.1.1 | Completed |
+| 0.1.2 | Completed |
+| 0.1.3 | Completed |
+| 0.1.4 | Completed |
+| 0.1.5 | Completed |
+| 0.1.6 | Stable |
+| 0.1.7 | In Planning |
+| 0.1.8 | Planned |
+| 0.1.9 | Planned |
+| 0.2.0 | Future |

@@ -12,8 +12,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-11-11
- * Modified    : 2026-11-12
- * Version     : 0.1.4
+ * Modified    : 2026-11-30
+ * Version     : 0.1.6
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -42,6 +42,13 @@ class HtmlView extends BaseHtmlView
      * @var array
      */
     protected array $items = [];
+
+    /**
+     * Pending discipline requests of the current user.
+     *
+     * @var array
+     */
+    protected array $pendingRequests = [];
 
     /**
      * Current Joomla user identity.
@@ -98,6 +105,11 @@ class HtmlView extends BaseHtmlView
         );
 
         $this->items = $this->get('Items');
+
+        $model = $this->getModel();
+
+        $this->pendingRequests =
+            $model->getPendingRequests();
 
         $errors = $this->get('Errors');
 

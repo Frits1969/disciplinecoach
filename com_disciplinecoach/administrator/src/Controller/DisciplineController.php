@@ -11,8 +11,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-11-03
- * Modified    : 2026-11-27
- * Version     : 0.1.5
+ * Modified    : 2026-12-02
+ * Version     : 0.1.6
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -83,6 +83,21 @@ class DisciplineController extends BaseController
             'jform',
             [],
             'array'
+        );
+
+        $requestId = $input->post->getInt(
+            'request_id',
+            0
+        );
+
+        $requestUserId = $input->post->getInt(
+            'request_user_id',
+            0
+        );
+
+        $requestWantsModerator = $input->post->getInt(
+            'request_wants_moderator',
+            0
         );
 
         $image = trim(
@@ -195,6 +210,108 @@ class DisciplineController extends BaseController
                 );
             }
 
+            if (
+                $requestId > 0
+                && $requestUserId > 0
+            )
+            {
+                $query = $database->createQuery()
+                    ->insert(
+                        $database->quoteName(
+                            '#__dc_discipline_memberships'
+                        )
+                    )
+                    ->columns(
+                        $database->quoteName(
+                            [
+                                'user_id',
+                                'discipline_id',
+                                'is_moderator',
+                                'created'
+                            ]
+                        )
+                    )
+                    ->values(
+                        ':user_id, :discipline_id, :is_moderator, :created'
+                    )
+                    ->bind(
+                        ':user_id',
+                        $requestUserId,
+                        ParameterType::INTEGER
+                    )
+                    ->bind(
+                        ':discipline_id',
+                        $id,
+                        ParameterType::INTEGER
+                    )
+                    ->bind(
+                        ':is_moderator',
+                        $requestWantsModerator,
+                        ParameterType::INTEGER
+                    )
+                    ->bind(
+                        ':created',
+                        $now
+                    );
+
+                $database->setQuery($query);
+                $database->execute();
+                $status = 'approved';
+
+                $query = $database->createQuery()
+                    ->update(
+                        $database->quoteName(
+                            '#__dc_discipline_requests'
+                        )
+                    )
+                    ->set(
+                        $database->quoteName('status')
+                        . ' = :status'
+                    )
+                    ->set(
+                        $database->quoteName('discipline_id')
+                        . ' = :discipline_id'
+                    )
+                    ->set(
+                        $database->quoteName('processed')
+                        . ' = :processed'
+                    )
+                    ->set(
+                        $database->quoteName('processed_by')
+                        . ' = :processed_by'
+                    )
+                    ->where(
+                        $database->quoteName('id')
+                        . ' = :request_id'
+                    )
+                    ->bind(
+                        ':status',
+                        $status
+                    )
+                    ->bind(
+                        ':discipline_id',
+                        $id,
+                        ParameterType::INTEGER
+                    )
+                    ->bind(
+                        ':processed',
+                        $now
+                    )
+                    ->bind(
+                        ':processed_by',
+                        $userId,
+                        ParameterType::INTEGER
+                    )
+                    ->bind(
+                        ':request_id',
+                        $requestId,
+                        ParameterType::INTEGER
+                    );
+
+                $database->setQuery($query);
+                $database->execute();
+            }
+
             $database->transactionCommit();
 
             switch ($task)
@@ -304,19 +421,6 @@ class DisciplineController extends BaseController
         $application->input->set(
             'task',
             'discipline.save2new'
-        );
-
-        $this->save();
-    }
-
-    public function saveclose(): void
-    {
-        die('saveclose bereikt');
-        $application = Factory::getApplication();
-
-        $application->input->set(
-            'task',
-            'discipline.saveclose'
         );
 
         $this->save();

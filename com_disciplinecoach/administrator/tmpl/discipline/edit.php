@@ -50,6 +50,75 @@ $itemId = (int) ($this->item->id ?? 0);
                 );
             ?>">
 
+        <?php if ($this->request !== null) : ?>
+
+        <div class="alert alert-info mb-4">
+
+            <h4>
+                <?php echo Text::_('COM_DISCIPLINECOACH_REQUEST'); ?>
+            </h4>
+
+            <p>
+                <strong>
+                    <?php echo Text::_('COM_DISCIPLINECOACH_DISCIPLINE'); ?>
+                </strong><br>
+
+                <?php
+        echo htmlspecialchars(
+            $this->request->discipline_name,
+            ENT_QUOTES,
+            'UTF-8'
+        );
+        ?>
+            </p>
+
+            <p>
+                <strong>
+                    <?php echo Text::_('COM_DISCIPLINECOACH_TRAINER_ID'); ?>
+                </strong><br>
+
+                <?php echo (int) $this->request->user_id; ?>
+            </p>
+
+            <p>
+                <strong>
+                    <?php echo Text::_('COM_DISCIPLINECOACH_WANTS_MODERATOR'); ?>
+                </strong><br>
+
+                <?php
+        echo ((int) $this->request->wants_moderator === 1)
+            ? Text::_('JYES')
+            : Text::_('JNO');
+        ?>
+            </p>
+
+            <p>
+                <strong>
+                    <?php echo Text::_('COM_DISCIPLINECOACH_REQUEST_TEXT'); ?>
+                </strong><br>
+
+                <?php
+        echo nl2br(
+            htmlspecialchars(
+                (string) $this->request->request_text,
+                ENT_QUOTES,
+                'UTF-8'
+            )
+        );
+        ?>
+            </p>
+
+        </div>
+
+        <input type="hidden" name="request_id" value="<?php echo (int) $this->request->id; ?>">
+
+        <input type="hidden" name="request_user_id" value="<?php echo (int) $this->request->user_id; ?>">
+
+        <input type="hidden" name="request_wants_moderator"
+            value="<?php echo (int) $this->request->wants_moderator; ?>">
+
+        <?php endif; ?>
+
         <div class="card mb-4">
             <div class="card-header">
                 <?php

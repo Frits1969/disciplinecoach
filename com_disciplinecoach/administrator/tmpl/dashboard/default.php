@@ -12,8 +12,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-10-29
- * Modified    : 2026-11-21
- * Version     : 0.1.5
+ * Modified    : 2026-11-29
+ * Version     : 0.1.6
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -89,23 +89,31 @@ use Joomla\CMS\Language\Text;
         </div>
 
         <div class="col-md-6 col-xl-3 mb-4">
-            <div class="card dc-dashboard-tile h-100">
-                <div class="card-body text-center">
 
-                    <div class="dc-dashboard-icon">
-                        <img src="/media/com_disciplinecoach/images/requests.png" alt="Requests">
+            <a href="index.php?option=com_disciplinecoach&view=requests" class="text-decoration-none">
+
+                <div class="card dc-dashboard-tile h-100">
+
+                    <div class="card-body text-center">
+
+                        <div class="dc-dashboard-icon">
+                            <img src="/media/com_disciplinecoach/images/requests.png" alt="Requests">
+                        </div>
+
+                        <h3 class="dc-dashboard-title">
+                            <?php echo Text::_('COM_DISCIPLINECOACH_REQUESTS'); ?>
+                        </h3>
+
+                        <p class="dc-dashboard-description">
+                            <?php echo Text::_('COM_DISCIPLINECOACH_REQUESTS_DESC'); ?>
+                        </p>
+
                     </div>
 
-                    <h3 class="dc-dashboard-title">
-                        <?php echo Text::_('COM_DISCIPLINECOACH_REQUESTS'); ?>
-                    </h3>
-
-                    <p class="dc-dashboard-description">
-                        <?php echo Text::_('COM_DISCIPLINECOACH_REQUESTS_DESC'); ?>
-                    </p>
-
                 </div>
-            </div>
+
+            </a>
+
         </div>
 
         <div class="col-md-6 col-xl-3 mb-4">

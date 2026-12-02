@@ -4,6 +4,31 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog.
 
+## [0.1.6] - 2026-11-16
+
+### Added
+- Discipline request workflow.
+- Request detail view.
+- Approve request action.
+- Reject request action.
+- Return request to pending.
+- Automatic creation of memberships from approved requests.
+- Automatic moderator assignment when requested.
+- Automatic linking of requests to created disciplines.
+- Request status tracking with processed date and processor.
+
+### Improved
+- Requests list now supports clickable rows.
+- Visual request status highlighting.
+- Dutch translations for request statuses.
+- Request information shown during discipline creation.
+
+### Fixed
+- Various request workflow issues.
+- Discipline deletion controller token issue.
+- Toolbar action handling for requests.
+
+
 ## [0.1.5] - 2026-11-22
 
 ### Added

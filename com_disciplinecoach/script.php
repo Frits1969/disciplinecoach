@@ -27,7 +27,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Installer\InstallerAdapter;
 use Joomla\CMS\Installer\InstallerScriptInterface;
 
-class Com_DisciplineCoachInstallerScript implements InstallerScriptInterface
+return new class () implements InstallerScriptInterface
 {
     /**
      * Executes before install, update or discover_install.
@@ -103,20 +103,17 @@ class Com_DisciplineCoachInstallerScript implements InstallerScriptInterface
 
         if (!is_dir($targetDir))
         {
-            mkdir($targetDir, 0755, true);
+            @mkdir($targetDir, 0755, true);
         }
 
         $indexFile = $targetDir . '/index.html';
 
         if (!file_exists($indexFile))
         {
-            file_put_contents(
+            @file_put_contents(
                 $indexFile,
                 '<!DOCTYPE html><html><body></body></html>'
             );
         }
     }
-
-}
-
-return new Com_DisciplineCoachInstallerScript();
+};

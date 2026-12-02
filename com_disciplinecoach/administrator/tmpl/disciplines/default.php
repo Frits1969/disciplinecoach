@@ -11,8 +11,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-10-31
- * Modified    : 2026-11-10
- * Version     : 0.1.3
+ * Modified    : 2026-11-30
+ * Version     : 0.1.6
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later

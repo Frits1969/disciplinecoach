@@ -13,8 +13,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-11-03
- * Modified    : 2026-11-27
- * Version     : 0.1.5
+ * Modified    : 2026-12-01
+ * Version     : 0.1.6
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -102,6 +102,7 @@ class HtmlView extends BaseHtmlView
         $application = Factory::getApplication();
         $input       = $application->getInput();
         $id          = $input->getInt('id', 0);
+        $requestId = $input->getInt( 'request_id', 0 );
 
         $database = Factory::getContainer()->get(
             DatabaseInterface::class
@@ -126,6 +127,47 @@ class HtmlView extends BaseHtmlView
         if ($id > 0) {
             $this->loadDiscipline($database, $id);
             $this->loadTranslations($database, $id);
+        } elseif ($requestId > 0)
+        {
+            $query = $database->createQuery()
+                ->select('*')
+                ->from(
+                    $database->quoteName(
+                        '#__dc_discipline_requests'
+                    )
+                )
+                ->where(
+                    $database->quoteName('id')
+                    . ' = :id'
+                )
+                ->bind(
+                    ':id',
+                    $requestId,
+                    ParameterType::INTEGER
+                );
+
+            $database->setQuery($query);
+
+            $this->request = $database->loadObject();
+
+            if ($this->request)
+            {
+                $defaultLanguage = (string) $application->get(
+                    'language',
+                    'en-GB'
+                );
+
+                $translation = new \stdClass();
+
+                $translation->id = 0;
+                $translation->discipline_id = 0;
+                $translation->language = $defaultLanguage;
+                $translation->title = $this->request->discipline_name;
+                $translation->alias = '';
+
+                $this->translations[$defaultLanguage]
+                    = $translation;
+            }
         }
 
         // Een expliciet doorgegeven taal krijgt voorrang.
@@ -248,4 +290,11 @@ class HtmlView extends BaseHtmlView
             $this->translations[$record->language] = $record;
         }
     }
+
+    /**
+     * Request record when creating a discipline from a request.
+     *
+     * @var object|null
+     */
+    protected ?object $request = null;
 }

@@ -11,8 +11,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-10-31
- * Modified    : 2026-11-10
- * Version     : 0.1.3
+ * Modified    : 2026-12-02
+ * Version     : 0.1.6
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -51,7 +51,11 @@ class DisciplinesController extends BaseController
      */
     public function delete(): void
     {
-        $this->checkToken();
+        if (!Session::checkToken()) {
+            throw new RuntimeException(
+                Text::_('JINVALID_TOKEN_NOTICE')
+            );
+        }
 
         $ids = $this->getSelectedIds();
 
@@ -127,7 +131,11 @@ class DisciplinesController extends BaseController
      */
     private function changePublishedState(int $published): void
     {
-        $this->checkToken();
+        if (!Session::checkToken()) {
+            throw new RuntimeException(
+                Text::_('JINVALID_TOKEN_NOTICE')
+            );
+        }
 
         $ids = $this->getSelectedIds();
 
@@ -213,20 +221,6 @@ class DisciplinesController extends BaseController
         return array_values(
             array_unique($ids)
         );
-    }
-
-    /**
-     * Checks the Joomla form token.
-     *
-     * @return void
-     */
-    private function checkToken(): void
-    {
-        if (!Session::checkToken()) {
-            throw new RuntimeException(
-                Text::_('JINVALID_TOKEN_NOTICE')
-            );
-        }
     }
 
     /**
