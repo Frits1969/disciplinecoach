@@ -11,8 +11,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-11-14
- * Modified    : 2026-11-16
- * Version     : 0.1.4
+ * Modified    : 2026-12-02
+ * Version     : 0.1.7
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -41,6 +41,7 @@
 }
 
 .dc-discipline-card {
+    position: relative;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -69,11 +70,9 @@
     height: 196px;
     padding: 4px;
     overflow: hidden;
-    background: linear-gradient(
-        180deg,
-        #f7f9fb 0%,
-        #eef2f5 100%
-    );
+    background: linear-gradient(180deg,
+            #f7f9fb 0%,
+            #eef2f5 100%);
     border-bottom: 1px solid #dde2e7;
 }
 
@@ -162,19 +161,16 @@
     box-shadow: 0 0.4rem 1rem rgb(25 135 84 / 20%);
 }
 
-.dc-discipline-card:has(.dc-discipline-checkbox:checked)
-.dc-discipline-card-footer {
+.dc-discipline-card:has(.dc-discipline-checkbox:checked) .dc-discipline-card-footer {
     background: #f1fbf5;
 }
 
-.dc-discipline-card:has(.dc-discipline-checkbox:checked)
-.dc-discipline-image {
+.dc-discipline-card:has(.dc-discipline-checkbox:checked) .dc-discipline-image {
     filter: grayscale(0%);
     opacity: 1;
 }
 
-.dc-discipline-card:not(:has(.dc-discipline-checkbox:checked))
-.dc-discipline-image {
+.dc-discipline-card:not(:has(.dc-discipline-checkbox:checked)) .dc-discipline-image {
     filter: grayscale(100%);
     opacity: 0.62;
 }
@@ -228,4 +224,20 @@
         grid-template-columns: repeat(auto-fill, 200px);
         gap: 1rem;
     }
+}
+
+.dc-moderator-crown {
+    position: absolute;
+
+    top: 5px;
+    left: 10px;
+
+    z-index: 20;
+
+    font-size: 1.4rem;
+
+    color: #d4af37;
+
+    text-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.35);
 }

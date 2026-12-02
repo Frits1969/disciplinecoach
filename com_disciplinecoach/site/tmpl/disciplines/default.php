@@ -12,8 +12,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-11-11
- * Modified    : 2026-11-30
- * Version     : 0.1.6
+ * Modified    : 2026-12-02
+ * Version     : 0.1.7
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -216,40 +216,47 @@ $getImageUrl = static function (string $storedImage): string {
             : ' dc-is-unselected';
         ?>
 
-        <label class="<?php echo $cardClass; ?>" data-discipline-card for="discipline-<?php echo $disciplineId; ?>">
-            <span class="dc-discipline-image-wrapper">
-                <?php if ($imageUrl !== '') : ?>
-                <img class="dc-discipline-image" src="<?php
+    <label class="<?php echo $cardClass; ?>" data-discipline-card for="discipline-<?php echo $disciplineId; ?>">
+        <?php if ((int) ($item->is_moderator ?? 0) === 1) : ?>
+
+        <span class="dc-moderator-crown">
+            👑
+        </span>
+
+        <?php endif; ?>
+        <span class="dc-discipline-image-wrapper">
+            <?php if ($imageUrl !== '') : ?>
+            <img class="dc-discipline-image" src="<?php
                                     echo htmlspecialchars(
                                         $imageUrl,
                                         ENT_QUOTES,
                                         'UTF-8'
                                     );
                                 ?>" alt="" loading="lazy">
-                <?php else : ?>
-                <span class="dc-discipline-image-placeholder" aria-hidden="true"></span>
-                <?php endif; ?>
-            </span>
+            <?php else : ?>
+            <span class="dc-discipline-image-placeholder" aria-hidden="true"></span>
+            <?php endif; ?>
+        </span>
 
-            <span class="dc-discipline-card-footer">
-                <input type="checkbox" class="dc-discipline-checkbox" id="discipline-<?php
+        <span class="dc-discipline-card-footer">
+            <input type="checkbox" class="dc-discipline-checkbox" id="discipline-<?php
                                 echo $disciplineId;
                             ?>" name="disciplines[<?php
                                 echo $disciplineId;
                             ?>]" value="1" data-discipline-checkbox <?php echo $isSelected ? 'checked' : ''; ?>>
 
-                <span class="dc-discipline-name">
-                    <?php
+            <span class="dc-discipline-name">
+                <?php
                             echo htmlspecialchars(
                                 (string) $item->title,
                                 ENT_QUOTES,
                                 'UTF-8'
                             );
                             ?>
-                </span>
             </span>
-        </label>
-        <?php
+        </span>
+    </label>
+    <?php
     };
     ?>
 
@@ -262,7 +269,7 @@ $getImageUrl = static function (string $storedImage): string {
         <div class="dc-discipline-grid" id="dc-discipline-grid">
             <?php /* 1. Geselecteerde disciplines */ ?>
             <?php foreach ($selectedItems as $item) : ?>
-                <?php $renderDisciplineCard($item); ?>
+            <?php $renderDisciplineCard($item); ?>
             <?php endforeach; ?>
 
             <?php /* 2. Aangevraagde disciplines */ ?>
@@ -282,7 +289,7 @@ $getImageUrl = static function (string $storedImage): string {
                 </span>
 
                 <span class="dc-discipline-card-footer">
-                    
+
                     <input type="checkbox" class="dc-discipline-checkbox" checked disabled hidden>
 
                     <span class="dc-discipline-name">
@@ -305,7 +312,7 @@ $getImageUrl = static function (string $storedImage): string {
 
             <?php /* 3. Niet geselecteerde disciplines */ ?>
             <?php foreach ($unselectedItems as $item) : ?>
-                <?php $renderDisciplineCard($item); ?>
+            <?php $renderDisciplineCard($item); ?>
             <?php endforeach; ?>
 
             <?php /* 4. Discipline aanvragen */ ?>

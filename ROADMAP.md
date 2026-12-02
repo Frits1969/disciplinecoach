@@ -1,18 +1,21 @@
 # DisciplineCoach Roadmap
 
-## Project Vision
+## Version 0.1.7
 
-DisciplineCoach is a Joomla 6 component for managing disciplines, trainers, memberships, moderators and discipline requests.
+Current Development Release
 
-The project focuses on:
+---
 
-- Simplicity
-- Multilingual support
-- Joomla 6 compatibility
-- Reusable architecture
-- Clear administrative workflows
+# Project Vision
 
-The long-term goal is to provide a complete discipline management system that can be used by sports organizations, associations and other communities.
+DisciplineCoach is a Joomla 6 component for managing:
+
+- Disciplines
+- Memberships
+- Moderators
+- Discipline Requests
+
+The goal is to provide a simple, multilingual and user-friendly discipline management system that follows Joomla standards while remaining flexible enough for sports organizations, clubs and other communities.
 
 ---
 
@@ -22,7 +25,9 @@ The long-term goal is to provide a complete discipline management system that ca
 
 ### Foundation
 
-- Initial Joomla 6 component structure
+Completed:
+
+- Initial Joomla component structure
 - Installation package
 - Administrator dashboard
 - Database architecture
@@ -31,9 +36,10 @@ The long-term goal is to provide a complete discipline management system that ca
 
 ## Version 0.1.1
 
-### Core Discipline Management
+### Discipline Management
 
-- Discipline administration
+Completed:
+
 - Create disciplines
 - Edit disciplines
 - Delete disciplines
@@ -45,10 +51,12 @@ The long-term goal is to provide a complete discipline management system that ca
 
 ### Multilingual Disciplines
 
+Completed:
+
 - Discipline translations
-- Language specific aliases
+- Language-specific aliases
 - Language tabs
-- Translation storage
+- Translation management
 
 ---
 
@@ -56,21 +64,26 @@ The long-term goal is to provide a complete discipline management system that ca
 
 ### User Experience Improvements
 
+Completed:
+
 - Improved administration screens
 - Better navigation
-- Translation enhancements
-- Discipline image support
+- Language improvements
+- Image support
 
 ---
 
 ## Version 0.1.4
 
-### Frontend Discipline Selection
+### Frontend Selection
 
-- Frontend discipline selection
+Completed:
+
+- Discipline selection page
 - Discipline cards
 - Responsive layout
 - Improved styling
+- Image support
 
 ---
 
@@ -78,29 +91,33 @@ The long-term goal is to provide a complete discipline management system that ca
 
 ### Membership Foundation
 
+Completed:
+
+- Membership architecture
+- User-discipline relationships
 - Membership administration
-- Membership management
-- Trainer discipline relationships
 - Moderator support foundation
 
 ---
 
-## Version 0.1.6 ✅ Current Stable Release
+## Version 0.1.6
 
 ### Discipline Requests
+
+Completed:
 
 #### Frontend
 
 - Submit discipline requests
 - Request moderator privileges
-- Add request explanation
+- Request explanation field
 
-#### Administrator
+#### Administration
 
-- Request overview
+- Requests overview
+- Request detail screen
+- Visual request statuses
 - Clickable request rows
-- Request details screen
-- Visual status display
 
 #### Workflow
 
@@ -110,108 +127,108 @@ The long-term goal is to provide a complete discipline management system that ca
 
 #### Automatic Processing
 
-When a request is approved:
+- Create memberships automatically
+- Assign moderators automatically
+- Link request to discipline
+- Store processing date
+- Store processing administrator
 
-- Discipline creation starts automatically
-- Request information is transferred
-- Trainer is linked to the discipline
-- Moderator role is assigned when requested
-- Request is linked to the created discipline
-- Processing date is stored
-- Processing administrator is stored
+#### Result
 
-#### Administration Improvements
-
-- Request status highlighting
-- Dutch status translations
-- Toolbar actions
-- Improved request handling
+A complete request workflow from submission to discipline creation.
 
 ---
 
-# Planned Releases
+# Current Development
 
 ## Version 0.1.7
 
-### Dashboard Enhancements
+### Dashboard Improvements
 
-#### Statistics
+Completed:
 
-- Total disciplines
-- Total memberships
-- Total moderators
-- Total requests
-- Pending request count
-- Approved request count
-- Rejected request count
+- Discipline counter
+- Membership counter
+- Pending request counter
+- Visual statistics on dashboard cards
 
-#### Dashboard Tiles
+In Progress:
 
-- Clickable statistics tiles
-- Visual indicators
-- Improved dashboard overview
+- Additional dashboard statistics
+- Dashboard usability improvements
 
 ---
 
 ### Moderator Visibility
 
-#### Membership Administration
+Completed:
 
-Display clearly when a trainer is:
+- Moderator crown indicator on discipline cards
+- Moderator status visible on frontend discipline selection
 
-- Member
-- Moderator
+Result:
 
-Visual indicators:
-
-- Icons
-- Badges
-- Highlighting
+Users can immediately see for which disciplines they are moderator.
 
 ---
 
 ### User Experience
 
-#### Administration
+Completed:
 
-- Better navigation
-- Additional shortcuts
-- Improved workflows
+- Improved discipline card presentation
+- Dashboard enhancements
+- Visual feedback improvements
 
-#### Lists
+In Progress:
 
-- Additional filtering
-- Improved searching
-- Better visual feedback
+- Additional visual improvements
+- Usability refinements
+
+---
+
+### Frontend Improvements
+
+Completed:
+
+- Grayscale display for unselected disciplines
+- Enhanced card selection feedback
+- Moderator indicators
 
 ---
 
-### Request Management
-
-#### Overview Improvements
-
-- Link request to discipline
-- Open discipline from request
-- Better request history overview
-
----
+# Planned Releases
 
 ## Version 0.1.8
 
 ### Moderator Management
 
-- Dedicated moderator overview
+Planned:
+
+- Moderator management overview
 - Moderator administration screen
-- Moderator statistics
-- Moderator search and filtering
+- Moderator filtering
+- Moderator reporting
 
 ---
 
 ### Membership Improvements
 
+Planned:
+
+- Membership statistics
 - Membership history
-- Membership status tracking
-- Membership timeline
+- Enhanced membership administration
+
+---
+
+### Requests
+
+Planned:
+
+- Advanced filtering
+- Search functionality
+- Direct discipline navigation
 
 ---
 
@@ -219,15 +236,22 @@ Visual indicators:
 
 ### Reporting
 
-- Discipline statistics
-- Membership statistics
-- Moderator statistics
-- Request statistics
+Planned:
+
+- Discipline reporting
+- Membership reporting
+- Moderator reporting
+- Request reporting
+
+---
 
 ### Export
 
+Planned:
+
 - CSV export
 - Excel export
+- Report downloads
 
 ---
 
@@ -235,49 +259,66 @@ Visual indicators:
 
 ### Production Release
 
-#### Goals
+Objectives:
 
 - Stable architecture
-- Complete discipline lifecycle
+- Complete membership management
+- Complete moderator management
 - Complete request workflow
-- Complete membership workflow
-- Complete moderator workflow
+- Reporting framework
+- Enhanced admin experience
 
-#### Documentation
+Documentation:
 
-- Administrator manual
-- User manual
-- Installation guide
-- Developer guide
+- Administrator Manual
+- User Manual
+- Installation Guide
+- Developer Guide
 
 ---
 
 # Future Ideas
 
-These ideas are intentionally not planned yet.
+These ideas are intentionally not scheduled yet.
 
-### Notifications
+## Notifications
 
-- Email notifications
-- Request updates
+Possible additions:
+
+- Request notifications
 - Moderator notifications
+- Membership notifications
 
-### Frontend
+---
 
-- Trainer profile
+## Frontend User Area
+
+Possible additions:
+
 - Personal dashboard
 - Membership overview
+- Moderator overview
 
-### API
+---
 
-- Joomla Web Services integration
-- External application integration
+## API Integration
 
-### Multi Organization Support
+Possible additions:
 
-- Multiple clubs
-- Multiple departments
-- Shared disciplines
+- Joomla Web Services
+- Third-party integrations
+- External applications
+
+---
+
+## Statistics
+
+Possible additions:
+
+- Most selected disciplines
+- Most active disciplines
+- Growth statistics
+- Historical trends
 
 ---
 
@@ -292,7 +333,37 @@ These ideas are intentionally not planned yet.
 | 0.1.4 | Completed |
 | 0.1.5 | Completed |
 | 0.1.6 | Stable |
-| 0.1.7 | In Planning |
+| 0.1.7 | In Development |
 | 0.1.8 | Planned |
 | 0.1.9 | Planned |
 | 0.2.0 | Future |
+
+---
+
+# Current Priorities
+
+Version 0.1.7 focuses on:
+
+1. Dashboard enhancements
+2. Moderator visibility
+3. User experience improvements
+4. Better administrative insight
+5. Visual feedback and usability
+
+---
+
+# Component
+
+DisciplineCoach
+
+# Current Stable Release
+
+0.1.6
+
+# Current Development Release
+
+0.1.7
+
+# Author
+
+Frits van Leeuwen

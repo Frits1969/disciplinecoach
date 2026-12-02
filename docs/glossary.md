@@ -1,20 +1,22 @@
 # DisciplineCoach Glossary
 
-## Version 0.1.6
+## Version 0.1.7
 
 ---
 
 # Introduction
 
-This glossary defines the most important terms used within DisciplineCoach.
+This glossary defines the key terms used throughout the DisciplineCoach project.
 
-The purpose of this document is to ensure consistent terminology throughout:
+The purpose of this document is to maintain consistent terminology in:
 
 - Source code
-- Database structure
-- Documentation
+- Database design
 - User interface
-- Future development
+- Documentation
+- Development discussions
+
+All future development should use the terminology defined in this glossary.
 
 ---
 
@@ -22,17 +24,17 @@ The purpose of this document is to ensure consistent terminology throughout:
 
 ## Active Membership
 
-A membership that connects a user to a discipline.
+A membership linking a user to a discipline.
 
 Example:
 
 ```text
-User John
+User
 ↓
-Gymnastics
+Badminton
 ```
 
-The connection is stored in:
+Active memberships are stored in:
 
 ```text
 #__dc_discipline_memberships
@@ -40,37 +42,85 @@ The connection is stored in:
 
 ---
 
+## Administrator
+
+A Joomla administrator who manages disciplines, memberships and requests.
+
+An administrator may:
+
+- Create disciplines
+- Edit disciplines
+- Delete disciplines
+- Approve requests
+- Reject requests
+- Manage memberships
+
+---
+
 ## Alias
 
-A language-specific, SEO-friendly identifier for a discipline.
+A language-specific, SEO-friendly identifier.
 
 Example:
 
 ```text
-Title : Gymnastics
-Alias : gymnastics
+Title : Badminton
+Alias : badminton
 ```
 
-Aliases must be unique within the same language.
+Aliases must be unique per language.
 
 ---
 
 ## Approved Request
 
-A discipline request that has been accepted by an administrator.
+A request that has been accepted by an administrator.
 
-Status value:
+Status:
 
 ```text
 approved
 ```
 
-An approved request may automatically:
+Approval initiates automatic processing.
 
-- Create a discipline
-- Create a membership
-- Assign moderator privileges
-- Link the request to the discipline
+---
+
+# C
+
+## Component
+
+The Joomla extension:
+
+```text
+com_disciplinecoach
+```
+
+which provides all DisciplineCoach functionality.
+
+---
+
+## Crown Indicator
+
+A visual moderator indicator shown on discipline cards.
+
+Displayed as:
+
+```text
+👑
+```
+
+Purpose:
+
+```text
+Identify disciplines where the current user is moderator.
+```
+
+Introduced in:
+
+```text
+Version 0.1.7
+```
 
 ---
 
@@ -78,33 +128,74 @@ An approved request may automatically:
 
 ## Dashboard
 
-The administrator start page of DisciplineCoach.
+The administrator start page.
 
 Provides access to:
 
 - Disciplines
 - Memberships
 - Requests
-- Statistics
+- Configuration
 
-Additional dashboard information will be introduced in later releases.
+---
+
+## Dashboard Counter
+
+A live statistic displayed on a dashboard tile.
+
+Examples:
+
+```text
+Discipline Count
+Membership Count
+Pending Request Count
+```
+
+Counters are generated directly from database records.
+
+Introduced in:
+
+```text
+Version 0.1.7
+```
+
+---
+
+## Dashboard Statistic
+
+A system-generated value shown on the dashboard.
+
+Purpose:
+
+```text
+Provide immediate administrative insight.
+```
+
+Examples:
+
+```text
+12 Disciplines
+48 Memberships
+3 Pending Requests
+```
 
 ---
 
 ## Discipline
 
-A discipline represents an activity within the system.
+A category, sport, activity or specialization within the system.
 
 Examples:
 
 ```text
-Gymnastics
-Football
+Badminton
 Judo
+Gymnastics
 Swimming
+Football
 ```
 
-Disciplines are multilingual and can contain:
+A discipline may contain:
 
 - Translations
 - Memberships
@@ -112,20 +203,18 @@ Disciplines are multilingual and can contain:
 
 ---
 
-## Discipline Membership
+## Discipline Card
 
-The relationship between:
+The visual representation of a discipline on the frontend.
 
-```text
-User
-↓
-Discipline
-```
-
-Stored in:
+A card may display:
 
 ```text
-#__dc_discipline_memberships
+Image
+Selection State
+Moderator Crown
+Title
+Checkbox
 ```
 
 ---
@@ -136,9 +225,11 @@ A request submitted by a user for a discipline that does not yet exist.
 
 A request contains:
 
-- Requested discipline name
-- Request explanation
-- Moderator preference
+```text
+Discipline Name
+Request Explanation
+Moderator Request
+```
 
 Stored in:
 
@@ -148,11 +239,24 @@ Stored in:
 
 ---
 
+## Discipline Selection
+
+The frontend page where users select disciplines.
+
+Functions:
+
+- Select discipline
+- Deselect discipline
+- View selected disciplines
+- Submit discipline requests
+
+---
+
 ## Discipline Translation
 
-Language-specific information belonging to a discipline.
+Language-specific discipline information.
 
-Examples:
+Contains:
 
 ```text
 Title
@@ -171,14 +275,43 @@ Stored in:
 
 ## Frontend
 
-The public Joomla site visible to users.
+The public part of the Joomla website.
 
-Examples:
+Accessible by regular users rather than administrators.
+
+---
+
+# G
+
+## Grayscale Image
+
+Visual presentation used for disciplines that are not selected.
+
+Purpose:
 
 ```text
-Discipline Selection
-Discipline Request Form
-Personal Membership Views
+Improve distinction between selected and unselected disciplines.
+```
+
+---
+
+# I
+
+## is_moderator
+
+Membership field indicating moderator status.
+
+Values:
+
+```text
+0 = Regular Member
+1 = Moderator
+```
+
+Stored in:
+
+```text
+#__dc_discipline_memberships
 ```
 
 ---
@@ -187,14 +320,32 @@ Personal Membership Views
 
 ## Membership
 
-The connection between a user and a discipline.
-
-Characteristics:
+The relationship between:
 
 ```text
-A user can belong to multiple disciplines.
+User
+↓
+Discipline
+```
 
-A discipline can have multiple users.
+Stored in:
+
+```text
+#__dc_discipline_memberships
+```
+
+---
+
+## Membership Count
+
+Dashboard statistic showing the number of memberships.
+
+Displayed on the administrator dashboard.
+
+Introduced in:
+
+```text
+Version 0.1.7
 ```
 
 ---
@@ -203,7 +354,69 @@ A discipline can have multiple users.
 
 A user with elevated permissions within a discipline.
 
-Moderators are stored as memberships with:
+Moderators are not stored separately.
+
+Moderator information is stored inside memberships.
+
+---
+
+## Moderator Assignment
+
+The process of assigning moderator status to a membership.
+
+This may happen:
+
+```text
+Automatically
+```
+
+through approval workflows.
+
+or:
+
+```text
+Manually
+```
+
+through administration.
+
+---
+
+## Moderator Crown
+
+The visual representation of moderator status.
+
+Displayed using:
+
+```text
+👑
+```
+
+on frontend discipline cards.
+
+---
+
+## Moderator Indicator
+
+Any visual element used to indicate moderator status.
+
+Current implementation:
+
+```text
+Crown Icon
+```
+
+Introduced in:
+
+```text
+Version 0.1.7
+```
+
+---
+
+## Moderator Membership
+
+A membership with:
 
 ```text
 is_moderator = 1
@@ -211,42 +424,20 @@ is_moderator = 1
 
 ---
 
-## Moderator Assignment
-
-The process of assigning moderator rights to a membership.
-
-This can happen:
-
-```text
-Automatically
-```
-
-during request approval.
-
-Or:
-
-```text
-Manually
-```
-
-through future administration tools.
-
----
-
 ## Multilingual Discipline
 
-A discipline that has information available in multiple languages.
+A discipline supporting multiple languages.
 
 Example:
 
 ```text
 nl-NL
-Turnen
+Badminton
 ```
 
 ```text
 en-GB
-Gymnastics
+Badminton
 ```
 
 ---
@@ -255,28 +446,21 @@ Gymnastics
 
 ## Pending Request
 
-A request awaiting administrator review.
+A request awaiting review.
 
-Status value:
+Status:
 
 ```text
 pending
 ```
 
-Administrators may:
-
-- Approve
-- Reject
-
-or:
-
-- Return the request to pending
+Pending requests appear in dashboard statistics.
 
 ---
 
-## Processed Date
+## Processing Date
 
-The date a request was handled by an administrator.
+Date a request was handled.
 
 Stored in:
 
@@ -286,9 +470,9 @@ processed
 
 ---
 
-## Processed User
+## Processing User
 
-The administrator who handled a request.
+Administrator who handled a request.
 
 Stored in:
 
@@ -298,31 +482,41 @@ processed_by
 
 ---
 
+# Q
+
+## Query Builder
+
+Joomla database API used by DisciplineCoach.
+
+Provides:
+
+```text
+Security
+Maintainability
+Parameter Binding
+```
+
+---
+
 # R
 
 ## Rejected Request
 
-A request that has been declined.
+A request declined by an administrator.
 
-Status value:
+Status:
 
 ```text
 rejected
 ```
 
-Administrators may later return the request to:
-
-```text
-pending
-```
-
-if required.
+Rejected requests remain stored.
 
 ---
 
 ## Request Workflow
 
-The complete process:
+The complete request process.
 
 ```text
 Request
@@ -342,17 +536,31 @@ Moderator Assignment
 
 # S
 
+## Selected Discipline
+
+A discipline currently linked to the user through a membership.
+
+Displayed using:
+
+```text
+Full Color Image
+```
+
+on the frontend.
+
+---
+
 ## Shared Discipline Data
 
-Discipline data that is language-independent.
+Discipline data independent of language.
 
 Examples:
 
 ```text
 Image
 Published State
-Created Date
-Modified Date
+Created Information
+Modified Information
 ```
 
 Stored in:
@@ -365,7 +573,7 @@ Stored in:
 
 ## Status
 
-The current state of a request.
+Current state of a request.
 
 Possible values:
 
@@ -375,29 +583,36 @@ approved
 rejected
 ```
 
-Displayed to administrators in translated form.
-
-Examples:
-
-```text
-In behandeling
-Goedgekeurd
-Afgekeurd
-```
-
 ---
 
 # T
 
+## Tile
+
+A clickable dashboard card.
+
+Examples:
+
+```text
+Disciplines
+Memberships
+Requests
+Configuration
+```
+
+Tiles can contain live statistics.
+
+---
+
 ## Trainer
 
-A Joomla user who participates in one or more disciplines.
+A Joomla user participating in one or more disciplines.
 
 A trainer may:
 
-- Request disciplines
-- Join disciplines
-- Become a moderator
+- Select disciplines
+- Submit requests
+- Become moderator
 
 ---
 
@@ -405,7 +620,7 @@ A trainer may:
 
 Language-specific content belonging to a discipline.
 
-Includes:
+Examples:
 
 ```text
 Title
@@ -416,19 +631,33 @@ Alias
 
 # U
 
-## User
+## Unselected Discipline
 
-A Joomla user account.
+A discipline not currently linked to the user.
 
-Users may become:
+Displayed using:
 
 ```text
-Trainer
+Grayscale Image
+```
+
+on the frontend.
+
+---
+
+## User
+
+A Joomla account.
+
+Users may have one or more roles:
+
+```text
+Member
 Moderator
 Administrator
 ```
 
-depending on their role inside DisciplineCoach.
+depending on context.
 
 ---
 
@@ -436,15 +665,25 @@ depending on their role inside DisciplineCoach.
 
 ## Version 0.1.6
 
-The release that introduced:
+Introduced:
 
-- Discipline request workflow
-- Request administration
-- Request details
-- Automatic membership creation
-- Automatic moderator assignment
-- Request-to-discipline linking
-- Processing audit information
+- Discipline Requests
+- Request Administration
+- Approval Workflow
+- Automatic Membership Creation
+- Automatic Moderator Assignment
+
+---
+
+## Version 0.1.7
+
+Introduced:
+
+- Dashboard Counters
+- Moderator Crown Indicators
+- Membership Statistics
+- Request Statistics
+- Improved Dashboard Visibility
 
 ---
 
@@ -452,7 +691,7 @@ The release that introduced:
 
 ## Wants Moderator
 
-A flag set by the requester indicating a desire to become moderator of the newly created discipline.
+A request option indicating that the requester wishes to become moderator.
 
 Stored as:
 
@@ -472,7 +711,7 @@ When approved:
 is_moderator = 1
 ```
 
-is automatically assigned to the created membership.
+is automatically assigned.
 
 ---
 
@@ -482,11 +721,11 @@ DisciplineCoach
 
 # Status
 
-Stable Release
+Development Release
 
 # Version
 
-0.1.6
+0.1.7
 
 # Author
 

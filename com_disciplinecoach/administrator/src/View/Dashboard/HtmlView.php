@@ -11,8 +11,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-10-29
- * Modified    : 2026-11-25
- * Version     : 0.1.5
+ * Modified    : 2026-12-02
+ * Version     : 0.1.7
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -34,6 +34,10 @@ use Joomla\CMS\Language\Text;
  */
 class HtmlView extends BaseHtmlView
 {
+    protected int $disciplineCount = 0;
+    protected int $membershipCount = 0;
+    protected int $requestCount = 0;
+
     protected function addToolbar(): void
     {
         ToolbarHelper::title(
@@ -50,6 +54,48 @@ class HtmlView extends BaseHtmlView
     public function display($tpl = null): void
     {
         $document = Factory::getApplication()->getDocument();
+        $db = Factory::getContainer()->get( \Joomla\Database\DatabaseInterface::class );
+
+        $query = $db->createQuery()
+            ->select('COUNT(*)')
+            ->from(
+                $db->quoteName('#__dc_disciplines')
+            );
+
+        $db->setQuery($query);
+
+        $this->disciplineCount = (int) $db->loadResult();
+
+        $query = $db->createQuery()
+            ->select('COUNT(*)')
+            ->from(
+                $db->quoteName('#__dc_discipline_memberships')
+            );
+
+        $db->setQuery($query);
+
+        $this->membershipCount = (int) $db->loadResult();
+
+        $statusValue = 'pending';
+
+        $query = $db->createQuery()
+            ->select('COUNT(*)')
+            ->from(
+                $db->quoteName('#__dc_discipline_requests')
+            )
+            ->where(
+                $db->quoteName('status')
+                . ' = :status'
+            );
+
+        $query->bind(
+            ':status',
+            $statusValue
+        );
+
+        $db->setQuery($query);
+
+        $this->requestCount = (int) $db->loadResult();
 
         $document->addStyleSheet(
             '/media/com_disciplinecoach/css/dashboard.css'

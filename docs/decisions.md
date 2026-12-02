@@ -1,6 +1,6 @@
 # DisciplineCoach Decisions Log
 
-## Version 0.1.6
+## Version 0.1.7
 
 ---
 
@@ -13,8 +13,9 @@ The purpose is to:
 - Preserve project knowledge
 - Document architectural choices
 - Explain implementation decisions
-- Prevent repeating previous discussions
+- Avoid repeating discussions
 - Support future development
+- Record reasoning behind major features
 
 ---
 
@@ -22,39 +23,44 @@ The purpose is to:
 
 ---
 
-## Version 0.1.0
+# Version 0.1.0
 
-### Component Foundation
+## Create Dedicated Joomla Component
 
-#### Decision
+### Decision
 
-Create a dedicated Joomla 6 component for discipline management.
+Create a dedicated Joomla component named DisciplineCoach.
 
-#### Reason
+### Reason
 
-Existing solutions did not provide the required flexibility and multilingual discipline structure.
+Existing extensions did not provide the required multilingual discipline structure and membership flexibility.
 
-#### Result
+### Result
 
-DisciplineCoach was started as a standalone Joomla 6 component.
+DisciplineCoach was started as an independent Joomla component.
 
 ---
 
-## Version 0.1.1
+# Version 0.1.1
 
-### Separate Shared Data From Translations
+## Shared And Language-Specific Data Separation
 
-#### Decision
+### Decision
 
-Store language-independent data separately from language-specific data.
+Separate discipline data into:
 
-#### Reason
+```text
+Shared Data
+Translations
+```
 
-Supports unlimited content languages while avoiding data duplication.
+### Reason
 
-#### Result
+Improves scalability and multilingual support.
 
-Tables created:
+### Result
+
+Tables introduced:
 
 ```text
 #__dc_disciplines
@@ -63,87 +69,100 @@ Tables created:
 
 ---
 
-## Version 0.1.2
+# Version 0.1.2
 
-### Language Based Translation Storage
+## Joomla Language Codes
 
-#### Decision
+### Decision
 
-Use Joomla content language codes inside translations.
+Use Joomla content language codes.
 
-#### Reason
+### Reason
 
-Native Joomla support for multilingual environments.
+Provides compatibility with Joomla's multilingual system.
 
-#### Result
+### Result
 
-Translations indexed by:
-
-```text
-language
-```
-
-Examples:
+Translations use:
 
 ```text
 nl-NL
 en-GB
 de-DE
+fr-FR
 ```
+
+as identifiers.
 
 ---
 
-## Version 0.1.3
+# Version 0.1.3
 
-### Discipline Images
+## Shared Discipline Images
 
-#### Decision
+### Decision
 
 Store discipline images in the shared discipline table.
 
-#### Reason
+### Reason
 
 Images are language-independent.
 
-#### Result
+### Result
 
-Images are maintained once and reused by all translations.
-
----
-
-## Version 0.1.4
-
-### Frontend Discipline Selection
-
-#### Decision
-
-Allow users to select disciplines through a frontend interface.
-
-#### Reason
-
-Reduce administrator workload and improve user self-service.
-
-#### Result
-
-Discipline selection became available on the frontend.
+One image can serve all translations.
 
 ---
 
-## Version 0.1.5
+# Version 0.1.4
 
-### Membership Architecture
+## Visual Discipline Cards
 
-#### Decision
+### Decision
 
-Introduce a membership table.
+Use image-based discipline cards on the frontend.
 
-#### Reason
+### Reason
 
-A user can belong to multiple disciplines.
+Provides a more intuitive and attractive user experience.
 
-A discipline can contain multiple users.
+### Result
 
-#### Result
+Disciplines became visual rather than list-based.
+
+---
+
+## Card-Based Selection
+
+### Decision
+
+Allow selecting disciplines directly from cards.
+
+### Reason
+
+Improves usability and reduces clicks.
+
+### Result
+
+Discipline selection moved to card interaction.
+
+---
+
+# Version 0.1.5
+
+## Membership Architecture
+
+### Decision
+
+Create a separate membership table.
+
+### Reason
+
+Users can belong to multiple disciplines.
+
+Disciplines can contain multiple users.
+
+### Result
 
 Table introduced:
 
@@ -153,25 +172,25 @@ Table introduced:
 
 ---
 
-### Moderator Architecture
+## Moderator Storage
 
-#### Decision
+### Decision
 
-Store moderator status inside memberships.
+Store moderator status within memberships.
 
-#### Reason
+### Reason
 
-A moderator is fundamentally a member with additional privileges.
+Moderators are members with additional permissions.
 
-#### Result
+### Result
 
-Field added:
+Field used:
 
 ```text
 is_moderator
 ```
 
-#### Alternative Rejected
+### Alternative Rejected
 
 Separate moderator table.
 
@@ -181,23 +200,21 @@ Unnecessary complexity.
 
 ---
 
-## Version 0.1.6
+# Version 0.1.6
 
-### Discipline Request Workflow
+## Discipline Requests
 
-#### Decision
+### Decision
 
-Users cannot create disciplines directly.
+Users may request new disciplines instead of creating them directly.
 
-Users submit requests instead.
+### Reason
 
-#### Reason
+Disciplines should remain under administrator control.
 
-Disciplines must remain under administrator control.
+### Result
 
-#### Result
-
-Table added:
+Table introduced:
 
 ```text
 #__dc_discipline_requests
@@ -205,11 +222,11 @@ Table added:
 
 ---
 
-### Request Status Values
+## Request Status Workflow
 
-#### Decision
+### Decision
 
-Three statuses are supported:
+Use three status values:
 
 ```text
 pending
@@ -217,11 +234,11 @@ approved
 rejected
 ```
 
-#### Reason
+### Reason
 
-Simple workflow with clear administrative control.
+Keeps workflow simple and understandable.
 
-#### Result
+### Result
 
 Requests can be:
 
@@ -231,58 +248,57 @@ Requests can be:
 
 ---
 
-### Requests Remain Stored Permanently
+## Permanent Request History
 
-#### Decision
+### Decision
 
-Requests are never automatically deleted.
+Requests remain stored permanently.
 
-#### Reason
+### Reason
 
-Requests contain valuable audit information.
+Processing history is valuable.
 
-#### Result
+### Result
 
-Full request history remains available.
+Requests are never automatically removed.
 
 ---
 
-### Request Detail Screen
+## Request Detail Screen
 
-#### Decision
+### Decision
 
-Every request receives its own detail screen.
+Create a dedicated detail screen.
 
-#### Reason
+### Reason
 
-Administrators need access to all request information before making a decision.
+Administrators need complete information before making a decision.
 
-#### Result
+### Result
 
 Request details show:
 
 ```text
-Discipline
+Request Information
 Trainer
-Moderator Request
 Status
-Request Text
+Moderator Request
 Processing Information
 ```
 
 ---
 
-### Request Approval Workflow
+## Approval Workflow
 
-#### Decision
+### Decision
 
-Approval opens the discipline creation form.
+Approval opens discipline creation.
 
-#### Reason
+### Reason
 
-The administrator must confirm discipline information before final creation.
+Administrators may need to adjust information before saving.
 
-#### Result
+### Result
 
 Workflow:
 
@@ -291,82 +307,56 @@ Request
 ↓
 Approve
 ↓
-Discipline Form
+Discipline Creation
 ↓
 Save Discipline
 ```
 
 ---
 
-### Request Information Transfer
+## Automatic Membership Creation
 
-#### Decision
+### Decision
 
-Discipline name is automatically transferred from the request.
+Create memberships automatically after approval.
 
-#### Reason
+### Reason
 
-Reduce duplicate data entry.
+The requesting user should immediately become a member.
 
-#### Result
+### Result
 
-Administrators start with prefilled information.
-
----
-
-### Automatic Membership Creation
-
-#### Decision
-
-Approved requests automatically create a discipline membership.
-
-#### Reason
-
-The requesting trainer should immediately gain access to the approved discipline.
-
-#### Result
-
-Memberships are automatically created during discipline creation.
+Memberships are automatically created.
 
 ---
 
-### Automatic Moderator Assignment
+## Automatic Moderator Assignment
 
-#### Decision
+### Decision
 
-Moderator requests are handled automatically.
+Assign moderator rights automatically when requested.
 
-#### Reason
+### Reason
 
-Users explicitly request moderator rights during creation.
+Eliminates duplicate administration.
 
-#### Result
+### Result
 
-When:
-
-```text
-wants_moderator = 1
-```
-
-the created membership receives:
-
-```text
-is_moderator = 1
-```
+Moderator status is created automatically.
 
 ---
 
-### Request-To-Discipline Linking
+## Request-To-Discipline Linking
 
-#### Decision
+### Decision
 
-Approved requests are linked to the resulting discipline.
+Store the resulting discipline in the request record.
 
-#### Reason
+### Reason
 
-Maintain traceability.
+Provides complete traceability.
 
-#### Result
+### Result
 
 Field used:
 
@@ -376,17 +366,17 @@ discipline_id
 
 ---
 
-### Processing Information
+## Request Audit Trail
 
-#### Decision
+### Decision
 
-Store processing date and processing administrator.
+Store who processed the request and when.
 
-#### Reason
+### Reason
 
-Provide complete audit information.
+Improves accountability.
 
-#### Result
+### Result
 
 Fields used:
 
@@ -397,174 +387,221 @@ processed_by
 
 ---
 
-### Return To Pending
-
-#### Decision
-
-Approved and rejected requests can return to pending.
-
-#### Reason
-
-Administrators can make mistakes.
-
-#### Result
-
-Workflow:
-
-```text
-pending
-↓
-approved
-↓
-pending
-```
-
-and
-
-```text
-pending
-↓
-rejected
-↓
-pending
-```
-
----
-
-### Request Status Visualization
-
-#### Decision
-
-Use visual status indicators.
-
-#### Reason
-
-Improve usability.
-
-#### Result
-
-Colors:
-
-```text
-Pending   : Default
-Approved  : Light Green
-Rejected  : Light Red
-```
-
----
-
-# General Architecture Decisions
-
----
-
-### Joomla Native Architecture
-
-#### Decision
-
-Follow Joomla 6 MVC conventions wherever possible.
-
-#### Reason
-
-Maintainability and compatibility.
-
-#### Result
-
-Standard Joomla structure is used throughout the component.
-
----
-
-### Query Builder Usage
-
-#### Decision
-
-Use Joomla Database Query Builder.
-
-#### Reason
-
-Security and maintainability.
-
-#### Result
-
-Named parameters and protected queries are used.
-
----
-
-### Multilingual First
-
-#### Decision
-
-Every discipline supports multiple languages.
-
-#### Reason
-
-Multilingual support is a core requirement.
-
-#### Result
-
-Translation support is built into the architecture.
-
----
-
-### Business Logic Separation
-
-#### Decision
-
-Keep business logic outside templates.
-
-#### Reason
-
-Maintainable architecture.
-
-#### Result
-
-Templates only handle presentation.
-
----
-
-# Planned Decisions For Version 0.1.7
-
-These items are expected but not yet finalized.
-
----
+# Version 0.1.7
 
 ## Dashboard Statistics
 
-Possible counters:
+### Decision
+
+Display live database statistics on dashboard cards.
+
+### Reason
+
+Administrators should immediately see the current status of the system.
+
+### Result
+
+Dashboard now displays:
 
 ```text
-Disciplines
-Memberships
-Moderators
-Requests
-Pending Requests
+Discipline Count
+Membership Count
+Pending Request Count
 ```
+
+---
+
+## Database-Driven Dashboard Counters
+
+### Decision
+
+Calculate dashboard counts directly from the database.
+
+### Reason
+
+Manual maintenance is unreliable.
+
+### Result
+
+Dashboard values always reflect real data.
+
+---
+
+## Pending Requests Only
+
+### Decision
+
+Dashboard request counter shows only pending requests.
+
+### Reason
+
+Administrators mainly need visibility of outstanding work.
+
+### Result
+
+Approved and rejected requests are excluded.
 
 ---
 
 ## Moderator Visibility
 
-Potential options:
+### Decision
 
-```text
-Icons
-Badges
-Status Labels
-```
+Show moderator status directly on discipline cards.
 
-Final implementation still to be decided.
+### Reason
+
+Users should immediately recognize where they have moderator responsibilities.
+
+### Result
+
+Moderator information is visible without opening additional screens.
 
 ---
 
-## User Experience Improvements
+## Crown Indicator
 
-Under evaluation:
+### Decision
+
+Represent moderator status with a crown icon.
+
+### Reason
+
+Instant recognition without language dependence.
+
+### Result
+
+Moderator disciplines display:
 
 ```text
-Dashboard enhancements
-Navigation improvements
-Visual feedback
-Relationship visibility
+👑
 ```
+
+on the discipline card.
+
+---
+
+## Crown Position
+
+### Decision
+
+Place the crown icon in the upper-left corner of the discipline image.
+
+### Reason
+
+The location is visually clear without hiding important image content.
+
+### Result
+
+Moderator status remains visible regardless of the discipline title.
+
+---
+
+## Moderator Source Of Truth
+
+### Decision
+
+Retrieve moderator status exclusively from memberships.
+
+### Reason
+
+Requests represent historical data, not current permissions.
+
+### Result
+
+Source table:
+
+```text
+#__dc_discipline_memberships
+```
+
+Source field:
+
+```text
+is_moderator
+```
+
+---
+
+## Dashboard Card Statistics
+
+### Decision
+
+Display statistics directly on dashboard cards.
+
+### Reason
+
+Reduces navigation and improves overview.
+
+### Result
+
+Statistics are visible immediately after opening the administrator dashboard.
+
+---
+
+# General Architecture Decisions
+
+## Joomla MVC
+
+### Decision
+
+Follow Joomla MVC architecture.
+
+### Reason
+
+Maintainability and compatibility.
+
+### Result
+
+Standard Joomla organization throughout the component.
+
+---
+
+## Query Builder
+
+### Decision
+
+Use Joomla Query Builder for all database interaction.
+
+### Reason
+
+Improved security and maintainability.
+
+### Result
+
+Named parameters are used where possible.
+
+---
+
+## Multilingual First
+
+### Decision
+
+All disciplines support translation.
+
+### Reason
+
+Multilingual support is a core requirement.
+
+### Result
+
+Translation support is built into the architecture.
+
+---
+
+## Template Simplicity
+
+### Decision
+
+Keep business logic outside templates.
+
+### Reason
+
+Improves maintainability.
+
+### Result
+
+Views prepare data, templates display data.
 
 ---
 
@@ -578,11 +615,11 @@ Rejected because:
 Membership + Moderator Flag
 ```
 
-is simpler.
+is simpler and avoids data duplication.
 
 ---
 
-## Direct User Discipline Creation
+## User-Created Disciplines
 
 Rejected because:
 
@@ -591,6 +628,23 @@ Request Review Workflow
 ```
 
 provides better administrative control.
+
+---
+
+## Moderator Information In Requests
+
+Rejected because:
+
+```text
+Requests are historical records.
+Memberships define current permissions.
+```
+
+Moderator status must come from:
+
+```text
+#__dc_discipline_memberships
+```
 
 ---
 
@@ -608,7 +662,7 @@ Stable
 
 ---
 
-# Next Development Version
+# Current Development Release
 
 ```text
 Version 0.1.7
@@ -617,8 +671,23 @@ Version 0.1.7
 Status:
 
 ```text
-Planned
+Development
 ```
+
+---
+
+# Next Planned Release
+
+```text
+Version 0.1.8
+```
+
+Focus:
+
+- Moderator administration
+- Reporting
+- Additional statistics
+- Enhanced filtering
 
 ---
 
@@ -632,4 +701,4 @@ Frits van Leeuwen
 
 # Last Updated
 
-2026-11-16
+2026-12-02

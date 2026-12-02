@@ -12,8 +12,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-10-29
- * Modified    : 2026-11-29
- * Version     : 0.1.6
+ * Modified    : 2026-12-02
+ * Version     : 0.1.7
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -24,6 +24,7 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
+$requestCount = 0;
 ?>
 
 <div class="container-fluid">
@@ -46,6 +47,12 @@ use Joomla\CMS\Language\Text;
                     <div class="card-body text-center">
 
                         <div class="dc-dashboard-icon">
+
+                            <span class="dc-dashboard-count">
+                                <?php echo $this->disciplineCount; ?>
+                            </span>
+
+
                             <img src="/media/com_disciplinecoach/images/disciplines.png" alt="Disciplines">
                         </div>
 
@@ -70,6 +77,11 @@ use Joomla\CMS\Language\Text;
                     <div class="card-body text-center">
 
                         <div class="dc-dashboard-icon">
+
+                            <span class="dc-dashboard-count">
+                                <?php echo $this->membershipCount; ?>
+                            </span>
+
                             <img src="/media/com_disciplinecoach/images/coaches.png" alt="Coaches">
                         </div>
 
@@ -97,6 +109,13 @@ use Joomla\CMS\Language\Text;
                     <div class="card-body text-center">
 
                         <div class="dc-dashboard-icon">
+
+                            <?php if ($this->requestCount > 0) : ?>
+                            <span class="dc-dashboard-count dc-dashboard-count-alert">
+                                <?php echo $this->requestCount; ?>
+                            </span>
+                            <?php endif; ?>
+
                             <img src="/media/com_disciplinecoach/images/requests.png" alt="Requests">
                         </div>
 

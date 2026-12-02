@@ -12,8 +12,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-11-11
- * Modified    : 2026-11-30
- * Version     : 0.1.6
+ * Modified    : 2026-12-02
+ * Version     : 0.1.7
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -87,6 +87,10 @@ class DisciplinesModel extends ListModel
                     $database->quoteName(
                         'membership.id',
                         'membership_id'
+                    ),
+                    $database->quoteName(
+                        'membership.is_moderator',
+                        'is_moderator'
                     ),
                     'CASE'
                     . ' WHEN '

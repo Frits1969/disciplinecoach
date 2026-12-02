@@ -1,147 +1,212 @@
 # DisciplineCoach Architecture
 
-## Version 0.1.6
+## Version 0.1.7
 
 ---
 
 # Purpose
 
-DisciplineCoach is a Joomla 6 component designed to manage disciplines, memberships, moderators and discipline requests in a multilingual environment.
+DisciplineCoach is a Joomla 6 component for managing:
 
-The component allows users to participate in one or more disciplines and provides administrators with a controlled workflow for approving new disciplines requested by users.
+- Disciplines
+- Memberships
+- Moderators
+- Discipline Requests
 
----
+The component is designed to provide a multilingual, user-friendly and administrator-controlled environment in which users can participate in one or more disciplines.
 
-# Design Principles
-
-The architecture is based on the following principles:
-
-- Joomla 6 native architecture
-- Multilingual by design
-- Separation of data and translations
-- Reusable data structures
-- Simple administration
-- Controlled request workflow
-- Future extensibility
+The architecture follows Joomla standards while remaining flexible enough for future expansion.
 
 ---
 
-# Joomla Architecture
+# Architectural Principles
 
-DisciplineCoach follows the Joomla MVC pattern.
+## Joomla Native
 
-## Model
+DisciplineCoach follows Joomla 6 conventions wherever possible.
+
+The component uses:
+
+- Joomla MVC
+- Joomla Form API
+- Joomla Language System
+- Joomla Query Builder
+- Joomla Toolbar System
+- Joomla Security Tokens
+
+This ensures maintainability, compatibility and future upgradeability.
+
+---
+
+## Multilingual First
+
+The entire discipline structure is multilingual by design.
+
+Language-independent data is stored separately from language-dependent data.
+
+Shared data:
+
+```text
+Image
+Published State
+Created Information
+Modified Information
+```
+
+Language-specific data:
+
+```text
+Title
+Alias
+Language
+```
+
+---
+
+## Simple Administration
+
+The component favors:
+
+```text
+Few screens
+Clear workflows
+Visual feedback
+Minimal administration effort
+```
+
+The administrator should be able to perform common tasks without requiring technical knowledge.
+
+---
+
+## User Self-Service
+
+Where possible, users manage their own participation.
+
+Examples:
+
+```text
+Select disciplines
+Remove disciplines
+Request disciplines
+```
+
+Administrative involvement is required only when creating new disciplines.
+
+---
+
+# MVC Structure
+
+## Models
 
 Responsible for:
 
-- Data validation
 - Data retrieval
+- Validation
 - Database interaction
 - Business rules
 
 Examples:
 
 ```text
+DisciplinesModel
 DisciplineModel
-RequestModel
 RequestsModel
+RequestModel
+MembershipsModel
 ```
 
 ---
 
-## View
+## Views
 
 Responsible for:
 
 - Preparing data
-- Loading forms
-- Loading translations
-- Rendering screens
+- Loading dashboard information
+- Preparing forms
+- Rendering lists
 
 Examples:
 
 ```text
-Discipline View
-Disciplines View
-Request View
-Requests View
 Dashboard View
+Disciplines View
+Discipline View
+Requests View
+Request View
 ```
 
 ---
 
-## Controller
+## Controllers
 
 Responsible for:
 
-- Saving records
-- Deleting records
+- Saving data
+- Processing workflows
+- Redirecting users
 - Approving requests
 - Rejecting requests
-- Redirecting users
+- Returning requests to pending
 
 Examples:
 
 ```text
 DisciplineController
-DisciplinesController
 RequestController
+DisciplinesController
 ```
 
 ---
 
-## Template
+## Templates
 
-Responsible for:
+Responsible only for presentation.
 
-- User interface
-- Forms
-- Lists
-- Cards
-- Visual presentation
+Examples:
 
-Business logic is intentionally kept outside template files.
+```text
+Dashboard tiles
+Discipline cards
+Forms
+Tables
+Buttons
+```
+
+Business logic remains outside templates.
 
 ---
 
 # Component Structure
 
-## Administrator
+## Administrator Application
 
 ```text
 administrator
 │
 ├── forms
-│
 ├── language
-│
 ├── services
-│
 ├── sql
-│
 ├── src
 │   ├── Controller
 │   ├── Model
-│   ├── Table
-│   └── View
-│
+│   ├── View
+│   └── Service
 └── tmpl
 ```
 
 ---
 
-## Frontend
+## Site Application
 
 ```text
 site
 │
 ├── language
-│
 ├── src
-│   ├── Controller
 │   ├── Model
 │   └── View
-│
 └── tmpl
 ```
 
@@ -157,15 +222,15 @@ media
 └── images
 ```
 
-Static assets are stored outside the component code.
+All reusable frontend assets are stored in the media folder.
 
 ---
 
-# Core Entities
+# Domain Objects
 
 ## Discipline
 
-A discipline represents an activity offered within the platform.
+Represents an activity.
 
 Examples:
 
@@ -174,12 +239,13 @@ Gymnastics
 Football
 Judo
 Swimming
+Badminton
 ```
 
-A discipline contains:
+A discipline consists of:
 
 ```text
-Shared data
+Shared Data
 +
 Translations
 +
@@ -190,26 +256,19 @@ Memberships
 
 ## Translation
 
-A translation contains language-specific discipline information.
+Represents language-specific discipline information.
 
-Examples:
+Contains:
 
 ```text
 Title
 Alias
 ```
 
-Each discipline may contain multiple translations.
-
-Example:
+Examples:
 
 ```text
-nl-NL
 Turnen
-```
-
-```text
-en-GB
 Gymnastics
 ```
 
@@ -217,7 +276,7 @@ Gymnastics
 
 ## Membership
 
-A membership connects:
+Represents the relationship between:
 
 ```text
 User
@@ -228,18 +287,22 @@ Discipline
 Characteristics:
 
 ```text
-A user can belong to multiple disciplines.
+One user
+↓
+Many disciplines
 
-A discipline can contain multiple users.
+One discipline
+↓
+Many users
 ```
 
 ---
 
 ## Moderator
 
-A moderator is a membership with elevated permissions.
+A moderator is a membership with elevated privileges.
 
-Moderators are stored inside memberships.
+Moderators are stored directly inside memberships.
 
 Example:
 
@@ -247,22 +310,22 @@ Example:
 is_moderator = 1
 ```
 
-This avoids separate moderator tables.
+This avoids maintaining separate moderator tables.
 
 ---
 
 ## Request
 
-A request is used when a user wants a discipline that does not yet exist.
+Represents a request for a discipline that does not yet exist.
 
 A request contains:
 
 ```text
-Requested discipline
-Request explanation
-Moderator preference
+Requested Discipline
+Request Explanation
+Moderator Preference
 Status
-Processing information
+Processing Data
 ```
 
 ---
@@ -281,9 +344,9 @@ Contains:
 
 ```text
 Image
-Published State
-Created Information
-Modified Information
+Publication State
+Dates
+Audit Information
 ```
 
 ---
@@ -335,15 +398,15 @@ Stored in:
 Contains:
 
 ```text
-Request Information
-Discipline Link
-Processing Information
+Requested Discipline
 Status
+Processing Information
+Linked Discipline
 ```
 
 ---
 
-# Frontend Workflow
+# Frontend Architecture
 
 ## Discipline Selection
 
@@ -352,22 +415,78 @@ Users can:
 ```text
 View disciplines
 Select disciplines
-Maintain selections
+Remove disciplines
+```
+
+Selected disciplines appear first.
+
+---
+
+## Discipline Cards
+
+Each discipline is displayed as a visual card.
+
+Features:
+
+```text
+Image
+Checkbox
+Selection State
+Discipline Title
+Moderator Indicator
 ```
 
 ---
 
-## New Discipline Request
+## Visual Membership States
 
-Users can:
+### Selected
 
 ```text
-Request a discipline
-Explain the request
-Request moderator status
+Full color image
+Green selection styling
 ```
 
-The request enters the system as:
+### Unselected
+
+```text
+Grayscale image
+Neutral styling
+```
+
+---
+
+## Moderator Indicator
+
+Version 0.1.7 introduces moderator visibility.
+
+When a user is moderator for a discipline:
+
+```text
+👑 Crown icon
+```
+
+is displayed on the discipline card.
+
+Purpose:
+
+```text
+Immediate visual recognition of moderator roles.
+```
+
+The moderator status is retrieved from:
+
+```text
+#__dc_discipline_memberships.is_moderator
+```
+
+---
+
+# Request Workflow
+
+## Phase 1
+
+User submits request.
 
 ```text
 Pending
@@ -375,137 +494,87 @@ Pending
 
 ---
 
-# Administrator Workflow
+## Phase 2
 
-## Request Review
+Administrator reviews request.
 
-Administrators can:
-
-```text
-Open requests
-Review details
-Approve requests
-Reject requests
-Return requests to pending
-```
-
----
-
-## Approval Workflow
+Actions:
 
 ```text
-Request
-↓
 Approve
-↓
-Discipline Form
-↓
-Save Discipline
+Reject
+Return To Pending
 ```
 
 ---
 
-## Automatic Processing
+## Phase 3
 
-When an approved request is saved:
+Approved request opens discipline creation.
+
+Information transferred:
 
 ```text
-Discipline Created
-↓
-Membership Created
-↓
-Moderator Assigned
-↓
-Request Updated
-↓
-Discipline Linked
+Requested Discipline Name
+Moderator Preference
+Request Information
 ```
 
 ---
 
-# Status Workflow
+## Phase 4
 
-## Pending
+Discipline saved.
 
-```text
-pending
-```
-
-The request is waiting for review.
+Automatic processing occurs.
 
 ---
 
-## Approved
+# Automatic Processing
+
+When a request is approved and saved:
 
 ```text
-approved
-```
-
-The request is linked to a discipline.
-
-Membership information has been generated.
-
----
-
-## Rejected
-
-```text
-rejected
-```
-
-The request was declined.
-
----
-
-## Reopen Request
-
-```text
-approved
+Create Discipline
 ↓
-pending
-```
-
-or
-
-```text
-rejected
+Create Membership
 ↓
-pending
+Assign Moderator
+↓
+Update Request
+↓
+Link Request To Discipline
 ```
-
-Administrators may return a request to pending.
 
 ---
 
-# Automatic Membership Creation
+## Automatic Membership Creation
 
-Saving a discipline from an approved request automatically creates:
+Creates:
 
 ```text
 User
 ↓
-Membership
-↓
-Discipline
+Discipline Membership
 ```
 
-This removes administrative repetition.
+automatically.
+
+No manual membership creation is required.
 
 ---
 
-# Automatic Moderator Assignment
+## Automatic Moderator Assignment
 
 If:
 
 ```text
-Moderator Requested = Yes
+wants_moderator = 1
 ```
 
 then:
 
 ```text
-Membership
-↓
 is_moderator = 1
 ```
 
@@ -513,16 +582,88 @@ is assigned automatically.
 
 ---
 
-# Audit Trail
+# Dashboard Architecture
 
-Every processed request stores:
+## Dashboard Tiles
+
+Current dashboard provides:
 
 ```text
-Processed Date
-Processed User
+Disciplines
+Memberships
+Requests
+Configuration
 ```
 
-This allows complete auditing of request handling.
+---
+
+## Dashboard Statistics
+
+Version 0.1.7 introduces live statistics.
+
+Current counters:
+
+```text
+Discipline Count
+Membership Count
+Pending Request Count
+```
+
+Statistics are loaded directly from the database.
+
+---
+
+## Dashboard Goals
+
+Provide administrators with:
+
+```text
+Quick Overview
+Pending Work Visibility
+System Insight
+```
+
+without opening additional screens.
+
+---
+
+# Request Status Architecture
+
+Supported statuses:
+
+```text
+pending
+approved
+rejected
+```
+
+---
+
+## Pending
+
+Waiting for administrator action.
+
+---
+
+## Approved
+
+Linked to a created discipline.
+
+Memberships and moderator assignments are processed.
+
+---
+
+## Rejected
+
+Request declined.
+
+Can be returned to:
+
+```text
+pending
+```
+
+later if necessary.
 
 ---
 
@@ -530,138 +671,168 @@ This allows complete auditing of request handling.
 
 ## CSRF Protection
 
-Forms use Joomla security tokens.
+Administrative forms use Joomla form tokens.
 
 Example:
 
 ```php
-HTMLHelper::_('form.token')
+HTMLHelper::_('form.token');
 ```
 
 ---
 
 ## Database Queries
 
-All queries use:
+Use:
 
 ```text
 Joomla Query Builder
 Named Parameters
 ```
 
-Raw SQL input is avoided wherever possible.
+to prevent SQL injection.
 
 ---
 
 ## Validation
 
-The application validates:
+The component validates:
 
 ```text
 Translations
 Aliases
-Language Records
 Request Data
+Membership Data
 ```
 
-before data is stored.
+before storage.
 
 ---
 
 # Current Functionality
 
-Implemented in Version 0.1.6
+Implemented in Version 0.1.7
 
 ## Disciplines
 
-- Create
-- Edit
-- Delete
-- Publish
-- Images
-- Translations
+✅ Create
+
+✅ Edit
+
+✅ Delete
+
+✅ Publish
+
+✅ Images
+
+✅ Multilingual Titles
+
+✅ Multilingual Aliases
 
 ---
 
 ## Memberships
 
-- Create memberships
-- User discipline relationships
-- Moderator assignments
+✅ User Memberships
+
+✅ Multiple Discipline Support
+
+✅ Moderator Support
 
 ---
 
 ## Requests
 
-- Request creation
-- Request overview
-- Request details
-- Approve
-- Reject
-- Return to pending
+✅ Create Requests
+
+✅ Review Requests
+
+✅ Approve Requests
+
+✅ Reject Requests
+
+✅ Return To Pending
 
 ---
 
 ## Automation
 
-- Request-to-discipline linking
-- Automatic membership creation
-- Automatic moderator assignment
-- Processing logging
+✅ Automatic Membership Creation
+
+✅ Automatic Moderator Assignment
+
+✅ Request-To-Discipline Linking
+
+✅ Processing Audit Information
 
 ---
-
-# Planned Version 0.1.7
 
 ## Dashboard
 
-Add:
+✅ Discipline Counter
 
-```text
-Discipline Count
-Membership Count
-Moderator Count
-Request Count
-```
+✅ Membership Counter
+
+✅ Pending Request Counter
 
 ---
 
-## Visual Improvements
+## Frontend
 
-Add:
+✅ Discipline Cards
 
-```text
-Moderator indicators
-Improved dashboard information
-Enhanced user feedback
-```
+✅ Grayscale Selection States
+
+✅ Moderator Crown Indicator
 
 ---
 
-## Administration
+# Planned Version 0.1.8
 
-Improve:
+## Moderator Management
 
-```text
-Navigation
-Overview screens
-Daily usability
-```
+Planned:
+
+- Moderator overview
+- Moderator administration
+- Moderator filtering
+
+---
+
+## Membership Improvements
+
+Planned:
+
+- Membership statistics
+- Membership reporting
+- Advanced filtering
+
+---
+
+## Request Improvements
+
+Planned:
+
+- Search
+- Advanced filtering
+- Additional navigation
 
 ---
 
 # Long-Term Vision
 
-DisciplineCoach should become a complete discipline management system that:
+DisciplineCoach should provide:
 
-- Supports multiple disciplines
-- Supports multilingual content
-- Supports memberships
-- Supports moderators
-- Supports request workflows
-- Remains simple to administer
+```text
+Complete Discipline Management
+Complete Membership Management
+Complete Moderator Management
+Complete Request Workflow
+Reporting Capabilities
+Excellent User Experience
+```
 
-while staying fully aligned with Joomla standards.
+while remaining fully aligned with Joomla standards.
 
 ---
 
@@ -671,11 +842,11 @@ DisciplineCoach
 
 # Status
 
-Stable Release
+Development Release
 
 # Version
 
-0.1.6
+0.1.7
 
 # Author
 
