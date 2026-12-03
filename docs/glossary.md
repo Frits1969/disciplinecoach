@@ -1,126 +1,77 @@
 # DisciplineCoach Glossary
 
-## Version 0.1.7
+## Version 0.2.0
+
+A multilingual reference glossary for the DisciplineCoach platform.
 
 ---
 
-# Introduction
+# Nederlands
 
-This glossary defines the key terms used throughout the DisciplineCoach project.
+## Doel
 
-The purpose of this document is to maintain consistent terminology in:
+Dit document bevat de officiële begrippen die binnen DisciplineCoach worden gebruikt.
 
-- Source code
-- Database design
-- User interface
-- Documentation
-- Development discussions
+Het doel is:
 
-All future development should use the terminology defined in this glossary.
+- Consistente terminologie
+- Duidelijke communicatie
+- Ondersteuning van documentatie
+- Ondersteuning van ontwikkeling
+
+Wanneer een begrip in meerdere documenten voorkomt, heeft de betekenis in deze glossary voorrang.
 
 ---
 
 # A
 
-## Active Membership
+## Afbeelding
 
-A membership linking a user to a discipline.
+Een afbeelding die gebruikt wordt ter ondersteuning van een oefening of trainingsvoorbereiding.
 
-Example:
+Afbeeldingen kunnen:
 
-```text
-User
-↓
-Badminton
-```
-
-Active memberships are stored in:
-
-```text
-#__dc_discipline_memberships
-```
+- Door trainers worden gebruikt
+- Door moderators worden beheerd
+- In meerdere oefeningen worden hergebruikt
 
 ---
 
-## Administrator
+## Auteur
 
-A Joomla administrator who manages disciplines, memberships and requests.
+De gebruiker die een object heeft gemaakt.
 
-An administrator may:
+Voorbeelden:
 
-- Create disciplines
-- Edit disciplines
-- Delete disciplines
-- Approve requests
-- Reject requests
-- Manage memberships
+- Discipline
+- Oefening
+- Trainingsplan
 
 ---
 
-## Alias
+# B
 
-A language-specific, SEO-friendly identifier.
+## Basisafbeelding
 
-Example:
+Een afbeelding die beschikbaar wordt gesteld voor gebruik door meerdere trainers.
 
-```text
-Title : Badminton
-Alias : badminton
-```
-
-Aliases must be unique per language.
+Basisafbeeldingen worden beheerd door moderators.
 
 ---
 
-## Approved Request
+## Businesslogica
 
-A request that has been accepted by an administrator.
+De regels die bepalen hoe DisciplineCoach werkt.
 
-Status:
-
-```text
-approved
-```
-
-Approval initiates automatic processing.
-
----
-
-# C
-
-## Component
-
-The Joomla extension:
+Businesslogica hoort thuis in:
 
 ```text
-com_disciplinecoach
+Models
+Services
+Controllers
 ```
 
-which provides all DisciplineCoach functionality.
-
----
-
-## Crown Indicator
-
-A visual moderator indicator shown on discipline cards.
-
-Displayed as:
-
-```text
-👑
-```
-
-Purpose:
-
-```text
-Identify disciplines where the current user is moderator.
-```
-
-Introduced in:
-
-```text
-Version 0.1.7
-```
+en niet in templates.
 
 ---
 
@@ -128,191 +79,96 @@ Version 0.1.7
 
 ## Dashboard
 
-The administrator start page.
+Het startscherm van het administratieve gedeelte van DisciplineCoach.
 
-Provides access to:
+Het dashboard geeft inzicht in:
 
 - Disciplines
 - Memberships
 - Requests
-- Configuration
+- Statistieken
 
 ---
 
-## Dashboard Counter
+## Dashboard Teller
 
-A live statistic displayed on a dashboard tile.
+Een dynamische waarde die rechtstreeks uit de database wordt berekend.
 
-Examples:
-
-```text
-Discipline Count
-Membership Count
-Pending Request Count
-```
-
-Counters are generated directly from database records.
-
-Introduced in:
+Voorbeelden:
 
 ```text
-Version 0.1.7
-```
-
----
-
-## Dashboard Statistic
-
-A system-generated value shown on the dashboard.
-
-Purpose:
-
-```text
-Provide immediate administrative insight.
-```
-
-Examples:
-
-```text
-12 Disciplines
-48 Memberships
-3 Pending Requests
+Aantal disciplines
+Aantal memberships
+Aantal requests
 ```
 
 ---
 
 ## Discipline
 
-A category, sport, activity or specialization within the system.
+Een vakgebied, sport, activiteit of categorie waarin gebruikers actief kunnen zijn.
 
-Examples:
+Voorbeelden:
 
 ```text
 Badminton
 Judo
-Gymnastics
-Swimming
-Football
+Turnen
+Atletiek
 ```
-
-A discipline may contain:
-
-- Translations
-- Memberships
-- Moderators
 
 ---
 
-## Discipline Card
+## Disciplinekaart
 
-The visual representation of a discipline on the frontend.
+De visuele weergave van een discipline op de frontend.
 
-A card may display:
+Een disciplinekaart kan bevatten:
 
-```text
-Image
-Selection State
-Moderator Crown
-Title
-Checkbox
-```
+- Afbeelding
+- Titel
+- Selectiestatus
+- Moderatorindicator
 
 ---
 
 ## Discipline Request
 
-A request submitted by a user for a discipline that does not yet exist.
+Een aanvraag voor een discipline die nog niet bestaat.
 
-A request contains:
-
-```text
-Discipline Name
-Request Explanation
-Moderator Request
-```
-
-Stored in:
-
-```text
-#__dc_discipline_requests
-```
-
----
-
-## Discipline Selection
-
-The frontend page where users select disciplines.
-
-Functions:
-
-- Select discipline
-- Deselect discipline
-- View selected disciplines
-- Submit discipline requests
-
----
-
-## Discipline Translation
-
-Language-specific discipline information.
-
-Contains:
-
-```text
-Title
-Alias
-```
-
-Stored in:
-
-```text
-#__dc_disciplines_lang
-```
-
----
-
-# F
-
-## Frontend
-
-The public part of the Joomla website.
-
-Accessible by regular users rather than administrators.
+Requests worden beoordeeld door een administrator.
 
 ---
 
 # G
 
-## Grayscale Image
+## Gebruiker
 
-Visual presentation used for disciplines that are not selected.
+Een Joomla-gebruiker binnen DisciplineCoach.
 
-Purpose:
-
-```text
-Improve distinction between selected and unselected disciplines.
-```
+Een gebruiker kan meerdere rollen hebben.
 
 ---
 
-# I
+# K
 
-## is_moderator
+## Kennisdeling
 
-Membership field indicating moderator status.
+Het delen van oefeningen, ervaringen en trainingsmethoden tussen trainers.
 
-Values:
+Kennisdeling is een kernonderdeel van DisciplineCoach.
 
-```text
-0 = Regular Member
-1 = Moderator
-```
+---
 
-Stored in:
+## Kennisplatform
 
-```text
-#__dc_discipline_memberships
-```
+De langetermijnvisie van DisciplineCoach.
+
+Het platform moet trainers ondersteunen bij:
+
+- Samenwerking
+- Hergebruik van kennis
+- Verbetering van trainingskwaliteit
 
 ---
 
@@ -320,165 +176,102 @@ Stored in:
 
 ## Membership
 
-The relationship between:
+De koppeling tussen een gebruiker en een discipline.
+
+Een membership bepaalt:
 
 ```text
-User
-↓
-Discipline
-```
-
-Stored in:
-
-```text
-#__dc_discipline_memberships
-```
-
----
-
-## Membership Count
-
-Dashboard statistic showing the number of memberships.
-
-Displayed on the administrator dashboard.
-
-Introduced in:
-
-```text
-Version 0.1.7
+Wie deelneemt
+Aan welke discipline
 ```
 
 ---
 
 ## Moderator
 
-A user with elevated permissions within a discipline.
+Een gebruiker met aanvullende bevoegdheden binnen een discipline.
 
-Moderators are not stored separately.
-
-Moderator information is stored inside memberships.
-
----
-
-## Moderator Assignment
-
-The process of assigning moderator status to a membership.
-
-This may happen:
-
-```text
-Automatically
-```
-
-through approval workflows.
-
-or:
-
-```text
-Manually
-```
-
-through administration.
-
----
-
-## Moderator Crown
-
-The visual representation of moderator status.
-
-Displayed using:
-
-```text
-👑
-```
-
-on frontend discipline cards.
+Een moderator is altijd ook een member.
 
 ---
 
 ## Moderator Indicator
 
-Any visual element used to indicate moderator status.
+Een visuele aanduiding die laat zien dat een gebruiker moderator is voor een discipline.
 
-Current implementation:
-
-```text
-Crown Icon
-```
-
-Introduced in:
+Huidige vorm:
 
 ```text
-Version 0.1.7
+👑 Kroontje
 ```
 
 ---
 
-## Moderator Membership
+## Moderatorstatus
 
-A membership with:
+De actuele moderatorstatus.
+
+Bron:
 
 ```text
-is_moderator = 1
+#__dc_discipline_memberships.is_moderator
 ```
 
 ---
 
-## Multilingual Discipline
+## Meertaligheid
 
-A discipline supporting multiple languages.
+Ondersteuning voor meerdere talen binnen DisciplineCoach.
 
-Example:
+Dit geldt voor alle gebruikersgerichte inhoud.
 
-```text
-nl-NL
-Badminton
-```
+---
 
-```text
-en-GB
-Badminton
-```
+# O
+
+## Oefening
+
+De basiseenheid van een trainingsvoorbereiding.
+
+Een oefening kan bevatten:
+
+- Titel
+- Beschrijving
+- Afbeeldingen
+- Discipline
+- Auteur
+
+---
+
+## Oefenbibliotheek
+
+Een verzameling oefeningen.
+
+Een bibliotheek kan:
+
+- Persoonlijk zijn
+- Gedeeld worden
+- Doorzocht worden
 
 ---
 
 # P
 
-## Pending Request
+## Pending
 
-A request awaiting review.
-
-Status:
-
-```text
-pending
-```
-
-Pending requests appear in dashboard statistics.
+Een request dat nog niet verwerkt is.
 
 ---
 
-## Processing Date
+## Platform
 
-Date a request was handled.
+De complete DisciplineCoach omgeving.
 
-Stored in:
+Niet alleen disciplinebeheer, maar ook:
 
-```text
-processed
-```
-
----
-
-## Processing User
-
-Administrator who handled a request.
-
-Stored in:
-
-```text
-processed_by
-```
+- Oefeningen
+- Kennisdeling
+- Trainingsvoorbereiding
 
 ---
 
@@ -486,232 +279,558 @@ processed_by
 
 ## Query Builder
 
-Joomla database API used by DisciplineCoach.
+De Joomla-technologie die gebruikt wordt voor databasecommunicatie.
 
-Provides:
+Voordeel:
 
 ```text
-Security
-Maintainability
-Parameter Binding
+Veilig
+Onderhoudbaar
+Consistent
 ```
 
 ---
 
 # R
 
-## Rejected Request
+## Request
 
-A request declined by an administrator.
-
-Status:
-
-```text
-rejected
-```
-
-Rejected requests remain stored.
+Een aanvraag die door een gebruiker wordt ingediend.
 
 ---
 
-## Request Workflow
+## Reuse
 
-The complete request process.
-
-```text
-Request
-↓
-Review
-↓
-Approve or Reject
-↓
-Discipline Creation
-↓
-Membership Creation
-↓
-Moderator Assignment
-```
+Het principe waarbij bestaande inhoud opnieuw gebruikt wordt in plaats van opnieuw aangemaakt.
 
 ---
 
 # S
 
-## Selected Discipline
+## Shared Knowledge
 
-A discipline currently linked to the user through a membership.
+Gedeelde kennis binnen de community.
 
-Displayed using:
+Kan bestaan uit:
 
-```text
-Full Color Image
-```
-
-on the frontend.
-
----
-
-## Shared Discipline Data
-
-Discipline data independent of language.
-
-Examples:
-
-```text
-Image
-Published State
-Created Information
-Modified Information
-```
-
-Stored in:
-
-```text
-#__dc_disciplines
-```
+- Oefeningen
+- Afbeeldingen
+- Trainingsplannen
+- Ervaringen
 
 ---
 
-## Status
+## Selectiestatus
 
-Current state of a request.
+Geeft aan of een gebruiker een discipline heeft geselecteerd.
 
-Possible values:
+---
+
+## Source Of Truth
+
+De plaats waar de actuele waarheid wordt bepaald.
+
+Voor moderatorrechten is dit:
 
 ```text
-pending
-approved
-rejected
+#__dc_discipline_memberships
 ```
 
 ---
 
 # T
 
-## Tile
+## Tag
 
-A clickable dashboard card.
+Een trefwoord dat wordt gebruikt om inhoud te categoriseren.
 
-Examples:
+Voorbeelden:
 
 ```text
-Disciplines
-Memberships
-Requests
-Configuration
+Techniek
+Conditie
+Jeugd
+Beginner
 ```
-
-Tiles can contain live statistics.
 
 ---
 
 ## Trainer
 
-A Joomla user participating in one or more disciplines.
+De belangrijkste gebruiker van DisciplineCoach.
 
-A trainer may:
+Een trainer kan:
 
-- Select disciplines
-- Submit requests
-- Become moderator
+- Disciplines kiezen
+- Oefeningen maken
+- Oefeningen delen
+- Trainingsplannen maken
 
 ---
 
-## Translation
+## Trainingsblok
 
-Language-specific content belonging to a discipline.
+Een verzameling oefeningen binnen een training.
 
-Examples:
+---
+
+## Trainingsplan
+
+Een complete trainingsvoorbereiding.
+
+Een trainingsplan bestaat uit:
 
 ```text
-Title
-Alias
+Trainingsblokken
+↓
+Oefeningen
 ```
 
 ---
 
-# U
+## Trainingsvoorbereiding
 
-## Unselected Discipline
+Het proces van het ontwerpen van een training.
 
-A discipline not currently linked to the user.
-
-Displayed using:
-
-```text
-Grayscale Image
-```
-
-on the frontend.
-
----
-
-## User
-
-A Joomla account.
-
-Users may have one or more roles:
-
-```text
-Member
-Moderator
-Administrator
-```
-
-depending on context.
+Dit is de centrale toekomstige functionaliteit van DisciplineCoach.
 
 ---
 
 # V
 
-## Version 0.1.6
+## Vertaling
 
-Introduced:
+Taalafhankelijke inhoud.
 
-- Discipline Requests
-- Request Administration
-- Approval Workflow
-- Automatic Membership Creation
-- Automatic Moderator Assignment
+Voorbeelden:
 
----
-
-## Version 0.1.7
-
-Introduced:
-
-- Dashboard Counters
-- Moderator Crown Indicators
-- Membership Statistics
-- Request Statistics
-- Improved Dashboard Visibility
+- Discipline titel
+- Oefeningstitel
+- Beschrijving
 
 ---
 
-# W
+## Visie
 
-## Wants Moderator
+Het langetermijndoel van DisciplineCoach.
 
-A request option indicating that the requester wishes to become moderator.
-
-Stored as:
+Vastgelegd in:
 
 ```text
-wants_moderator
+VISION.md
 ```
 
-within:
+---
+
+# English
+
+## Purpose
+
+This document contains the official terminology used within DisciplineCoach.
+
+Its purpose is to provide:
+
+- Consistent terminology
+- Clear communication
+- Documentation support
+- Development guidance
+
+The definitions in this glossary take precedence whenever terms appear elsewhere.
+
+---
+
+# A
+
+## Author
+
+The user who created an object.
+
+Examples:
+
+- Discipline
+- Exercise
+- Training Plan
+
+---
+
+# B
+
+## Base Image
+
+An image intended for reuse by multiple trainers.
+
+Base images are maintained by moderators.
+
+---
+
+## Business Logic
+
+The rules that determine how DisciplineCoach works.
+
+Business logic belongs in:
 
 ```text
-#__dc_discipline_requests
+Models
+Services
+Controllers
 ```
 
-When approved:
+not in templates.
+
+---
+
+# D
+
+## Dashboard
+
+The administrative start page of DisciplineCoach.
+
+Provides insight into:
+
+- Disciplines
+- Memberships
+- Requests
+- Statistics
+
+---
+
+## Dashboard Counter
+
+A dynamic value calculated directly from database records.
+
+Examples:
 
 ```text
-is_moderator = 1
+Discipline Count
+Membership Count
+Request Count
 ```
 
-is automatically assigned.
+---
+
+## Discipline
+
+A category, activity, sport or area of expertise.
+
+Examples:
+
+```text
+Badminton
+Judo
+Gymnastics
+Athletics
+```
+
+---
+
+## Discipline Card
+
+The visual representation of a discipline on the frontend.
+
+A discipline card may contain:
+
+- Image
+- Title
+- Selection State
+- Moderator Indicator
+
+---
+
+## Discipline Request
+
+A request for a discipline that does not yet exist.
+
+Requests are reviewed by an administrator.
+
+---
+
+# E
+
+## Exercise
+
+The fundamental building block of training preparation.
+
+An exercise may contain:
+
+- Title
+- Description
+- Images
+- Discipline
+- Author
+
+---
+
+## Exercise Library
+
+A collection of exercises.
+
+A library may be:
+
+- Personal
+- Shared
+- Searchable
+
+---
+
+# I
+
+## Image
+
+An image used to support an exercise or training preparation.
+
+Images may:
+
+- Be created by trainers
+- Be managed by moderators
+- Be reused across exercises
+
+---
+
+# K
+
+## Knowledge Platform
+
+The long-term vision of DisciplineCoach.
+
+The platform supports:
+
+- Collaboration
+- Knowledge sharing
+- Exercise reuse
+- Training quality
+
+---
+
+## Knowledge Sharing
+
+The sharing of exercises, experience and training methods between trainers.
+
+Knowledge sharing is a core feature.
+
+---
+
+# M
+
+## Membership
+
+The relationship between a user and a discipline.
+
+A membership defines:
+
+```text
+Who participates
+In which discipline
+```
+
+---
+
+## Moderator
+
+A user with additional permissions within a discipline.
+
+A moderator is always a member.
+
+---
+
+## Moderator Indicator
+
+A visual indicator showing moderator status.
+
+Current implementation:
+
+```text
+👑 Crown
+```
+
+---
+
+## Moderator Status
+
+The current moderator status.
+
+Source:
+
+```text
+#__dc_discipline_memberships.is_moderator
+```
+
+---
+
+## Multilingual Support
+
+Support for multiple languages throughout the platform.
+
+Applies to all user-facing content.
+
+---
+
+# P
+
+## Pending
+
+A request waiting for review.
+
+---
+
+## Platform
+
+The complete DisciplineCoach environment.
+
+Includes:
+
+- Discipline Management
+- Exercises
+- Knowledge Sharing
+- Training Preparation
+
+---
+
+# Q
+
+## Query Builder
+
+The Joomla technology used for database communication.
+
+Benefits:
+
+```text
+Secure
+Maintainable
+Consistent
+```
+
+---
+
+# R
+
+## Request
+
+A request submitted by a user.
+
+---
+
+## Reuse
+
+The principle of using existing content instead of creating duplicates.
+
+---
+
+# S
+
+## Selection State
+
+Indicates whether a user has selected a discipline.
+
+---
+
+## Shared Knowledge
+
+Knowledge shared within the community.
+
+Examples:
+
+- Exercises
+- Images
+- Training Plans
+- Experience
+
+---
+
+## Source Of Truth
+
+The location that defines the current reality.
+
+For moderator rights this is:
+
+```text
+#__dc_discipline_memberships
+```
+
+---
+
+# T
+
+## Tag
+
+A keyword used to categorize content.
+
+Examples:
+
+```text
+Technique
+Conditioning
+Youth
+Beginner
+```
+
+---
+
+## Trainer
+
+The primary user of DisciplineCoach.
+
+A trainer can:
+
+- Select disciplines
+- Create exercises
+- Share exercises
+- Create training plans
+
+---
+
+## Training Block
+
+A collection of exercises within a training session.
+
+---
+
+## Training Plan
+
+A complete training preparation.
+
+A training plan consists of:
+
+```text
+Training Blocks
+↓
+Exercises
+```
+
+---
+
+## Training Preparation
+
+The process of designing a training session.
+
+This is the central long-term function of DisciplineCoach.
+
+---
+
+# T
+
+## Translation
+
+Language-dependent content.
+
+Examples:
+
+- Discipline Title
+- Exercise Title
+- Description
+
+---
+
+# V
+
+## Vision
+
+The long-term goal of DisciplineCoach.
+
+Documented in:
+
+```text
+VISION.md
+```
 
 ---
 
@@ -721,11 +840,7 @@ DisciplineCoach
 
 # Status
 
-Development Release
-
-# Version
-
-0.1.7
+0.2.0 Development
 
 # Author
 

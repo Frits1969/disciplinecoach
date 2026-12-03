@@ -1,480 +1,121 @@
 # DisciplineCoach Architecture
 
-## Version 0.1.7
+## Version 0.2.0
+
+A multilingual Joomla platform for discipline management, training preparation, exercise libraries and knowledge sharing.
 
 ---
 
-# Purpose
+# Nederlands
 
-DisciplineCoach is a Joomla 6 component for managing:
+## Doel
+
+DisciplineCoach is een Joomla-platform waarmee trainers disciplines kunnen beheren, oefeningen kunnen ontwikkelen en complete trainingsvoorbereidingen kunnen samenstellen.
+
+Het platform ondersteunt zowel individuele trainers als een gemeenschap van trainers die kennis, ervaring en oefeningen met elkaar willen delen.
+
+De architectuur is ontworpen om:
+
+- Eenvoudig te beheren
+- Meertalig te zijn
+- Schaalbaar te blijven
+- Kennisdeling mogelijk te maken
+- Hergebruik van inhoud te stimuleren
+
+---
+
+## Architectuurprincipes
+
+### Joomla First
+
+DisciplineCoach volgt Joomla-standaarden waar mogelijk.
+
+Gebruikte Joomla-technieken:
+
+- MVC-architectuur
+- Query Builder
+- Form API
+- Content Languages
+- Toolbar API
+- ACL
+- Security Tokens
+
+---
+
+### Multilingual First
+
+Meertaligheid is een kernonderdeel van het systeem.
+
+Alle inhoud die zichtbaar is voor gebruikers moet in meerdere talen ondersteund kunnen worden.
+
+Voorbeelden:
 
 - Disciplines
-- Memberships
-- Moderators
-- Discipline Requests
-
-The component is designed to provide a multilingual, user-friendly and administrator-controlled environment in which users can participate in one or more disciplines.
-
-The architecture follows Joomla standards while remaining flexible enough for future expansion.
+- Oefeningen
+- Trainingsplannen
+- Beschrijvingen
 
 ---
 
-# Architectural Principles
+### Reuse Over Duplication
 
-## Joomla Native
+Inhoud wordt zoveel mogelijk hergebruikt.
 
-DisciplineCoach follows Joomla 6 conventions wherever possible.
+Een oefening moet in meerdere trainingen gebruikt kunnen worden.
 
-The component uses:
+Een afbeelding moet in meerdere oefeningen gebruikt kunnen worden.
 
-- Joomla MVC
-- Joomla Form API
-- Joomla Language System
-- Joomla Query Builder
-- Joomla Toolbar System
-- Joomla Security Tokens
-
-This ensures maintainability, compatibility and future upgradeability.
+Een trainingsonderdeel moet niet onnodig gekopieerd hoeven worden.
 
 ---
 
-## Multilingual First
+### Shared Knowledge
 
-The entire discipline structure is multilingual by design.
+Het platform stimuleert kennisdeling tussen trainers.
 
-Language-independent data is stored separately from language-dependent data.
+Gebruikers kunnen:
 
-Shared data:
-
-```text
-Image
-Published State
-Created Information
-Modified Information
-```
-
-Language-specific data:
-
-```text
-Title
-Alias
-Language
-```
+- Inhoud delen
+- Inhoud verbeteren
+- Elkaars werk hergebruiken
+- Samen kennis opbouwen
 
 ---
 
-## Simple Administration
+### Simplicity Before Complexity
 
-The component favors:
+Nieuwe functies moeten zo eenvoudig mogelijk worden ontworpen.
 
-```text
-Few screens
-Clear workflows
-Visual feedback
-Minimal administration effort
-```
-
-The administrator should be able to perform common tasks without requiring technical knowledge.
+Functionaliteit wordt alleen toegevoegd wanneer deze daadwerkelijk waarde toevoegt.
 
 ---
 
-## User Self-Service
+# Gebruikersrollen
 
-Where possible, users manage their own participation.
+## Trainer
 
-Examples:
+Een trainer kan:
 
-```text
-Select disciplines
-Remove disciplines
-Request disciplines
-```
-
-Administrative involvement is required only when creating new disciplines.
-
----
-
-# MVC Structure
-
-## Models
-
-Responsible for:
-
-- Data retrieval
-- Validation
-- Database interaction
-- Business rules
-
-Examples:
-
-```text
-DisciplinesModel
-DisciplineModel
-RequestsModel
-RequestModel
-MembershipsModel
-```
-
----
-
-## Views
-
-Responsible for:
-
-- Preparing data
-- Loading dashboard information
-- Preparing forms
-- Rendering lists
-
-Examples:
-
-```text
-Dashboard View
-Disciplines View
-Discipline View
-Requests View
-Request View
-```
-
----
-
-## Controllers
-
-Responsible for:
-
-- Saving data
-- Processing workflows
-- Redirecting users
-- Approving requests
-- Rejecting requests
-- Returning requests to pending
-
-Examples:
-
-```text
-DisciplineController
-RequestController
-DisciplinesController
-```
-
----
-
-## Templates
-
-Responsible only for presentation.
-
-Examples:
-
-```text
-Dashboard tiles
-Discipline cards
-Forms
-Tables
-Buttons
-```
-
-Business logic remains outside templates.
-
----
-
-# Component Structure
-
-## Administrator Application
-
-```text
-administrator
-│
-├── forms
-├── language
-├── services
-├── sql
-├── src
-│   ├── Controller
-│   ├── Model
-│   ├── View
-│   └── Service
-└── tmpl
-```
-
----
-
-## Site Application
-
-```text
-site
-│
-├── language
-├── src
-│   ├── Model
-│   └── View
-└── tmpl
-```
-
----
-
-## Media
-
-```text
-media
-│
-├── css
-├── js
-└── images
-```
-
-All reusable frontend assets are stored in the media folder.
-
----
-
-# Domain Objects
-
-## Discipline
-
-Represents an activity.
-
-Examples:
-
-```text
-Gymnastics
-Football
-Judo
-Swimming
-Badminton
-```
-
-A discipline consists of:
-
-```text
-Shared Data
-+
-Translations
-+
-Memberships
-```
-
----
-
-## Translation
-
-Represents language-specific discipline information.
-
-Contains:
-
-```text
-Title
-Alias
-```
-
-Examples:
-
-```text
-Turnen
-Gymnastics
-```
-
----
-
-## Membership
-
-Represents the relationship between:
-
-```text
-User
-↓
-Discipline
-```
-
-Characteristics:
-
-```text
-One user
-↓
-Many disciplines
-
-One discipline
-↓
-Many users
-```
+- Disciplines kiezen
+- Oefeningen maken
+- Oefeningen beheren
+- Trainingsvoorbereidingen maken
+- Oefeningen van anderen hergebruiken
 
 ---
 
 ## Moderator
 
-A moderator is a membership with elevated privileges.
+Een moderator is een trainer met aanvullende bevoegdheden.
 
-Moderators are stored directly inside memberships.
+Moderators kunnen:
 
-Example:
+- Inhoud verbeteren
+- Kwaliteit bewaken
+- Basisafbeeldingen beheren
+- Andere trainers ondersteunen
 
-```text
-is_moderator = 1
-```
-
-This avoids maintaining separate moderator tables.
-
----
-
-## Request
-
-Represents a request for a discipline that does not yet exist.
-
-A request contains:
-
-```text
-Requested Discipline
-Request Explanation
-Moderator Preference
-Status
-Processing Data
-```
-
----
-
-# Database Architecture
-
-## Shared Discipline Data
-
-Stored in:
-
-```text
-#__dc_disciplines
-```
-
-Contains:
-
-```text
-Image
-Publication State
-Dates
-Audit Information
-```
-
----
-
-## Translation Data
-
-Stored in:
-
-```text
-#__dc_disciplines_lang
-```
-
-Contains:
-
-```text
-Language
-Title
-Alias
-```
-
----
-
-## Membership Data
-
-Stored in:
-
-```text
-#__dc_discipline_memberships
-```
-
-Contains:
-
-```text
-User
-Discipline
-Moderator Status
-```
-
----
-
-## Request Data
-
-Stored in:
-
-```text
-#__dc_discipline_requests
-```
-
-Contains:
-
-```text
-Requested Discipline
-Status
-Processing Information
-Linked Discipline
-```
-
----
-
-# Frontend Architecture
-
-## Discipline Selection
-
-Users can:
-
-```text
-View disciplines
-Select disciplines
-Remove disciplines
-```
-
-Selected disciplines appear first.
-
----
-
-## Discipline Cards
-
-Each discipline is displayed as a visual card.
-
-Features:
-
-```text
-Image
-Checkbox
-Selection State
-Discipline Title
-Moderator Indicator
-```
-
----
-
-## Visual Membership States
-
-### Selected
-
-```text
-Full color image
-Green selection styling
-```
-
-### Unselected
-
-```text
-Grayscale image
-Neutral styling
-```
-
----
-
-## Moderator Indicator
-
-Version 0.1.7 introduces moderator visibility.
-
-When a user is moderator for a discipline:
-
-```text
-👑 Crown icon
-```
-
-is displayed on the discipline card.
-
-Purpose:
-
-```text
-Immediate visual recognition of moderator roles.
-```
-
-The moderator status is retrieved from:
+Moderatorstatus wordt opgeslagen in:
 
 ```text
 #__dc_discipline_memberships.is_moderator
@@ -482,357 +123,518 @@ The moderator status is retrieved from:
 
 ---
 
-# Request Workflow
+## Administrator
 
-## Phase 1
+Administrators beheren:
 
-User submits request.
-
-```text
-Pending
-```
-
----
-
-## Phase 2
-
-Administrator reviews request.
-
-Actions:
-
-```text
-Approve
-Reject
-Return To Pending
-```
+- Disciplines
+- Memberships
+- Requests
+- Instellingen
+- Moderators
 
 ---
 
-## Phase 3
+# Functionele Architectuur
 
-Approved request opens discipline creation.
+## Disciplinebeheer
 
-Information transferred:
+Disciplines vormen de basis van het platform.
 
-```text
-Requested Discipline Name
-Moderator Preference
-Request Information
-```
+Een discipline:
 
----
-
-## Phase 4
-
-Discipline saved.
-
-Automatic processing occurs.
-
----
-
-# Automatic Processing
-
-When a request is approved and saved:
-
-```text
-Create Discipline
-↓
-Create Membership
-↓
-Assign Moderator
-↓
-Update Request
-↓
-Link Request To Discipline
-```
-
----
-
-## Automatic Membership Creation
-
-Creates:
-
-```text
-User
-↓
-Discipline Membership
-```
-
-automatically.
-
-No manual membership creation is required.
-
----
-
-## Automatic Moderator Assignment
-
-If:
-
-```text
-wants_moderator = 1
-```
-
-then:
-
-```text
-is_moderator = 1
-```
-
-is assigned automatically.
-
----
-
-# Dashboard Architecture
-
-## Dashboard Tiles
-
-Current dashboard provides:
-
-```text
-Disciplines
-Memberships
-Requests
-Configuration
-```
-
----
-
-## Dashboard Statistics
-
-Version 0.1.7 introduces live statistics.
-
-Current counters:
-
-```text
-Discipline Count
-Membership Count
-Pending Request Count
-```
-
-Statistics are loaded directly from the database.
-
----
-
-## Dashboard Goals
-
-Provide administrators with:
-
-```text
-Quick Overview
-Pending Work Visibility
-System Insight
-```
-
-without opening additional screens.
-
----
-
-# Request Status Architecture
-
-Supported statuses:
-
-```text
-pending
-approved
-rejected
-```
-
----
-
-## Pending
-
-Waiting for administrator action.
-
----
-
-## Approved
-
-Linked to a created discipline.
-
-Memberships and moderator assignments are processed.
-
----
-
-## Rejected
-
-Request declined.
-
-Can be returned to:
-
-```text
-pending
-```
-
-later if necessary.
-
----
-
-# Security
-
-## CSRF Protection
-
-Administrative forms use Joomla form tokens.
-
-Example:
-
-```php
-HTMLHelper::_('form.token');
-```
-
----
-
-## Database Queries
-
-Use:
-
-```text
-Joomla Query Builder
-Named Parameters
-```
-
-to prevent SQL injection.
-
----
-
-## Validation
-
-The component validates:
-
-```text
-Translations
-Aliases
-Request Data
-Membership Data
-```
-
-before storage.
-
----
-
-# Current Functionality
-
-Implemented in Version 0.1.7
-
-## Disciplines
-
-✅ Create
-
-✅ Edit
-
-✅ Delete
-
-✅ Publish
-
-✅ Images
-
-✅ Multilingual Titles
-
-✅ Multilingual Aliases
+- Heeft vertalingen
+- Heeft memberships
+- Kan oefeningen bevatten
+- Kan moderators bevatten
 
 ---
 
 ## Memberships
 
-✅ User Memberships
+Een membership koppelt:
 
-✅ Multiple Discipline Support
+```text
+Gebruiker
+↓
+Discipline
+```
 
-✅ Moderator Support
+Een gebruiker kan meerdere disciplines hebben.
+
+Een discipline kan meerdere gebruikers bevatten.
 
 ---
 
 ## Requests
 
-✅ Create Requests
+Gebruikers kunnen nieuwe disciplines aanvragen.
 
-✅ Review Requests
+Het requestproces ondersteunt:
 
-✅ Approve Requests
+```text
+Pending
+Approved
+Rejected
+```
 
-✅ Reject Requests
-
-✅ Return To Pending
-
----
-
-## Automation
-
-✅ Automatic Membership Creation
-
-✅ Automatic Moderator Assignment
-
-✅ Request-To-Discipline Linking
-
-✅ Processing Audit Information
+Requests blijven bewaard voor historie en rapportage.
 
 ---
 
-## Dashboard
+## Oefeningen
 
-✅ Discipline Counter
+Oefeningen vormen de kern van toekomstige trainingsvoorbereiding.
 
-✅ Membership Counter
+Een oefening kan bevatten:
 
-✅ Pending Request Counter
+- Titel
+- Beschrijving
+- Afbeeldingen
+- Discipline
+- Auteur
+- Tags
 
 ---
+
+## Oefenbibliotheken
+
+Iedere trainer kan een persoonlijke verzameling oefeningen opbouwen.
+
+Oefeningen kunnen:
+
+- Hergebruikt worden
+- Gedeeld worden
+- Verbeterd worden
+
+---
+
+## Trainingsvoorbereiding
+
+Trainers kunnen oefeningen combineren tot:
+
+- Trainingsblokken
+- Trainingssessies
+- Volledige trainingen
+
+---
+
+# Presentatiearchitectuur
 
 ## Frontend
 
-✅ Discipline Cards
+Bestemd voor trainers.
 
-✅ Grayscale Selection States
+Functionaliteit:
 
-✅ Moderator Crown Indicator
-
----
-
-# Planned Version 0.1.8
-
-## Moderator Management
-
-Planned:
-
-- Moderator overview
-- Moderator administration
-- Moderator filtering
+- Disciplines kiezen
+- Oefeningen beheren
+- Trainingsvoorbereiding maken
+- Kennis delen
 
 ---
 
-## Membership Improvements
+## Administrator
 
-Planned:
+Bestemd voor beheer.
 
-- Membership statistics
-- Membership reporting
-- Advanced filtering
+Functionaliteit:
 
----
-
-## Request Improvements
-
-Planned:
-
-- Search
-- Advanced filtering
-- Additional navigation
+- Disciplinebeheer
+- Membershipbeheer
+- Moderatorenbeheer
+- Dashboard
+- Configuratie
 
 ---
 
-# Long-Term Vision
+# Dashboard
 
-DisciplineCoach should provide:
+Het dashboard biedt inzicht in het systeem.
+
+Voorbeelden:
+
+- Aantal disciplines
+- Aantal memberships
+- Aantal openstaande requests
+- Toekomstige statistieken
+
+---
+
+# Technische Architectuur
+
+## Model
+
+Verantwoordelijk voor:
+
+- Data ophalen
+- Validatie
+- Businesslogica
+
+---
+
+## View
+
+Verantwoordelijk voor:
+
+- Presentatie
+- Voorbereiding van data
+
+---
+
+## Controller
+
+Verantwoordelijk voor:
+
+- Opslaan
+- Verwerken van workflows
+- Redirects
+
+---
+
+## Templates
+
+Verantwoordelijk voor:
+
+- HTML
+- CSS
+- Gebruikersinterface
+
+Businesslogica hoort niet thuis in templates.
+
+---
+
+# Toekomstige Richting
+
+DisciplineCoach ontwikkelt zich richting:
 
 ```text
-Complete Discipline Management
-Complete Membership Management
-Complete Moderator Management
-Complete Request Workflow
-Reporting Capabilities
-Excellent User Experience
+Disciplinebeheer
+↓
+Oefeningen
+↓
+Kennisdeling
+↓
+Trainingsvoorbereiding
+↓
+Trainingsplatform
 ```
 
-while remaining fully aligned with Joomla standards.
+---
+
+# English
+
+## Purpose
+
+DisciplineCoach is a Joomla platform that allows trainers to manage disciplines, build exercises and create complete training preparations.
+
+The platform supports both individual trainers and communities of trainers who want to share knowledge, experience and training content.
+
+The architecture is designed to be:
+
+- Easy to manage
+- Multilingual
+- Scalable
+- Collaborative
+- Reusable
+
+---
+
+## Architectural Principles
+
+### Joomla First
+
+DisciplineCoach follows Joomla standards whenever possible.
+
+Used Joomla technologies:
+
+- MVC Architecture
+- Query Builder
+- Form API
+- Content Languages
+- Toolbar API
+- ACL
+- Security Tokens
+
+---
+
+### Multilingual First
+
+Multilingual support is a core requirement.
+
+All user-facing content should be capable of supporting multiple languages.
+
+Examples:
+
+- Disciplines
+- Exercises
+- Training plans
+- Descriptions
+
+---
+
+### Reuse Over Duplication
+
+Content should be reusable.
+
+Exercises should be usable in multiple training plans.
+
+Images should be usable in multiple exercises.
+
+Training content should not require duplication.
+
+---
+
+### Shared Knowledge
+
+The platform encourages collaboration.
+
+Users should be able to:
+
+- Share content
+- Improve content
+- Reuse content
+- Build collective knowledge
+
+---
+
+### Simplicity Before Complexity
+
+New functionality should remain as simple as possible.
+
+Complexity should only be introduced when it provides clear value.
+
+---
+
+# User Roles
+
+## Trainer
+
+A trainer can:
+
+- Select disciplines
+- Create exercises
+- Manage exercises
+- Build training plans
+- Reuse exercises from others
+
+---
+
+## Moderator
+
+A moderator is a trainer with additional permissions.
+
+Moderators can:
+
+- Improve content
+- Maintain quality
+- Manage base images
+- Support trainers
+
+Moderator status is stored in:
+
+```text
+#__dc_discipline_memberships.is_moderator
+```
+
+---
+
+## Administrator
+
+Administrators manage:
+
+- Disciplines
+- Memberships
+- Requests
+- Settings
+- Moderators
+
+---
+
+# Functional Architecture
+
+## Discipline Management
+
+Disciplines form the foundation of the platform.
+
+A discipline:
+
+- Has translations
+- Has memberships
+- Can contain exercises
+- Can contain moderators
+
+---
+
+## Memberships
+
+A membership connects:
+
+```text
+User
+↓
+Discipline
+```
+
+A user can belong to multiple disciplines.
+
+A discipline can contain multiple users.
+
+---
+
+## Requests
+
+Users can request new disciplines.
+
+The workflow supports:
+
+```text
+Pending
+Approved
+Rejected
+```
+
+Requests remain available for audit and reporting purposes.
+
+---
+
+## Exercises
+
+Exercises form the foundation of future training preparation.
+
+An exercise may contain:
+
+- Title
+- Description
+- Images
+- Discipline
+- Author
+- Tags
+
+---
+
+## Exercise Libraries
+
+Every trainer can build a personal exercise library.
+
+Exercises can be:
+
+- Reused
+- Shared
+- Improved
+
+---
+
+## Training Preparation
+
+Trainers can combine exercises into:
+
+- Training blocks
+- Training sessions
+- Complete training plans
+
+---
+
+# Presentation Architecture
+
+## Frontend
+
+Intended for trainers.
+
+Functionality:
+
+- Select disciplines
+- Manage exercises
+- Create training plans
+- Share knowledge
+
+---
+
+## Administrator
+
+Intended for administrators.
+
+Functionality:
+
+- Discipline management
+- Membership management
+- Moderator management
+- Dashboard
+- Configuration
+
+---
+
+# Dashboard
+
+The dashboard provides system insight.
+
+Examples:
+
+- Discipline count
+- Membership count
+- Pending request count
+- Future statistics
+
+---
+
+# Technical Architecture
+
+## Model
+
+Responsible for:
+
+- Data retrieval
+- Validation
+- Business logic
+
+---
+
+## View
+
+Responsible for:
+
+- Presentation
+- Data preparation
+
+---
+
+## Controller
+
+Responsible for:
+
+- Saving actions
+- Workflow processing
+- Redirect handling
+
+---
+
+## Templates
+
+Responsible for:
+
+- HTML
+- CSS
+- User interface
+
+Business logic should never be placed in templates.
+
+---
+
+# Future Direction
+
+DisciplineCoach is evolving towards:
+
+```text
+Discipline Management
+↓
+Exercises
+↓
+Knowledge Sharing
+↓
+Training Preparation
+↓
+Training Platform
+```
 
 ---
 
@@ -842,11 +644,7 @@ DisciplineCoach
 
 # Status
 
-Development Release
-
-# Version
-
-0.1.7
+0.2.0 Development
 
 # Author
 

@@ -1,575 +1,340 @@
-# DisciplineCoach Decisions Log
+# DisciplineCoach Design Decisions
 
-## Version 0.1.7
+## Version 0.2.0
+
+This document contains the active design decisions that guide the development of DisciplineCoach.
+
+The purpose of this document is not to describe history, but to document the choices that are currently valid for the project.
 
 ---
+
+# Nederlands
+
+# Doel
+
+Dit document beschrijft de ontwerpbesluiten die richting geven aan de verdere ontwikkeling van DisciplineCoach.
+
+Wanneer nieuwe functionaliteit wordt ontwikkeld, moet deze passen binnen de hier beschreven uitgangspunten.
+
+---
+
+# Actieve Ontwerpbesluiten
+
+## Joomla First
+
+### Besluit
+
+DisciplineCoach volgt Joomla-standaarden waar mogelijk.
+
+### Reden
+
+Dit zorgt voor:
+
+- Betere onderhoudbaarheid
+- Betere compatibiliteit
+- Eenvoudigere upgrades
+- Lagere leercurve voor ontwikkelaars
+
+### Gevolg
+
+Nieuwe functionaliteit maakt gebruik van:
+
+- Joomla MVC
+- Joomla Query Builder
+- Joomla Forms
+- Joomla ACL
+- Joomla Content Languages
+
+---
+
+## Multilingual First
+
+### Besluit
+
+Alle gebruikersgerichte inhoud moet voorbereid zijn op meertaligheid.
+
+### Reden
+
+DisciplineCoach moet bruikbaar zijn voor internationale organisaties.
+
+### Gevolg
+
+Vertaalbare inhoud wordt gescheiden opgeslagen van gedeelde gegevens.
+
+Voorbeelden:
+
+```text
+Discipline namen
+Oefeningstitels
+Trainingsbeschrijvingen
+```
+
+---
+
+## Moderators Zijn Memberships
+
+### Besluit
+
+Een moderator is geen apart object.
+
+### Reden
+
+Een moderator is in feite een lid met extra rechten.
+
+### Gevolg
+
+Moderatorstatus wordt opgeslagen in:
+
+```text
+#__dc_discipline_memberships.is_moderator
+```
+
+---
+
+## Requests Zijn Historische Gegevens
+
+### Besluit
+
+Requests beschrijven een aanvraag.
+
+Requests bepalen niet de actuele situatie.
+
+### Reden
+
+Actuele rechten moeten niet afhankelijk zijn van historische gegevens.
+
+### Gevolg
+
+De actuele moderatorstatus wordt altijd bepaald vanuit:
+
+```text
+#__dc_discipline_memberships
+```
+
+en nooit vanuit requests.
+
+---
+
+## Hergebruik Boven Duplicatie
+
+### Besluit
+
+Inhoud moet zoveel mogelijk worden hergebruikt.
+
+### Reden
+
+Duplicatie maakt onderhoud moeilijker.
+
+### Gevolg
+
+Een oefening moet in meerdere trainingen gebruikt kunnen worden.
+
+Een afbeelding moet in meerdere oefeningen gebruikt kunnen worden.
+
+---
+
+## Trainers Staan Centraal
+
+### Besluit
+
+Nieuwe functionaliteit wordt beoordeeld vanuit het perspectief van de trainer.
+
+### Reden
+
+Trainers zijn de primaire gebruikers van het platform.
+
+### Gevolg
+
+Gebruiksgemak voor trainers heeft voorrang boven technische elegantie.
+
+---
+
+## Kennisdeling Is Een Kernfunctie
+
+### Besluit
+
+DisciplineCoach stimuleert actief kennisdeling.
+
+### Reden
+
+De waarde van het platform groeit door samenwerking.
+
+### Gevolg
+
+Gebruikers moeten inhoud kunnen:
+
+- Delen
+- Hergebruiken
+- Verbeteren
+
+---
+
+## Visuele Duidelijkheid
+
+### Besluit
+
+Belangrijke informatie moet direct zichtbaar zijn.
+
+### Reden
+
+Gebruikers moeten snel kunnen zien wat relevant is.
+
+### Voorbeelden
+
+- Dashboard statistieken
+- Moderator kroontje
+- Selectiestatus van disciplines
+
+---
+
+## Businesslogica Buiten Templates
+
+### Besluit
+
+Templates zijn uitsluitend bedoeld voor presentatie.
+
+### Reden
+
+Dit houdt de architectuur onderhoudbaar.
+
+### Gevolg
+
+Businesslogica hoort thuis in:
+
+```text
+Models
+Services
+Controllers
+```
+
+niet in:
+
+```text
+Templates
+```
+
+---
+
+## Database Is De Waarheid
+
+### Besluit
+
+De database is de enige bron van waarheid.
+
+### Reden
+
+Voorkomt inconsistent gedrag.
+
+### Gevolg
+
+Dashboardstatistieken worden rechtstreeks uit databasegegevens berekend.
+
+---
+
+# Functionele Richting
+
+## DisciplineCoach Is Meer Dan Disciplinebeheer
+
+### Besluit
+
+Disciplinebeheer is een onderdeel van het platform, niet het einddoel.
+
+### Gevolg
+
+Nieuwe ontwikkelingen richten zich op:
+
+- Oefeningen
+- Trainingsvoorbereiding
+- Kennisdeling
+- Samenwerking
+
+---
+
+## Oefeningen Zijn De Centrale Bouwstenen
+
+### Besluit
+
+De toekomstige functionaliteit draait om oefeningen.
+
+### Reden
+
+Trainingsvoorbereiding bestaat uiteindelijk uit oefeningen.
+
+### Gevolg
+
+Nieuwe modules moeten rekening houden met:
+
+- Oefeningen
+- Oefenbibliotheken
+- Trainingsblokken
+- Trainingsplannen
+
+---
+
+## Trainingsvoorbereiding Wordt Opgebouwd Uit Oefeningen
+
+### Besluit
+
+Trainingen worden samengesteld uit bestaande oefeningen.
+
+### Reden
+
+Dit stimuleert hergebruik.
+
+### Gevolg
+
+Trainingsobjecten verwijzen bij voorkeur naar oefeningen.
+
+---
+
+## Samenwerking Boven Individualisme
+
+### Besluit
+
+DisciplineCoach ondersteunt zowel persoonlijk gebruik als samenwerking.
+
+### Gevolg
+
+Gebruikers moeten eigen inhoud kunnen behouden én inhoud van anderen kunnen gebruiken.
+
+---
+
+# English
 
 # Purpose
 
-This document records important architectural, functional and technical decisions made during the development of DisciplineCoach.
+This document describes the active design decisions that guide the future development of DisciplineCoach.
 
-The purpose is to:
-
-- Preserve project knowledge
-- Document architectural choices
-- Explain implementation decisions
-- Avoid repeating discussions
-- Support future development
-- Record reasoning behind major features
+New functionality should align with these principles.
 
 ---
 
-# Decision Log
+# Active Design Decisions
 
----
-
-# Version 0.1.0
-
-## Create Dedicated Joomla Component
+## Joomla First
 
 ### Decision
 
-Create a dedicated Joomla component named DisciplineCoach.
+DisciplineCoach follows Joomla standards whenever possible.
 
 ### Reason
 
-Existing extensions did not provide the required multilingual discipline structure and membership flexibility.
+This provides:
 
-### Result
+- Better maintainability
+- Better compatibility
+- Easier upgrades
+- Lower learning curve
 
-DisciplineCoach was started as an independent Joomla component.
+### Consequence
 
----
+New functionality should use:
 
-# Version 0.1.1
-
-## Shared And Language-Specific Data Separation
-
-### Decision
-
-Separate discipline data into:
-
-```text
-Shared Data
-Translations
-```
-
-### Reason
-
-Improves scalability and multilingual support.
-
-### Result
-
-Tables introduced:
-
-```text
-#__dc_disciplines
-#__dc_disciplines_lang
-```
-
----
-
-# Version 0.1.2
-
-## Joomla Language Codes
-
-### Decision
-
-Use Joomla content language codes.
-
-### Reason
-
-Provides compatibility with Joomla's multilingual system.
-
-### Result
-
-Translations use:
-
-```text
-nl-NL
-en-GB
-de-DE
-fr-FR
-```
-
-as identifiers.
-
----
-
-# Version 0.1.3
-
-## Shared Discipline Images
-
-### Decision
-
-Store discipline images in the shared discipline table.
-
-### Reason
-
-Images are language-independent.
-
-### Result
-
-One image can serve all translations.
-
----
-
-# Version 0.1.4
-
-## Visual Discipline Cards
-
-### Decision
-
-Use image-based discipline cards on the frontend.
-
-### Reason
-
-Provides a more intuitive and attractive user experience.
-
-### Result
-
-Disciplines became visual rather than list-based.
-
----
-
-## Card-Based Selection
-
-### Decision
-
-Allow selecting disciplines directly from cards.
-
-### Reason
-
-Improves usability and reduces clicks.
-
-### Result
-
-Discipline selection moved to card interaction.
-
----
-
-# Version 0.1.5
-
-## Membership Architecture
-
-### Decision
-
-Create a separate membership table.
-
-### Reason
-
-Users can belong to multiple disciplines.
-
-Disciplines can contain multiple users.
-
-### Result
-
-Table introduced:
-
-```text
-#__dc_discipline_memberships
-```
-
----
-
-## Moderator Storage
-
-### Decision
-
-Store moderator status within memberships.
-
-### Reason
-
-Moderators are members with additional permissions.
-
-### Result
-
-Field used:
-
-```text
-is_moderator
-```
-
-### Alternative Rejected
-
-Separate moderator table.
-
-Reason:
-
-Unnecessary complexity.
-
----
-
-# Version 0.1.6
-
-## Discipline Requests
-
-### Decision
-
-Users may request new disciplines instead of creating them directly.
-
-### Reason
-
-Disciplines should remain under administrator control.
-
-### Result
-
-Table introduced:
-
-```text
-#__dc_discipline_requests
-```
-
----
-
-## Request Status Workflow
-
-### Decision
-
-Use three status values:
-
-```text
-pending
-approved
-rejected
-```
-
-### Reason
-
-Keeps workflow simple and understandable.
-
-### Result
-
-Requests can be:
-
-- Approved
-- Rejected
-- Returned to pending
-
----
-
-## Permanent Request History
-
-### Decision
-
-Requests remain stored permanently.
-
-### Reason
-
-Processing history is valuable.
-
-### Result
-
-Requests are never automatically removed.
-
----
-
-## Request Detail Screen
-
-### Decision
-
-Create a dedicated detail screen.
-
-### Reason
-
-Administrators need complete information before making a decision.
-
-### Result
-
-Request details show:
-
-```text
-Request Information
-Trainer
-Status
-Moderator Request
-Processing Information
-```
-
----
-
-## Approval Workflow
-
-### Decision
-
-Approval opens discipline creation.
-
-### Reason
-
-Administrators may need to adjust information before saving.
-
-### Result
-
-Workflow:
-
-```text
-Request
-↓
-Approve
-↓
-Discipline Creation
-↓
-Save Discipline
-```
-
----
-
-## Automatic Membership Creation
-
-### Decision
-
-Create memberships automatically after approval.
-
-### Reason
-
-The requesting user should immediately become a member.
-
-### Result
-
-Memberships are automatically created.
-
----
-
-## Automatic Moderator Assignment
-
-### Decision
-
-Assign moderator rights automatically when requested.
-
-### Reason
-
-Eliminates duplicate administration.
-
-### Result
-
-Moderator status is created automatically.
-
----
-
-## Request-To-Discipline Linking
-
-### Decision
-
-Store the resulting discipline in the request record.
-
-### Reason
-
-Provides complete traceability.
-
-### Result
-
-Field used:
-
-```text
-discipline_id
-```
-
----
-
-## Request Audit Trail
-
-### Decision
-
-Store who processed the request and when.
-
-### Reason
-
-Improves accountability.
-
-### Result
-
-Fields used:
-
-```text
-processed
-processed_by
-```
-
----
-
-# Version 0.1.7
-
-## Dashboard Statistics
-
-### Decision
-
-Display live database statistics on dashboard cards.
-
-### Reason
-
-Administrators should immediately see the current status of the system.
-
-### Result
-
-Dashboard now displays:
-
-```text
-Discipline Count
-Membership Count
-Pending Request Count
-```
-
----
-
-## Database-Driven Dashboard Counters
-
-### Decision
-
-Calculate dashboard counts directly from the database.
-
-### Reason
-
-Manual maintenance is unreliable.
-
-### Result
-
-Dashboard values always reflect real data.
-
----
-
-## Pending Requests Only
-
-### Decision
-
-Dashboard request counter shows only pending requests.
-
-### Reason
-
-Administrators mainly need visibility of outstanding work.
-
-### Result
-
-Approved and rejected requests are excluded.
-
----
-
-## Moderator Visibility
-
-### Decision
-
-Show moderator status directly on discipline cards.
-
-### Reason
-
-Users should immediately recognize where they have moderator responsibilities.
-
-### Result
-
-Moderator information is visible without opening additional screens.
-
----
-
-## Crown Indicator
-
-### Decision
-
-Represent moderator status with a crown icon.
-
-### Reason
-
-Instant recognition without language dependence.
-
-### Result
-
-Moderator disciplines display:
-
-```text
-👑
-```
-
-on the discipline card.
-
----
-
-## Crown Position
-
-### Decision
-
-Place the crown icon in the upper-left corner of the discipline image.
-
-### Reason
-
-The location is visually clear without hiding important image content.
-
-### Result
-
-Moderator status remains visible regardless of the discipline title.
-
----
-
-## Moderator Source Of Truth
-
-### Decision
-
-Retrieve moderator status exclusively from memberships.
-
-### Reason
-
-Requests represent historical data, not current permissions.
-
-### Result
-
-Source table:
-
-```text
-#__dc_discipline_memberships
-```
-
-Source field:
-
-```text
-is_moderator
-```
-
----
-
-## Dashboard Card Statistics
-
-### Decision
-
-Display statistics directly on dashboard cards.
-
-### Reason
-
-Reduces navigation and improves overview.
-
-### Result
-
-Statistics are visible immediately after opening the administrator dashboard.
-
----
-
-# General Architecture Decisions
-
-## Joomla MVC
-
-### Decision
-
-Follow Joomla MVC architecture.
-
-### Reason
-
-Maintainability and compatibility.
-
-### Result
-
-Standard Joomla organization throughout the component.
-
----
-
-## Query Builder
-
-### Decision
-
-Use Joomla Query Builder for all database interaction.
-
-### Reason
-
-Improved security and maintainability.
-
-### Result
-
-Named parameters are used where possible.
+- Joomla MVC
+- Joomla Query Builder
+- Joomla Forms
+- Joomla ACL
+- Joomla Content Languages
 
 ---
 
@@ -577,117 +342,251 @@ Named parameters are used where possible.
 
 ### Decision
 
-All disciplines support translation.
+All user-facing content should support multiple languages.
 
 ### Reason
 
-Multilingual support is a core requirement.
+DisciplineCoach should remain useful for international organizations.
 
-### Result
+### Consequence
 
-Translation support is built into the architecture.
+Translatable content is stored separately from shared data.
+
+Examples:
+
+```text
+Discipline Names
+Exercise Titles
+Training Descriptions
+```
 
 ---
 
-## Template Simplicity
+## Moderators Are Memberships
 
 ### Decision
 
-Keep business logic outside templates.
+A moderator is not a separate entity.
 
 ### Reason
 
-Improves maintainability.
+A moderator is simply a member with additional permissions.
 
-### Result
+### Consequence
 
-Views prepare data, templates display data.
+Moderator status is stored in:
+
+```text
+#__dc_discipline_memberships.is_moderator
+```
 
 ---
 
-# Rejected Concepts
+## Requests Are Historical Records
 
-## Separate Moderator Table
+### Decision
 
-Rejected because:
+Requests describe a request, not the current state.
 
-```text
-Membership + Moderator Flag
-```
+### Reason
 
-is simpler and avoids data duplication.
+Current permissions should not depend on historical data.
 
----
+### Consequence
 
-## User-Created Disciplines
-
-Rejected because:
-
-```text
-Request Review Workflow
-```
-
-provides better administrative control.
-
----
-
-## Moderator Information In Requests
-
-Rejected because:
-
-```text
-Requests are historical records.
-Memberships define current permissions.
-```
-
-Moderator status must come from:
+Moderator status is always determined from:
 
 ```text
 #__dc_discipline_memberships
 ```
 
----
-
-# Current Stable Release
-
-```text
-Version 0.1.6
-```
-
-Status:
-
-```text
-Stable
-```
+and never from requests.
 
 ---
 
-# Current Development Release
+## Reuse Over Duplication
+
+### Decision
+
+Content should be reusable whenever possible.
+
+### Reason
+
+Duplication increases maintenance complexity.
+
+### Consequence
+
+Exercises should be reusable.
+
+Images should be reusable.
+
+Training structures should avoid copying data.
+
+---
+
+## Trainers Come First
+
+### Decision
+
+New functionality is evaluated from the trainer's perspective.
+
+### Reason
+
+Trainers are the primary users of the platform.
+
+### Consequence
+
+Trainer usability has priority over technical elegance.
+
+---
+
+## Knowledge Sharing Is Core Functionality
+
+### Decision
+
+DisciplineCoach actively promotes knowledge sharing.
+
+### Reason
+
+Platform value grows through collaboration.
+
+### Consequence
+
+Users should be able to:
+
+- Share content
+- Reuse content
+- Improve content
+
+---
+
+## Visual Clarity
+
+### Decision
+
+Important information should be visible immediately.
+
+### Reason
+
+Users should quickly understand what is relevant.
+
+### Examples
+
+- Dashboard statistics
+- Moderator crowns
+- Discipline selection states
+
+---
+
+## Business Logic Outside Templates
+
+### Decision
+
+Templates are presentation only.
+
+### Reason
+
+This keeps architecture maintainable.
+
+### Consequence
+
+Business logic belongs in:
 
 ```text
-Version 0.1.7
+Models
+Services
+Controllers
 ```
 
-Status:
+not in:
 
 ```text
-Development
+Templates
 ```
 
 ---
 
-# Next Planned Release
+## Database Is The Source Of Truth
 
-```text
-Version 0.1.8
-```
+### Decision
 
-Focus:
+The database is the single source of truth.
 
-- Moderator administration
-- Reporting
-- Additional statistics
-- Enhanced filtering
+### Reason
+
+Prevents inconsistent behaviour.
+
+### Consequence
+
+Dashboard statistics are calculated directly from database records.
+
+---
+
+# Functional Direction
+
+## DisciplineCoach Is More Than Discipline Management
+
+### Decision
+
+Discipline management is a foundation, not the final goal.
+
+### Consequence
+
+Future development focuses on:
+
+- Exercises
+- Training Preparation
+- Knowledge Sharing
+- Collaboration
+
+---
+
+## Exercises Are The Core Building Blocks
+
+### Decision
+
+Future functionality revolves around exercises.
+
+### Reason
+
+Training preparation is ultimately built from exercises.
+
+### Consequence
+
+New modules must support:
+
+- Exercises
+- Exercise Libraries
+- Training Blocks
+- Training Plans
+
+---
+
+## Training Preparation Is Built From Exercises
+
+### Decision
+
+Training sessions should be assembled from existing exercises.
+
+### Reason
+
+Encourages reuse.
+
+### Consequence
+
+Training-related objects should reference exercises whenever possible.
+
+---
+
+## Collaboration Over Isolation
+
+### Decision
+
+DisciplineCoach supports both individual use and collaboration.
+
+### Consequence
+
+Users should be able to maintain their own content while benefiting from the work of others.
 
 ---
 
@@ -695,10 +594,10 @@ Focus:
 
 DisciplineCoach
 
+# Status
+
+0.2.0 Development
+
 # Author
 
 Frits van Leeuwen
-
-# Last Updated
-
-2026-12-02

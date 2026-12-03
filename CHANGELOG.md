@@ -2,225 +2,254 @@
 
 All notable changes to DisciplineCoach are documented in this file.
 
-The format is inspired by Keep a Changelog and follows semantic versioning principles where practical.
+This changelog serves both Dutch-speaking and English-speaking users and contributors.
 
 ---
 
-# [0.1.7] - 2026-12-02
+# Nederlands
 
-## Added
+## Versie 0.2.0
 
-### Dashboard Statistics
+### Nieuwe Ontwikkelfase
 
-- Added discipline counter to the administrator dashboard.
-- Added membership counter to the administrator dashboard.
-- Added pending request counter to the administrator dashboard.
-- Added visual statistics directly on dashboard tiles.
+DisciplineCoach ontwikkelt zich van een component voor disciplinebeheer naar een platform voor trainingsvoorbereiding en kennisdeling.
 
-### Moderator Visibility
-
-- Added moderator indicator on frontend discipline cards.
-- Added crown icon for disciplines where the current user is moderator.
-- Added moderator awareness to the discipline selection experience.
-
-### Frontend Improvements
-
-- Improved discipline card presentation.
-- Improved visual feedback for discipline selection.
-- Improved frontend usability.
-- Improved role visibility.
+Deze versie markeert het begin van die transitie.
 
 ---
 
-## Improved
+### Vastgestelde Projectrichting
 
-### User Experience
+De focus verschuift van:
 
-- Dashboard now provides immediate insight into system activity.
-- Improved visibility of user roles.
-- Improved navigation experience.
-- Improved visual consistency of discipline cards.
+```text
+Disciplinebeheer
+Membershipbeheer
+Moderatorenbeheer
+```
 
-### Dashboard
+naar:
 
-- Replaced placeholder dashboard values with live database counts.
-- Dashboard statistics are now dynamically generated.
-- Pending requests require no manual counting.
-
-### Discipline Selection
-
-- Improved clarity between members and moderators.
-- Improved discipline card usability.
-- Improved visual communication of user permissions.
+```text
+Oefeningen
+Trainingsvoorbereiding
+Kennisdeling
+Samenwerking
+```
 
 ---
 
-## Fixed
+### Vastgestelde Visie
 
-- Fixed dashboard counters showing placeholder values.
-- Fixed dashboard request statistics.
-- Fixed request counting logic.
-- Fixed moderator visibility on frontend discipline cards.
+Het platform wordt ontwikkeld zodat trainers:
 
----
-
-# [0.1.6] - 2026-11-16
-
-## Added
-
-### Discipline Requests
-
-- Added frontend discipline request form.
-- Added discipline request explanation field.
-- Added moderator request option.
-- Added request overview screen.
-- Added request detail screen.
-
-### Request Workflow
-
-- Added approve request action.
-- Added reject request action.
-- Added return-to-pending action.
-- Added request status tracking.
-
-### Automatic Processing
-
-- Added automatic discipline creation workflow.
-- Added automatic membership creation workflow.
-- Added automatic moderator assignment workflow.
-- Added automatic request-to-discipline linking.
-
-### Audit Information
-
-- Added processing date storage.
-- Added processing user storage.
-- Added request history retention.
+- Oefeningen kunnen maken
+- Oefeningen kunnen beschrijven
+- Afbeeldingen kunnen toevoegen
+- Eigen oefenbibliotheken kunnen opbouwen
+- Oefeningen kunnen hergebruiken
+- Trainingsvoorbereidingen kunnen maken
+- Inhoud met andere trainers kunnen delen
 
 ---
 
-## Improved
+### Moderators
 
-### Administration
+De rol van moderators wordt uitgebreid.
 
-- Improved request management workflow.
-- Improved navigation between requests and disciplines.
-- Improved request overview usability.
-- Improved request visibility.
+Moderators zullen:
 
-### Localization
-
-- Added translated request statuses.
-- Improved multilingual request handling.
-- Improved administration language consistency.
+- Basisafbeeldingen beheren
+- Oefeningen verbeteren
+- Gedeelde inhoud onderhouden
+- Kwaliteit bewaken
 
 ---
 
-## Fixed
+### Kennisplatform
 
-- Fixed request processing issues.
-- Fixed approval workflow issues.
-- Fixed discipline linking issues.
-- Fixed membership creation issues.
-- Fixed moderator assignment issues.
-- Fixed request status handling issues.
-- Fixed discipline deletion controller issues.
+DisciplineCoach wordt ontwikkeld als een gedeeld kennisplatform waarin:
 
----
-
-# [0.1.5] - 2026-11-03
-
-## Added
-
-### Membership Foundation
-
-- Added discipline membership architecture.
-- Added membership administration.
-- Added user-discipline relationships.
-- Added moderator support foundation.
+- Trainers samenwerken
+- Kennis wordt gedeeld
+- Oefeningen worden hergebruikt
+- Trainingskwaliteit wordt verbeterd
 
 ---
 
-## Improved
+### Documentatie
 
-- Improved frontend discipline management.
-- Improved database structure for memberships.
+Toegevoegd:
 
----
+- VISION.md
 
-# [0.1.4] - 2026-11-16
+Bijgewerkt:
 
-## Added
-
-### Frontend Discipline Selection
-
-- Added discipline selection page.
-- Added responsive discipline cards.
-- Added discipline card images.
-- Added frontend selection workflow.
+- README.md
+- ROADMAP.md
+- architecture.md
+- database.md
+- decisions.md
+- glossary.md
 
 ---
 
-## Improved
+### Architectuur
 
-- Improved card layout.
-- Improved responsive design.
-- Improved discipline presentation.
+Bevestigde ontwerpprincipes:
 
----
-
-# [0.1.3] - 2026-11-14
-
-## Added
-
-### User Experience Enhancements
-
-- Added improved administrator screens.
-- Added image support.
-- Added navigation improvements.
+- Joomla First
+- Multilingual First
+- Reuse Over Duplication
+- Shared Knowledge
+- Simplicity Before Complexity
+- Future Scalability
 
 ---
 
-## Improved
+# English
 
-- Improved multilingual support.
-- Improved administration workflow.
+## Version 0.2.0
 
----
+### New Development Phase
 
-# [0.1.2] - 2026-11-10
+DisciplineCoach is evolving from a discipline management component into a training preparation and knowledge-sharing platform.
 
-## Added
-
-### Multilingual Disciplines
-
-- Added discipline translations.
-- Added language-specific aliases.
-- Added language tabs.
-- Added translation management.
+This version marks the beginning of that transition.
 
 ---
 
-# [0.1.1] - 2026-11-05
+### Established Direction
 
-## Added
+The focus shifts from:
 
-### Discipline Management
+```text
+Discipline Management
+Membership Management
+Moderator Management
+```
 
-- Added create discipline.
-- Added edit discipline.
-- Added delete discipline.
-- Added publish and unpublish functionality.
+towards:
+
+```text
+Exercises
+Training Preparation
+Knowledge Sharing
+Collaboration
+```
 
 ---
 
-# [0.1.0] - 2026-10-29
+### Established Vision
 
-## Added
+The platform is being developed so trainers can:
 
-### Initial Release
+- Create exercises
+- Describe exercises
+- Add images
+- Build personal exercise libraries
+- Reuse exercises
+- Create training plans
+- Share content with other trainers
 
-- Initial Joomla 6 component structure.
-- Installation package.
-- Administrator dashboard.
-- Core database structure.
-- Foundation of DisciplineCoach.
+---
+
+### Moderators
+
+The moderator role will be expanded.
+
+Moderators will be able to:
+
+- Manage base images
+- Improve exercises
+- Maintain shared content
+- Safeguard quality
+
+---
+
+### Knowledge Platform
+
+DisciplineCoach is being developed as a shared knowledge platform where:
+
+- Trainers collaborate
+- Knowledge is shared
+- Exercises are reused
+- Training quality is improved
+
+---
+
+### Documentation
+
+Added:
+
+- VISION.md
+
+Updated:
+
+- README.md
+- ROADMAP.md
+- architecture.md
+- database.md
+- decisions.md
+- glossary.md
+
+---
+
+### Architecture
+
+Confirmed design principles:
+
+- Joomla First
+- Multilingual First
+- Reuse Over Duplication
+- Shared Knowledge
+- Simplicity Before Complexity
+- Future Scalability
+
+---
+
+# Current State
+
+Available functionality:
+
+- Discipline Management
+- Membership Management
+- Moderator Management
+- Discipline Requests
+- Dashboard Statistics
+- Moderator Indicators
+- Multilingual Support
+
+This functionality forms the foundation for future training preparation capabilities.
+
+---
+
+# Next Focus Areas
+
+Planned:
+
+- Exercise Management
+- Image Support
+- Exercise Libraries
+- Shared Exercises
+- Training Preparation
+- Knowledge Sharing
+- Moderator Content Management
+
+---
+
+# Component
+
+DisciplineCoach
+
+# Status
+
+Development Version
+
+# Version
+
+0.2.0
+
+# Author
+
+Frits van Leeuwen

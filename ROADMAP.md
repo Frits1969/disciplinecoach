@@ -1,354 +1,382 @@
 # DisciplineCoach Roadmap
 
-## Version 0.1.7
+## Version 0.2.0
 
 Current Development Release
 
 ---
 
-# Project Vision
+# Nederlands
 
-DisciplineCoach is a Joomla 6 component for managing:
+## Richting van het Project
 
-- Disciplines
-- Memberships
-- Moderators
+DisciplineCoach ontwikkelt zich van een component voor disciplinebeheer naar een compleet platform voor trainingsvoorbereiding.
+
+De focus verschuift van administratie naar ondersteuning van trainers tijdens het voorbereiden, beheren en verbeteren van trainingen.
+
+Het uiteindelijke doel is om binnen Joomla een gedeeld kennisplatform te bieden waarin trainers oefeningen, kennis en trainingsplannen kunnen opbouwen en hergebruiken.
+
+---
+
+## Huidige Basis
+
+Beschikbaar:
+
+- Disciplinebeheer
+- Membershipbeheer
+- Moderatorbeheer
 - Discipline Requests
+- Dashboard statistieken
+- Moderator indicatoren
+- Meertalige disciplines
 
-The goal is to provide a simple, multilingual and user-friendly discipline management system that follows Joomla standards while remaining flexible enough for sports organizations, clubs and other communities.
-
----
-
-# Completed Releases
-
-## Version 0.1.0
-
-### Foundation
-
-Completed:
-
-- Initial Joomla component structure
-- Installation package
-- Administrator dashboard
-- Database architecture
+Deze functionaliteit vormt de basis voor de volgende fase.
 
 ---
 
-## Version 0.1.1
+# Versie 0.2.0
 
-### Discipline Management
+## Oefeningen
 
-Completed:
+### Doel
 
-- Create disciplines
-- Edit disciplines
-- Delete disciplines
-- Publish disciplines
+Trainers moeten zelf oefeningen kunnen vastleggen.
 
----
+### Gepland
 
-## Version 0.1.2
-
-### Multilingual Disciplines
-
-Completed:
-
-- Discipline translations
-- Language-specific aliases
-- Language tabs
-- Translation management
+- Oefening aanmaken
+- Oefening wijzigen
+- Oefening verwijderen
+- Oefening publiceren
+- Oefening archiveren
+- Oefening voorzien van beschrijving
+- Oefening koppelen aan één of meerdere disciplines
 
 ---
 
-## Version 0.1.3
+## Oefenafbeeldingen
 
-### User Experience Improvements
+### Doel
 
-Completed:
+Oefeningen begrijpelijk maken met visuele ondersteuning.
 
-- Improved administration screens
-- Better navigation
-- Language improvements
-- Image support
+### Gepland
 
----
-
-## Version 0.1.4
-
-### Frontend Selection
-
-Completed:
-
-- Discipline selection page
-- Discipline cards
-- Responsive layout
-- Improved styling
-- Image support
+- Afbeeldingen uploaden
+- Afbeeldingen koppelen aan oefeningen
+- Meerdere afbeeldingen per oefening ondersteunen
+- Basisafbeeldingen beschikbaar stellen
 
 ---
 
-## Version 0.1.5
+## Oefenbibliotheken
 
-### Membership Foundation
+### Doel
 
-Completed:
+Iedere trainer bouwt eigen kennis op.
 
-- Membership architecture
-- User-discipline relationships
-- Membership administration
-- Moderator support foundation
+### Gepland
 
----
-
-## Version 0.1.6
-
-### Discipline Requests
-
-Completed:
-
-#### Frontend
-
-- Submit discipline requests
-- Request moderator privileges
-- Request explanation field
-
-#### Administration
-
-- Requests overview
-- Request detail screen
-- Visual request statuses
-- Clickable request rows
-
-#### Workflow
-
-- Approve requests
-- Reject requests
-- Return requests to pending
-
-#### Automatic Processing
-
-- Create memberships automatically
-- Assign moderators automatically
-- Link request to discipline
-- Store processing date
-- Store processing administrator
-
-#### Result
-
-A complete request workflow from submission to discipline creation.
+- Persoonlijke oefenbibliotheek
+- Favoriete oefeningen
+- Hergebruik van bestaande oefeningen
+- Zoekfunctionaliteit
 
 ---
 
-# Current Development
+## Gedeelde Kennis
 
-## Version 0.1.7
+### Doel
 
-### Dashboard Improvements
+Kennis tussen trainers delen.
 
-Completed:
+### Gepland
 
-- Discipline counter
-- Membership counter
-- Pending request counter
-- Visual statistics on dashboard cards
-
-In Progress:
-
-- Additional dashboard statistics
-- Dashboard usability improvements
+- Oefeningen delen
+- Oefeningen van andere trainers gebruiken
+- Oefeningen kopiëren
+- Oefeningen verbeteren
 
 ---
 
-### Moderator Visibility
+## Moderators
 
-Completed:
+### Doel
 
-- Moderator crown indicator on discipline cards
-- Moderator status visible on frontend discipline selection
+Kwaliteit van gedeelde inhoud bewaken.
 
-Result:
+### Gepland
 
-Users can immediately see for which disciplines they are moderator.
-
----
-
-### User Experience
-
-Completed:
-
-- Improved discipline card presentation
-- Dashboard enhancements
-- Visual feedback improvements
-
-In Progress:
-
-- Additional visual improvements
-- Usability refinements
+- Oefeningen beoordelen
+- Oefeningen verbeteren
+- Basisafbeeldingen beheren
+- Gedeelde inhoud onderhouden
 
 ---
 
-### Frontend Improvements
+## Trainingsvoorbereiding
 
-Completed:
+### Doel
 
-- Grayscale display for unselected disciplines
-- Enhanced card selection feedback
-- Moderator indicators
+Volledige trainingen kunnen opbouwen.
 
----
+### Gepland
 
-# Planned Releases
-
-## Version 0.1.8
-
-### Moderator Management
-
-Planned:
-
-- Moderator management overview
-- Moderator administration screen
-- Moderator filtering
-- Moderator reporting
+- Trainingsblokken maken
+- Oefeningen combineren
+- Trainingsplannen opslaan
+- Trainingsplannen hergebruiken
 
 ---
 
-### Membership Improvements
+## Zoekfunctionaliteit
 
-Planned:
+### Gepland
 
-- Membership statistics
-- Membership history
-- Enhanced membership administration
+Zoeken op:
+
+- Discipline
+- Oefening
+- Auteur
+- Tags
+- Moeilijkheidsgraad
 
 ---
 
-### Requests
+## Dashboard
 
-Planned:
+### Gepland
 
-- Advanced filtering
+Uitbreidingen:
+
+- Oefeningen teller
+- Trainingsplannen teller
+- Moderators teller
+- Activiteitsoverzicht
+
+---
+
+# Latere Fase
+
+## Versie 0.3.0
+
+Mogelijke uitbreiding:
+
+- Trainingskalender
+- Trainingshistorie
+- Versiebeheer van oefeningen
+- Statistieken
+
+---
+
+## Versie 0.4.0
+
+Mogelijke uitbreiding:
+
+- Teams
+- Groepen
+- Seizoensplanning
+- Trainingsprogramma's
+
+---
+
+# Eindbeeld
+
+DisciplineCoach wordt een platform waarin:
+
+- Trainers samenwerken
+- Kennis gedeeld wordt
+- Oefeningen hergebruikt worden
+- Trainingsplannen opgebouwd worden
+- Kwaliteit bewaakt wordt
+
+zonder dat trainers hun eigen coachingstijl verliezen.
+
+---
+
+# English
+
+## Project Direction
+
+DisciplineCoach is evolving from a discipline management component into a complete training preparation platform.
+
+The focus is shifting from administration toward supporting trainers while preparing, managing and improving training sessions.
+
+The long-term goal is to provide a shared knowledge platform within Joomla where trainers can build, reuse and improve exercises and training plans.
+
+---
+
+## Current Foundation
+
+Available:
+
+- Discipline Management
+- Membership Management
+- Moderator Management
+- Discipline Requests
+- Dashboard Statistics
+- Moderator Indicators
+- Multilingual Disciplines
+
+This functionality forms the foundation for the next phase.
+
+---
+
+# Version 0.2.0
+
+## Exercises
+
+### Goal
+
+Allow trainers to create and maintain their own exercises.
+
+### Planned
+
+- Create exercises
+- Edit exercises
+- Delete exercises
+- Publish exercises
+- Archive exercises
+- Exercise descriptions
+- Link exercises to one or more disciplines
+
+---
+
+## Exercise Images
+
+### Goal
+
+Provide visual support for exercises.
+
+### Planned
+
+- Upload images
+- Link images to exercises
+- Support multiple images per exercise
+- Shared base images
+
+---
+
+## Exercise Libraries
+
+### Goal
+
+Allow trainers to build their own knowledge base.
+
+### Planned
+
+- Personal exercise libraries
+- Favorite exercises
+- Reuse of exercises
 - Search functionality
-- Direct discipline navigation
 
 ---
 
-## Version 0.1.9
+## Shared Knowledge
 
-### Reporting
+### Goal
 
-Planned:
+Enable collaboration between trainers.
 
-- Discipline reporting
-- Membership reporting
-- Moderator reporting
-- Request reporting
+### Planned
 
----
-
-### Export
-
-Planned:
-
-- CSV export
-- Excel export
-- Report downloads
+- Share exercises
+- Reuse exercises from other trainers
+- Copy exercises
+- Improve existing exercises
 
 ---
 
-## Version 0.2.0
+## Moderators
 
-### Production Release
+### Goal
 
-Objectives:
+Maintain the quality of shared content.
 
-- Stable architecture
-- Complete membership management
-- Complete moderator management
-- Complete request workflow
-- Reporting framework
-- Enhanced admin experience
+### Planned
 
-Documentation:
-
-- Administrator Manual
-- User Manual
-- Installation Guide
-- Developer Guide
+- Review exercises
+- Improve exercises
+- Manage base images
+- Maintain shared content
 
 ---
 
-# Future Ideas
+## Training Preparation
 
-These ideas are intentionally not scheduled yet.
+### Goal
 
-## Notifications
+Build complete training sessions.
+
+### Planned
+
+- Training blocks
+- Combine exercises
+- Save training plans
+- Reuse training plans
+
+---
+
+## Search Functionality
+
+### Planned
+
+Search by:
+
+- Discipline
+- Exercise
+- Author
+- Tags
+- Difficulty level
+
+---
+
+## Dashboard
+
+### Planned Enhancements
+
+- Exercise counter
+- Training plan counter
+- Moderator counter
+- Activity overview
+
+---
+
+# Future Phase
+
+## Version 0.3.0
 
 Possible additions:
 
-- Request notifications
-- Moderator notifications
-- Membership notifications
+- Training calendar
+- Training history
+- Exercise versioning
+- Statistics
 
 ---
 
-## Frontend User Area
+## Version 0.4.0
 
 Possible additions:
 
-- Personal dashboard
-- Membership overview
-- Moderator overview
+- Teams
+- Groups
+- Seasonal planning
+- Training programs
 
 ---
 
-## API Integration
+# End Vision
 
-Possible additions:
+DisciplineCoach will become a platform where:
 
-- Joomla Web Services
-- Third-party integrations
-- External applications
+- Trainers collaborate
+- Knowledge is shared
+- Exercises are reused
+- Training plans are developed
+- Quality is maintained
 
----
-
-## Statistics
-
-Possible additions:
-
-- Most selected disciplines
-- Most active disciplines
-- Growth statistics
-- Historical trends
-
----
-
-# Release Status
-
-| Version | Status |
-|----------|----------|
-| 0.1.0 | Completed |
-| 0.1.1 | Completed |
-| 0.1.2 | Completed |
-| 0.1.3 | Completed |
-| 0.1.4 | Completed |
-| 0.1.5 | Completed |
-| 0.1.6 | Stable |
-| 0.1.7 | In Development |
-| 0.1.8 | Planned |
-| 0.1.9 | Planned |
-| 0.2.0 | Future |
-
----
-
-# Current Priorities
-
-Version 0.1.7 focuses on:
-
-1. Dashboard enhancements
-2. Moderator visibility
-3. User experience improvements
-4. Better administrative insight
-5. Visual feedback and usability
+while allowing every trainer to keep their own coaching style.
 
 ---
 
@@ -356,13 +384,9 @@ Version 0.1.7 focuses on:
 
 DisciplineCoach
 
-# Current Stable Release
+# Current Development
 
-0.1.6
-
-# Current Development Release
-
-0.1.7
+0.2.0
 
 # Author
 

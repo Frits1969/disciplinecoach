@@ -1,456 +1,337 @@
 # DisciplineCoach Database Documentation
 
-## Version 0.1.7
+## Version 0.2.0
+
+A multilingual Joomla database architecture for discipline management, memberships, training preparation and knowledge sharing.
 
 ---
 
-# Overview
+# Nederlands
 
-DisciplineCoach uses a relational database model designed for:
+## Doel
 
-- Multilingual disciplines
-- Membership management
-- Moderator assignments
-- Discipline requests
-- Dashboard statistics
-- Request processing workflows
+De database van DisciplineCoach ondersteunt:
 
-The database architecture separates shared discipline data from translated discipline data and maintains full historical traceability of requests and memberships.
+- Disciplinebeheer
+- Membershipbeheer
+- Moderatorbeheer
+- Discipline Requests
+- Oefeningen
+- Trainingsvoorbereidingen
+- Kennisdeling
 
----
-
-# Design Principles
-
-## Multilingual First
-
-Language-independent data is stored separately from language-specific content.
-
-Advantages:
-
-- Cleaner database design
-- Unlimited Joomla content languages
-- No duplication of shared data
-- Easier maintenance
+De database is ontworpen om schaalbaar te blijven terwijl hergebruik van gegevens wordt gestimuleerd.
 
 ---
 
-## Membership Based Architecture
+# Ontwerpprincipes
 
-Relationships between users and disciplines are stored in a dedicated membership table.
+## Meertaligheid
 
-Advantages:
+Alle gebruikersgerichte inhoud moet meerdere talen kunnen ondersteunen.
 
-```text
-One user
-↓
-Many disciplines
-
-One discipline
-↓
-Many users
-```
-
-The same architecture also supports moderator assignments.
+Daarom wordt taalafhankelijke informatie gescheiden opgeslagen van gedeelde informatie.
 
 ---
 
-## Auditability
+## Hergebruik
 
-Important actions remain traceable.
+Gegevens worden slechts één keer opgeslagen en daarna zoveel mogelijk hergebruikt.
 
-Examples:
+Voorbeelden:
 
-```text
-Request creation
-Request processing
-Request approval
-Moderator assignment
-```
-
-Historical information is retained.
+- Een afbeelding kan in meerdere oefeningen gebruikt worden.
+- Een oefening kan in meerdere trainingen gebruikt worden.
+- Een trainer kan meerdere disciplines hebben.
 
 ---
 
-# Database Tables
+## Koppelingen
 
-## Core Tables
+Relaties worden zoveel mogelijk vastgelegd met koppelings- of referentietabellen.
+
+Dit zorgt voor flexibiliteit en uitbreidbaarheid.
+
+---
+
+# Kern Tabellen
+
+## Disciplines
 
 ```text
 #__dc_disciplines
+```
+
+Bevat disciplinegegevens die niet afhankelijk zijn van taal.
+
+Voorbeelden:
+
+- Afbeelding
+- Publicatiestatus
+- Aanmaakdatum
+- Wijzigingsdatum
+
+---
+
+## Discipline Vertalingen
+
+```text
 #__dc_disciplines_lang
+```
+
+Bevat taalafhankelijke disciplinegegevens.
+
+Voorbeelden:
+
+- Titel
+- Alias
+- Taalcode
+
+---
+
+## Memberships
+
+```text
 #__dc_discipline_memberships
-#__dc_discipline_requests
 ```
 
----
+Koppelt gebruikers aan disciplines.
 
-# Table: #__dc_disciplines
+Daarnaast bevat deze tabel moderatorinformatie.
 
-Stores shared discipline information.
-
-## Purpose
-
-Contains data that is identical in all languages.
-
-## Fields
-
-| Field | Type | Purpose |
-|---------|---------|---------|
-| id | INT | Primary key |
-| image | VARCHAR(255) | Discipline image |
-| published | TINYINT(1) | Publication state |
-| created | DATETIME | Creation date |
-| created_by | INT | Creator |
-| modified | DATETIME | Last modification |
-| modified_by | INT | Last editor |
-
----
-
-## Example
+Voorbeelden:
 
 ```text
-id           : 12
-image        : images/disciplines/badminton.jpg
-published    : 1
-created_by   : 541
+user_id
+discipline_id
+is_moderator
 ```
 
 ---
 
-# Table: #__dc_disciplines_lang
-
-Stores discipline translations.
-
-## Purpose
-
-Contains language-dependent information.
-
-## Fields
-
-| Field | Type | Purpose |
-|---------|---------|---------|
-| id | INT | Primary key |
-| discipline_id | INT | Linked discipline |
-| language | VARCHAR(10) | Joomla language code |
-| title | VARCHAR(255) | Discipline title |
-| alias | VARCHAR(255) | Discipline alias |
-
----
-
-## Example
-
-```text
-discipline_id : 12
-language      : nl-NL
-title         : Badminton
-alias         : badminton
-```
-
-```text
-discipline_id : 12
-language      : en-GB
-title         : Badminton
-alias         : badminton
-```
-
----
-
-# Table: #__dc_discipline_memberships
-
-Stores relationships between users and disciplines.
-
-## Purpose
-
-Links users to disciplines.
-
-Also stores moderator information.
-
-## Fields
-
-| Field | Type | Purpose |
-|---------|---------|---------|
-| id | INT | Primary key |
-| user_id | INT | Joomla user |
-| discipline_id | INT | Discipline |
-| is_moderator | TINYINT(1) | Moderator flag |
-| created | DATETIME | Creation date |
-
----
-
-## Example Membership
-
-```text
-user_id        : 544
-discipline_id  : 12
-is_moderator   : 0
-```
-
----
-
-## Example Moderator
-
-```text
-user_id        : 544
-discipline_id  : 12
-is_moderator   : 1
-```
-
----
-
-# Table: #__dc_discipline_requests
-
-Stores requests for disciplines that do not yet exist.
-
-## Purpose
-
-Allows users to submit discipline requests.
-
-Administrators review requests and decide whether a discipline should be created.
-
-Requests remain stored permanently.
-
----
-
-## Fields
-
-| Field | Type | Purpose |
-|---------|---------|---------|
-| id | INT | Primary key |
-| user_id | INT | Requesting user |
-| discipline_name | VARCHAR(255) | Requested discipline |
-| discipline_id | INT | Linked discipline |
-| request_text | TEXT | Explanation |
-| wants_moderator | TINYINT(1) | Moderator request |
-| status | VARCHAR(20) | Request status |
-| requested | DATETIME | Submission date |
-| processed | DATETIME | Processing date |
-| processed_by | INT | Processing administrator |
-| remarks | TEXT | Internal remarks |
-
----
-
-# Request Status Values
-
-## Pending
-
-```text
-pending
-```
-
-Request is waiting for administrator review.
-
----
-
-## Approved
-
-```text
-approved
-```
-
-Request has been approved.
-
-The request is linked to a discipline.
-
----
-
-## Rejected
-
-```text
-rejected
-```
-
-Request was rejected.
-
----
-
-# Relationships
-
-## Discipline Structure
-
-```text
-#__dc_disciplines
-        |
-        +---- #__dc_disciplines_lang
-        |
-        +---- #__dc_discipline_memberships
-```
-
----
-
-## User Structure
-
-```text
-#__users
-        |
-        +---- #__dc_discipline_memberships
-                  |
-                  +---- #__dc_disciplines
-```
-
----
-
-## Request Structure
+## Discipline Requests
 
 ```text
 #__dc_discipline_requests
-              |
-              +---- approved
-                      |
-                      +---- #__dc_disciplines
-                      |
-                      +---- #__dc_discipline_memberships
+```
+
+Bevat aanvragen voor nieuwe disciplines.
+
+Voorbeelden:
+
+```text
+discipline_name
+request_text
+status
+requested
+processed
+processed_by
 ```
 
 ---
 
-# Request Workflow
+# Relaties
 
-## User
-
-User submits:
+## Gebruiker naar Discipline
 
 ```text
-Discipline Name
-Request Explanation
-Moderator Preference
-```
-
-Request state:
-
-```text
-Pending
-```
-
----
-
-## Administrator
-
-Administrator reviews:
-
-```text
-Request
+Gebruiker
 ↓
-Approve
-Reject
-Return To Pending
-```
-
----
-
-## Approval Workflow
-
-```text
-Request
-↓
-Approve
-↓
-Discipline Creation
-↓
-Save Discipline
-```
-
----
-
-# Automatic Processing
-
-When an approved request is saved:
-
-```text
-Create Discipline
-↓
-Create Membership
-↓
-Assign Moderator
-↓
-Update Request
-↓
-Link Request To Discipline
-```
-
----
-
-# Automatic Membership Creation
-
-Saving a discipline from an approved request automatically creates:
-
-```text
 Membership
+↓
+Discipline
 ```
 
-Example:
+Een gebruiker kan meerdere disciplines hebben.
 
-```text
-User       : 544
-Discipline : 12
-```
+Een discipline kan meerdere gebruikers bevatten.
 
 ---
 
-# Automatic Moderator Assignment
-
-If:
+## Discipline naar Vertaling
 
 ```text
-wants_moderator = 1
+Discipline
+↓
+Vertalingen
 ```
 
-then:
+Een discipline kan meerdere vertalingen bevatten.
+
+---
+
+## Discipline naar Moderator
+
+```text
+Discipline
+↓
+Membership
+↓
+Moderator
+```
+
+Moderatorstatus wordt bepaald door:
 
 ```text
 is_moderator = 1
 ```
 
-will automatically be assigned.
+---
 
-No manual intervention is required.
+# Requests
+
+## Statuswaarden
+
+Ondersteunde statuswaarden:
+
+```text
+pending
+approved
+rejected
+```
 
 ---
 
-# Moderator Visibility
-
-Version 0.1.7 introduces moderator indicators.
-
-Moderator information comes directly from:
+## Workflow
 
 ```text
-#__dc_discipline_memberships.is_moderator
+Aanvraag
+↓
+Beoordeling
+↓
+Goedkeuren of Afwijzen
+↓
+Discipline
+↓
+Membership
+↓
+Moderator
 ```
-
-Frontend discipline cards can display:
-
-```text
-👑
-```
-
-to indicate moderator status for the current user.
 
 ---
 
-# Audit Information
+## Historie
 
-All processed requests store:
+Requests blijven bewaard.
 
-```text
-processed
-processed_by
-```
+Hierdoor blijft zichtbaar:
 
-Example:
-
-```text
-processed     = 2026-11-16 20:45:00
-processed_by  = 541
-```
-
-This ensures full traceability.
+- Wie een aanvraag deed
+- Wanneer dit gebeurde
+- Hoe deze werd verwerkt
 
 ---
 
-# Dashboard Statistics
+# Oefeningen (Toekomstige Structuur)
 
-Version 0.1.7 introduces live dashboard counters.
+## Doel
 
-Current statistics are generated directly from the database:
+Oefeningen vormen de basis van trainingsvoorbereiding.
+
+Een oefening zal onder andere bevatten:
+
+```text
+Titel
+Beschrijving
+Auteur
+Discipline
+```
+
+---
+
+## Mogelijke Tabel
+
+```text
+#__dc_exercises
+```
+
+---
+
+## Mogelijke Velden
+
+```text
+id
+title
+description
+created_by
+created
+modified
+published
+```
+
+---
+
+# Oefenafbeeldingen
+
+## Doel
+
+Visualiseren van oefeningen.
+
+Een afbeelding kan gekoppeld worden aan:
+
+- Eén oefening
+- Meerdere oefeningen
+
+---
+
+## Mogelijke Tabellen
+
+```text
+#__dc_images
+#__dc_exercise_images
+```
+
+---
+
+# Trainingsvoorbereiding
+
+## Doel
+
+Trainers ondersteunen bij het opbouwen van trainingen.
+
+---
+
+## Mogelijke Structuur
+
+```text
+Training
+↓
+Training Blocks
+↓
+Exercises
+```
+
+---
+
+## Mogelijke Tabellen
+
+```text
+#__dc_training_plans
+#__dc_training_blocks
+#__dc_training_plan_items
+```
+
+---
+
+# Zoekfunctionaliteit
+
+Zoeken moet uiteindelijk mogelijk zijn op:
+
+```text
+Disciplines
+Oefeningen
+Auteurs
+Tags
+Trainingsplannen
+```
+
+---
+
+# Dashboardgegevens
+
+Dashboardstatistieken worden rechtstreeks uit de database berekend.
+
+Voorbeelden:
 
 ```text
 Discipline Count
@@ -458,103 +339,374 @@ Membership Count
 Pending Request Count
 ```
 
-No manual maintenance is required.
+---
+
+# Audit Gegevens
+
+Belangrijke wijzigingen moeten herleidbaar blijven.
+
+Voorbeelden:
+
+```text
+created
+created_by
+modified
+modified_by
+processed
+processed_by
+```
 
 ---
 
-# Current Database Features
+# Engelse Versie
 
-Implemented in Version 0.1.7
+# Purpose
+
+The DisciplineCoach database supports:
+
+- Discipline Management
+- Membership Management
+- Moderator Management
+- Discipline Requests
+- Exercises
+- Training Preparation
+- Knowledge Sharing
+
+The database is designed to remain scalable while encouraging content reuse.
+
+---
+
+# Design Principles
+
+## Multilingual Support
+
+All user-facing content should support multiple languages.
+
+Language-dependent data is therefore stored separately from shared data.
+
+---
+
+## Reuse
+
+Data should be stored once and reused whenever possible.
+
+Examples:
+
+- One image can be used by multiple exercises.
+- One exercise can be used in multiple training plans.
+- One trainer can belong to multiple disciplines.
+
+---
+
+## Relationships
+
+Relationships are stored through linking or reference tables whenever possible.
+
+This provides maximum flexibility.
+
+---
+
+# Core Tables
 
 ## Disciplines
 
-✅ Shared discipline data
+```text
+#__dc_disciplines
+```
 
-✅ Translations
+Stores shared discipline information.
 
-✅ Images
+Examples:
 
-✅ Publication state
+- Image
+- Publication state
+- Created date
+- Modified date
+
+---
+
+## Discipline Translations
+
+```text
+#__dc_disciplines_lang
+```
+
+Stores language-dependent discipline information.
+
+Examples:
+
+- Title
+- Alias
+- Language code
 
 ---
 
 ## Memberships
 
-✅ User memberships
+```text
+#__dc_discipline_memberships
+```
 
-✅ Multiple discipline support
+Connects users to disciplines.
 
-✅ Moderator assignments
+Also stores moderator information.
 
----
+Examples:
 
-## Requests
-
-✅ Request submission
-
-✅ Request management
-
-✅ Approval workflow
-
-✅ Rejection workflow
-
-✅ Return to pending
-
-✅ Request linking
+```text
+user_id
+discipline_id
+is_moderator
+```
 
 ---
 
-## Automation
+## Discipline Requests
 
-✅ Automatic membership creation
+```text
+#__dc_discipline_requests
+```
 
-✅ Automatic moderator assignment
+Stores requests for new disciplines.
 
-✅ Request-to-discipline linking
+Examples:
 
-✅ Processing audit information
-
----
-
-## Dashboard
-
-✅ Discipline statistics
-
-✅ Membership statistics
-
-✅ Pending request statistics
-
----
-
-## Frontend
-
-✅ Discipline cards
-
-✅ Membership visibility
-
-✅ Moderator crown indicators
+```text
+discipline_name
+request_text
+status
+requested
+processed
+processed_by
+```
 
 ---
 
-# Planned Database Extensions
+# Relationships
 
-## Version 0.1.8
+## User To Discipline
 
-Potential additions:
+```text
+User
+↓
+Membership
+↓
+Discipline
+```
 
-- Moderator reporting
-- Membership statistics
-- Advanced filtering
+A user can belong to multiple disciplines.
+
+A discipline can contain multiple users.
 
 ---
 
-## Version 0.1.9
+## Discipline To Translation
 
-Potential additions:
+```text
+Discipline
+↓
+Translations
+```
 
-- Reporting tables
-- Historical statistics
-- Export support
+A discipline can contain multiple translations.
+
+---
+
+## Discipline To Moderator
+
+```text
+Discipline
+↓
+Membership
+↓
+Moderator
+```
+
+Moderator status is determined by:
+
+```text
+is_moderator = 1
+```
+
+---
+
+# Requests
+
+## Status Values
+
+Supported statuses:
+
+```text
+pending
+approved
+rejected
+```
+
+---
+
+## Workflow
+
+```text
+Request
+↓
+Review
+↓
+Approve or Reject
+↓
+Discipline
+↓
+Membership
+↓
+Moderator
+```
+
+---
+
+## History
+
+Requests remain stored.
+
+This allows tracking:
+
+- Who submitted a request
+- When it was submitted
+- How it was processed
+
+---
+
+# Exercises (Future Structure)
+
+## Purpose
+
+Exercises form the foundation of training preparation.
+
+An exercise may contain:
+
+```text
+Title
+Description
+Author
+Discipline
+```
+
+---
+
+## Possible Table
+
+```text
+#__dc_exercises
+```
+
+---
+
+## Possible Fields
+
+```text
+id
+title
+description
+created_by
+created
+modified
+published
+```
+
+---
+
+# Exercise Images
+
+## Purpose
+
+Provide visual support for exercises.
+
+One image may be linked to:
+
+- One exercise
+- Multiple exercises
+
+---
+
+## Possible Tables
+
+```text
+#__dc_images
+#__dc_exercise_images
+```
+
+---
+
+# Training Preparation
+
+## Purpose
+
+Support trainers while building training sessions.
+
+---
+
+## Possible Structure
+
+```text
+Training
+↓
+Training Blocks
+↓
+Exercises
+```
+
+---
+
+## Possible Tables
+
+```text
+#__dc_training_plans
+#__dc_training_blocks
+#__dc_training_plan_items
+```
+
+---
+
+# Search Functionality
+
+Search should eventually support:
+
+```text
+Disciplines
+Exercises
+Authors
+Tags
+Training Plans
+```
+
+---
+
+# Dashboard Data
+
+Dashboard statistics are calculated directly from database records.
+
+Examples:
+
+```text
+Discipline Count
+Membership Count
+Pending Request Count
+```
+
+---
+
+# Audit Information
+
+Important changes should remain traceable.
+
+Examples:
+
+```text
+created
+created_by
+modified
+modified_by
+processed
+processed_by
+```
 
 ---
 
@@ -562,13 +714,9 @@ Potential additions:
 
 DisciplineCoach
 
-# Database Version
-
-0.1.7
-
 # Status
 
-Development Release
+0.2.0 Development
 
 # Author
 
