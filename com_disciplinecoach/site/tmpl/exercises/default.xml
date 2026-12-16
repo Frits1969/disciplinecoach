@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ========================================================================
+DisciplineCoach
+Joomla 6 Component ========================================================================
+
+File        : default.xml
+Path        : site/tmpl/exercises/default.xml
+Purpose     : Defines the Joomla menu item type for the frontend
+              exercises overview.
+
+Author      : Frits van Leeuwen
+Created     : 2026-12-04
+Modified    : 2026-12-04
+Version     : 0.2.0
+
+Copyright   : Copyright (C) 2026 Frits van Leeuwen
+License     : GNU General Public License version 2 or later ========================================================================
+-->
+
+<metadata>
+    <layout title="COM_DISCIPLINECOACH_EXERCISES_MENU_TITLE" option="COM_DISCIPLINECOACH_EXERCISES_MENU_OPTION">
+        <message>
+            COM_DISCIPLINECOACH_EXERCISES_MENU_DESCRIPTION
+        </message>
+    </layout>
+</metadata>

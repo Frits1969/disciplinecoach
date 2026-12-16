@@ -10,7 +10,7 @@ A multilingual Joomla platform for discipline management, training preparation, 
 
 ## Doel
 
-DisciplineCoach is een Joomla-platform waarmee trainers disciplines kunnen beheren, oefeningen kunnen ontwikkelen en complete trainingsvoorbereidingen kunnen samenstellen.
+DisciplineCoach is een Joomla-platform waarmee administrators disciplines en memberships beheren en waarmee trainers meertalige oefeningen kunnen ontwikkelen en in de toekomst complete trainingsvoorbereidingen kunnen samenstellen.
 
 Het platform ondersteunt zowel individuele trainers als een gemeenschap van trainers die kennis, ervaring en oefeningen met elkaar willen delen.
 
@@ -32,13 +32,15 @@ DisciplineCoach volgt Joomla-standaarden waar mogelijk.
 
 Gebruikte Joomla-technieken:
 
-- MVC-architectuur
-- Query Builder
-- Form API
-- Content Languages
+- MVC-architectuur (`BaseController`, `FormModel`, `ListModel`, `HtmlView`, `Table`)
+- Dependency Injection via `administrator/services/provider.php`
+- Query Builder (`DatabaseInterface` & `ParameterType` bindings)
+- Form API (`site/forms/exercise.xml`, `administrator/forms/`)
+- Content Languages (`LanguageHelper::getLanguages`)
+- Router & Associations (`RouterServiceInterface`, `AssociationServiceInterface`)
 - Toolbar API
-- ACL
-- Security Tokens
+- ACL & gebruikersrechten
+- Security Tokens (`checkToken()`, `form.token`)
 
 ---
 
@@ -46,14 +48,18 @@ Gebruikte Joomla-technieken:
 
 Meertaligheid is een kernonderdeel van het systeem.
 
-Alle inhoud die zichtbaar is voor gebruikers moet in meerdere talen ondersteund kunnen worden.
+Alle inhoud die zichtbaar is voor gebruikers ondersteunt meerdere talen via gescheiden vertaaltabellen:
 
-Voorbeelden:
+- Disciplines (`#__dc_disciplines_lang`)
+- Oefeningen (`#__dc_exercises_lang`)
+- Tags (`#__dc_tags_lang`)
+- Materialen (`#__dc_exercise_materials_lang`)
+- Toekomstig: Trainingsplannen
 
-- Disciplines
-- Oefeningen
-- Trainingsplannen
-- Beschrijvingen
+Daarbij hanteert DisciplineCoach twee vaste patronen:
+
+1. **Overzichten en detailweergave**: tonen de actieve websitetaal met fallback naar `nl-NL` of de eerst beschikbare vertaling, zodat inhoud nooit verdwijnt bij wisselen van taal.
+2. **Bewerken op het formulier**: gebruikt taaltabbladen met strikte scheiding per taal voor zowel oefenvelden als tags en materialen, zonder automatische kruis-taal fallbacks bij opslag.
 
 ---
 
@@ -61,11 +67,10 @@ Voorbeelden:
 
 Inhoud wordt zoveel mogelijk hergebruikt.
 
-Een oefening moet in meerdere trainingen gebruikt kunnen worden.
-
-Een afbeelding moet in meerdere oefeningen gebruikt kunnen worden.
-
-Een trainingsonderdeel moet niet onnodig gekopieerd hoeven worden.
+- Materialen per discipline worden voorgesteld bij nieuwe oefeningen zonder duplicaten in de invoer.
+- Tags worden per discipline gedeeld tussen oefeningen via `#__dc_tags` en `#__dc_exercise_tag_map`.
+- Oefeningen blijven als taalonafhankelijk object (`#__dc_exercises`) bestaan en kunnen in toekomstige versies in meerdere trainingen worden hergebruikt.
+- Afbeeldingen moeten in toekomstige versies in meerdere oefeningen hergebruikt kunnen worden.
 
 ---
 
@@ -73,12 +78,12 @@ Een trainingsonderdeel moet niet onnodig gekopieerd hoeven worden.
 
 Het platform stimuleert kennisdeling tussen trainers.
 
-Gebruikers kunnen:
+In versie 0.2.0 kunnen trainers:
 
-- Inhoud delen
-- Inhoud verbeteren
-- Elkaars werk hergebruiken
-- Samen kennis opbouwen
+- Eigen oefeningen als concept (`0`) opslaan of publiceren (`1`)
+- Gepubliceerde oefeningen van andere trainers binnen dezelfde discipline inzien (alleen-lezen)
+
+In toekomstige versies kunnen trainers ook inhoud verbeteren, kopiëren en samenbrengen in trainingsplannen.
 
 ---
 
@@ -90,30 +95,27 @@ Functionaliteit wordt alleen toegevoegd wanneer deze daadwerkelijk waarde toevoe
 
 ---
 
-# Gebruikersrollen
+## Gebruikersrollen
 
-## Trainer
+### Trainer
 
-Een trainer kan:
+Een trainer kan (in v0.2.0):
 
-- Disciplines kiezen
-- Oefeningen maken
-- Oefeningen beheren
-- Trainingsvoorbereidingen maken
-- Oefeningen van anderen hergebruiken
+- Disciplines kiezen en verlaten
+- Nieuwe disciplines aanvragen
+- Per geselecteerde discipline het oefeningenoverzicht openen
+- Oefeningen aanmaken, bewerken (eigen oefeningen), opslaan als concept of publiceren
+- Gepubliceerde oefeningen van andere trainers binnen de discipline bekijken
+
+Toekomstig:
+
+- Trainingsvoorbereidingen maken en oefeningen van anderen hergebruiken/kopiëren
 
 ---
 
-## Moderator
+### Moderator
 
 Een moderator is een trainer met aanvullende bevoegdheden.
-
-Moderators kunnen:
-
-- Inhoud verbeteren
-- Kwaliteit bewaken
-- Basisafbeeldingen beheren
-- Andere trainers ondersteunen
 
 Moderatorstatus wordt opgeslagen in:
 
@@ -121,36 +123,46 @@ Moderatorstatus wordt opgeslagen in:
 #__dc_discipline_memberships.is_moderator
 ```
 
+Op de frontend wordt moderatorstatus zichtbaar gemaakt met een kroontje (`👑`) op de disciplinekaart.
+
+Toekomstige moderatorfunctionaliteit:
+
+- Inhoud verbeteren
+- Kwaliteit bewaken
+- Basisafbeeldingen beheren
+- Andere trainers ondersteunen
+
 ---
 
-## Administrator
+### Administrator
 
-Administrators beheren:
+Administrators beheren in de backend:
 
-- Disciplines
+- Disciplines (inclusief vertalingen en afbeeldingen)
 - Memberships
-- Requests
-- Instellingen
+- Discipline Requests (goedkeuren, afwijzen, terugzetten naar behandeling)
 - Moderators
+- Dashboard & instellingen
 
 ---
 
-# Functionele Architectuur
+## Functionele Architectuur
 
-## Disciplinebeheer
+### Disciplinebeheer
 
 Disciplines vormen de basis van het platform.
 
 Een discipline:
 
-- Heeft vertalingen
-- Heeft memberships
-- Kan oefeningen bevatten
+- Heeft vertalingen (`#__dc_disciplines_lang`)
+- Heeft memberships (`#__dc_discipline_memberships`)
+- Bevat oefeningen (`#__dc_exercises`)
+- Bevat discipline-gebonden tags (`#__dc_tags`)
 - Kan moderators bevatten
 
 ---
 
-## Memberships
+### Memberships
 
 Een membership koppelt:
 
@@ -160,165 +172,175 @@ Gebruiker
 Discipline
 ```
 
-Een gebruiker kan meerdere disciplines hebben.
-
-Een discipline kan meerdere gebruikers bevatten.
+Een gebruiker kan lid zijn van meerdere disciplines. Een discipline kan meerdere gebruikers bevatten.
 
 ---
 
-## Requests
+### Requests
 
-Gebruikers kunnen nieuwe disciplines aanvragen.
+Gebruikers kunnen nieuwe disciplines aanvragen (`view=request`).
 
 Het requestproces ondersteunt:
 
 ```text
-Pending
-Approved
-Rejected
+pending
+approved
+rejected
 ```
 
 Requests blijven bewaard voor historie en rapportage.
 
 ---
 
-## Oefeningen
+### Activiteitenkeuze & Oefeningen (v0.2.0)
 
-Oefeningen vormen de kern van toekomstige trainingsvoorbereiding.
+Op de frontend opent een klik op een geselecteerde disciplinekaart de activiteitenkeuze-dialoog (`disciplines/default.php` + `disciplines-selection.js`):
 
-Een oefening kan bevatten:
+- **Oefening uitwerken** opent `view=exercises&discipline_id=...`
+- **Trainingsvoorbereiding maken** staat voorbereid als *Binnenkort beschikbaar*
 
-- Titel
-- Beschrijving
-- Afbeeldingen
-- Discipline
-- Auteur
-- Tags
+Een oefening (`#__dc_exercises` + `#__dc_exercises_lang`) bevat in v0.2.0:
 
----
-
-## Oefenbibliotheken
-
-Iedere trainer kan een persoonlijke verzameling oefeningen opbouwen.
-
-Oefeningen kunnen:
-
-- Hergebruikt worden
-- Gedeeld worden
-- Verbeterd worden
+- Disciplinekoppeling (`discipline_id`) en auteur (`created_by`)
+- Publicatiestatus (`0` = Concept, `1` = Gepubliceerd, `-2` = Verwijderd/Prullenbak)
+- Per taal: Titel, Alias, Samenvatting, Doel, Materialen, Uitvoering en Aanwijzingen
+- Gekoppelde meertalige tags (`#__dc_tags`, `#__dc_tags_lang`, `#__dc_exercise_tag_map`)
+- Gekoppelde meertalige materialen (`#__dc_exercise_materials`, `#__dc_exercise_materials_lang`)
+- Databaseruimte voor `image`, `duration`, `checked_out` en `checked_out_time`
 
 ---
 
-## Trainingsvoorbereiding
+### Oefenbibliotheken & Trainingsvoorbereiding (Toekomst)
 
-Trainers kunnen oefeningen combineren tot:
+In volgende versies worden persoonlijke oefenbibliotheken, favorieten en trainingsvoorbereidingen toegevoegd, waarbij trainers oefeningen kunnen combineren tot:
 
 - Trainingsblokken
 - Trainingssessies
-- Volledige trainingen
+- Volledige trainingsplannen
 
 ---
 
-# Presentatiearchitectuur
+## Presentatiearchitectuur
 
-## Frontend
+### Frontend (`site/`)
 
 Bestemd voor trainers.
 
-Functionaliteit:
+Beschikbare views in v0.2.0:
 
-- Disciplines kiezen
-- Oefeningen beheren
-- Trainingsvoorbereiding maken
-- Kennis delen
+- `disciplines`: disciplinekeuze, lopende aanvragen en activiteitenkeuze-dialoog
+- `request`: aanvragen van een nieuwe discipline
+- `exercises`: oefeningenoverzicht per discipline met woordzoekfunctie, tagfilter, statusfilter, sortering en paginering
+- `exercise`: formulier voor aanmaken/bewerken (`layout=edit`) met taaltabbladen en alleen-lezen detailweergave (`default`)
+
+Ondersteunende frontend-assets (`media/com_disciplinecoach/`):
+
+- `disciplines-site.css` & `disciplines-selection.js`
+- `exercises.css` & `exercises.js`
+- `exercise-form.css` & `exercise-tags.js`
 
 ---
 
-## Administrator
+### Administrator (`administrator/`)
 
 Bestemd voor beheer.
 
-Functionaliteit:
+Beschikbare views:
 
-- Disciplinebeheer
-- Membershipbeheer
-- Moderatorenbeheer
-- Dashboard
-- Configuratie
+- `dashboard`: overzicht met directe database-statistieken
+- `disciplines` & `discipline`: disciplinebeheer met meertalige velden
+- `memberships` & `membership`: membership- en moderatorenbeheer
+- `requests` & `request`: beoordelen van discipline-aanvragen
 
 ---
 
-# Dashboard
+## Dashboard
 
-Het dashboard biedt inzicht in het systeem.
-
-Voorbeelden:
+Het dashboard biedt inzicht in het systeem op basis van directe database-tellingen:
 
 - Aantal disciplines
 - Aantal memberships
 - Aantal openstaande requests
-- Toekomstige statistieken
+- Toekomstige statistieken (o.a. aantal oefeningen en trainingsplannen)
 
 ---
 
-# Technische Architectuur
+## Technische Architectuur
 
-## Model
+### Component & DI Container
+
+`DisciplineCoachComponent` implementeert `AssociationServiceInterface` en `RouterServiceInterface` en wordt geconfigureerd via `administrator/services/provider.php`.
+
+### Model
 
 Verantwoordelijk voor:
 
-- Data ophalen
-- Validatie
+- Data ophalen met Query Builder en language fallback
+- Validatie en voorbereiden van formuliergegevens
+- Transactionele opslag (zoals in `ExerciseModel::save()`)
 - Businesslogica
 
----
-
-## View
+### View
 
 Verantwoordelijk voor:
 
-- Presentatie
-- Voorbereiding van data
+- Toegangscontrole en login-redirects voor frontend views
+- Data voorbereiden voor presentatie
+- Documenttitel en assets instellen
 
----
-
-## Controller
-
-Verantwoordelijk voor:
-
-- Opslaan
-- Verwerken van workflows
-- Redirects
-
----
-
-## Templates
+### Controller
 
 Verantwoordelijk voor:
 
-- HTML
-- CSS
+- Tokenvalidatie (`checkToken()`)
+- Verwerken van formulieracties (`save`, `apply`, `cancel`) en workflows
+- Beheren van gebruikersstatus (`setUserState`) en redirects
+
+### Table & Field
+
+- `ExerciseTable` (`TaggableTableInterface`) normaliseert oefeningrecords en koppelt `com_disciplinecoach.exercise`.
+- `DisciplineTagsField` biedt een gecombineerd invoerveld voor bestaande en nieuwe tags.
+
+### Router & Associations
+
+- `Site\Service\Router` behoudt een geldig taalgebonden `Itemid` zonder standaard query-parameters te breken.
+- `Site\Helper\AssociationHelper` en `Administrator\Helper\AssociationsHelper` leveren taalwissellinks voor `exercise`, `exercises` en `request`, waardoor één oefening-ID over alle talen heen behouden blijft.
+
+### Templates
+
+Verantwoordelijk voor:
+
+- HTML en ARIA-toegankelijkheid
+- Koppelen van CSS en JS
 - Gebruikersinterface
 
 Businesslogica hoort niet thuis in templates.
 
 ---
 
-# Toekomstige Richting
+## Toekomstige Richting
 
-DisciplineCoach ontwikkelt zich richting:
+DisciplineCoach ontwikkelt zich volgens het pad:
 
 ```text
-Disciplinebeheer
+Disciplinebeheer (0.1.x)
 ↓
-Oefeningen
+Oefeningen, Tags & Materialen (0.2.0 — gerealiseerd)
 ↓
-Kennisdeling
+Media, Bibliotheken & Kennisdeling (0.2.x)
 ↓
-Trainingsvoorbereiding
+Trainingsvoorbereiding & Planning (0.3.0+)
 ↓
-Trainingsplatform
+Compleet Trainingsplatform
 ```
+
+---
+
+### Componentinformatie
+
+- **Component:** DisciplineCoach (`com_disciplinecoach`)
+- **Status:** Release 0.2.0
+- **Auteur:** Frits van Leeuwen
 
 ---
 
@@ -326,7 +348,7 @@ Trainingsplatform
 
 ## Purpose
 
-DisciplineCoach is a Joomla platform that allows trainers to manage disciplines, build exercises and create complete training preparations.
+DisciplineCoach is a Joomla platform that enables administrators to manage disciplines and memberships, and enables trainers to develop multilingual exercises and eventually create complete training preparations.
 
 The platform supports both individual trainers and communities of trainers who want to share knowledge, experience and training content.
 
@@ -348,13 +370,15 @@ DisciplineCoach follows Joomla standards whenever possible.
 
 Used Joomla technologies:
 
-- MVC Architecture
-- Query Builder
-- Form API
-- Content Languages
+- MVC Architecture (`BaseController`, `FormModel`, `ListModel`, `HtmlView`, `Table`)
+- Dependency Injection via `administrator/services/provider.php`
+- Query Builder (`DatabaseInterface` & `ParameterType` bindings)
+- Form API (`site/forms/exercise.xml`, `administrator/forms/`)
+- Content Languages (`LanguageHelper::getLanguages`)
+- Router & Associations (`RouterServiceInterface`, `AssociationServiceInterface`)
 - Toolbar API
-- ACL
-- Security Tokens
+- ACL & access checks
+- Security Tokens (`checkToken()`, `form.token`)
 
 ---
 
@@ -362,39 +386,42 @@ Used Joomla technologies:
 
 Multilingual support is a core requirement.
 
-All user-facing content should be capable of supporting multiple languages.
+All user-facing content supports multiple languages through dedicated translation tables:
 
-Examples:
+- Disciplines (`#__dc_disciplines_lang`)
+- Exercises (`#__dc_exercises_lang`)
+- Tags (`#__dc_tags_lang`)
+- Materials (`#__dc_exercise_materials_lang`)
+- Future: Training plans
 
-- Disciplines
-- Exercises
-- Training plans
-- Descriptions
+DisciplineCoach applies two consistent patterns:
+
+1. **Overviews and detail views**: display the active site language with fallback to `nl-NL` or the first available translation so content never disappears when switching site language.
+2. **Form editing**: uses per-language tabs with strict per-language separation for exercise fields, tags and materials, without cross-language fallback when saving.
 
 ---
 
 ### Reuse Over Duplication
 
-Content should be reusable.
+Content is reused whenever possible.
 
-Exercises should be usable in multiple training plans.
-
-Images should be usable in multiple exercises.
-
-Training content should not require duplication.
+- Materials used within a discipline are suggested when creating or editing exercises without duplicating input.
+- Discipline tags are shared across exercises via `#__dc_tags` and `#__dc_exercise_tag_map`.
+- Exercises exist as language-neutral entities (`#__dc_exercises`) so future versions can reuse them across multiple training plans.
+- Images will be reusable across multiple exercises in upcoming releases.
 
 ---
 
 ### Shared Knowledge
 
-The platform encourages collaboration.
+The platform encourages collaboration between trainers.
 
-Users should be able to:
+In version 0.2.0, trainers can:
 
-- Share content
-- Improve content
-- Reuse content
-- Build collective knowledge
+- Save their own exercises as drafts (`0`) or publish them (`1`)
+- View published exercises created by other trainers in the same discipline (read-only)
+
+In future versions, trainers will also be able to copy, improve and assemble exercises into training plans.
 
 ---
 
@@ -406,30 +433,27 @@ Complexity should only be introduced when it provides clear value.
 
 ---
 
-# User Roles
+## User Roles
 
-## Trainer
+### Trainer
 
-A trainer can:
+A trainer can (in v0.2.0):
 
-- Select disciplines
-- Create exercises
-- Manage exercises
-- Build training plans
-- Reuse exercises from others
+- Select and leave disciplines
+- Request new disciplines
+- Open the exercises overview for a selected discipline
+- Create and edit own exercises, save as draft or publish
+- View published exercises created by peers within the same discipline
+
+Future capabilities:
+
+- Build training plans and copy/reuse exercises from others
 
 ---
 
-## Moderator
+### Moderator
 
 A moderator is a trainer with additional permissions.
-
-Moderators can:
-
-- Improve content
-- Maintain quality
-- Manage base images
-- Support trainers
 
 Moderator status is stored in:
 
@@ -437,36 +461,46 @@ Moderator status is stored in:
 #__dc_discipline_memberships.is_moderator
 ```
 
+On the frontend, moderator status is displayed with a crown indicator (`👑`) on the discipline card.
+
+Future moderator capabilities:
+
+- Improve content
+- Maintain quality
+- Manage base images
+- Support trainers
+
 ---
 
-## Administrator
+### Administrator
 
-Administrators manage:
+Administrators manage in the backend:
 
-- Disciplines
+- Disciplines (including translations and images)
 - Memberships
-- Requests
-- Settings
+- Discipline Requests (approve, reject, return to pending)
 - Moderators
+- Dashboard & settings
 
 ---
 
-# Functional Architecture
+## Functional Architecture
 
-## Discipline Management
+### Discipline Management
 
 Disciplines form the foundation of the platform.
 
 A discipline:
 
-- Has translations
-- Has memberships
-- Can contain exercises
+- Has translations (`#__dc_disciplines_lang`)
+- Has memberships (`#__dc_discipline_memberships`)
+- Contains exercises (`#__dc_exercises`)
+- Contains discipline-scoped tags (`#__dc_tags`)
 - Can contain moderators
 
 ---
 
-## Memberships
+### Memberships
 
 A membership connects:
 
@@ -476,58 +510,47 @@ User
 Discipline
 ```
 
-A user can belong to multiple disciplines.
-
-A discipline can contain multiple users.
+A user can belong to multiple disciplines. A discipline can contain multiple users.
 
 ---
 
-## Requests
+### Requests
 
-Users can request new disciplines.
+Users can request new disciplines (`view=request`).
 
 The workflow supports:
 
 ```text
-Pending
-Approved
-Rejected
+pending
+approved
+rejected
 ```
 
-Requests remain available for audit and reporting purposes.
+Requests remain stored for audit and reporting purposes.
 
 ---
 
-## Exercises
+### Activity Choice & Exercises (v0.2.0)
 
-Exercises form the foundation of future training preparation.
+On the frontend, clicking a selected discipline card opens the activity choice dialog (`disciplines/default.php` + `disciplines-selection.js`):
 
-An exercise may contain:
+- **Create an exercise** opens `view=exercises&discipline_id=...`
+- **Create a training plan** is prepared as *Coming soon*
 
-- Title
-- Description
-- Images
-- Discipline
-- Author
-- Tags
+An exercise (`#__dc_exercises` + `#__dc_exercises_lang`) includes in v0.2.0:
 
----
-
-## Exercise Libraries
-
-Every trainer can build a personal exercise library.
-
-Exercises can be:
-
-- Reused
-- Shared
-- Improved
+- Discipline link (`discipline_id`) and author (`created_by`)
+- Publication state (`0` = Draft, `1` = Published, `-2` = Trashed)
+- Per language: Title, Alias, Summary, Goal, Materials, Execution/Instructions and Points of Attention
+- Linked multilingual tags (`#__dc_tags`, `#__dc_tags_lang`, `#__dc_exercise_tag_map`)
+- Linked multilingual materials (`#__dc_exercise_materials`, `#__dc_exercise_materials_lang`)
+- Schema support for `image`, `duration`, `checked_out` and `checked_out_time`
 
 ---
 
-## Training Preparation
+### Exercise Libraries & Training Preparation (Future)
 
-Trainers can combine exercises into:
+Upcoming versions will introduce personal exercise libraries, favorites and training preparation, allowing trainers to combine exercises into:
 
 - Training blocks
 - Training sessions
@@ -535,117 +558,124 @@ Trainers can combine exercises into:
 
 ---
 
-# Presentation Architecture
+## Presentation Architecture
 
-## Frontend
+### Frontend (`site/`)
 
 Intended for trainers.
 
-Functionality:
+Available views in v0.2.0:
 
-- Select disciplines
-- Manage exercises
-- Create training plans
-- Share knowledge
+- `disciplines`: discipline selection, pending requests and activity choice dialog
+- `request`: new discipline request form
+- `exercises`: per-discipline exercises overview with word search, tag filter, status filter, sorting and pagination
+- `exercise`: create/edit form (`layout=edit`) with language tabs and read-only detail view (`default`)
+
+Supporting frontend assets (`media/com_disciplinecoach/`):
+
+- `disciplines-site.css` & `disciplines-selection.js`
+- `exercises.css` & `exercises.js`
+- `exercise-form.css` & `exercise-tags.js`
 
 ---
 
-## Administrator
+### Administrator (`administrator/`)
 
 Intended for administrators.
 
-Functionality:
+Available views:
 
-- Discipline management
-- Membership management
-- Moderator management
-- Dashboard
-- Configuration
+- `dashboard`: overview with live database statistics
+- `disciplines` & `discipline`: discipline management with multilingual fields
+- `memberships` & `membership`: membership and moderator management
+- `requests` & `request`: discipline request review
 
 ---
 
-# Dashboard
+## Dashboard
 
-The dashboard provides system insight.
-
-Examples:
+The dashboard provides system insight calculated directly from database records:
 
 - Discipline count
 - Membership count
 - Pending request count
-- Future statistics
+- Future statistics (such as exercise and training plan counts)
 
 ---
 
-# Technical Architecture
+## Technical Architecture
 
-## Model
+### Component & DI Container
+
+`DisciplineCoachComponent` implements `AssociationServiceInterface` and `RouterServiceInterface` and is wired in `administrator/services/provider.php`.
+
+### Model
 
 Responsible for:
 
-- Data retrieval
-- Validation
+- Data retrieval via Query Builder with language fallback
+- Validation and form data preparation
+- Transactional persistence (such as `ExerciseModel::save()`)
 - Business logic
 
----
-
-## View
+### View
 
 Responsible for:
 
-- Presentation
-- Data preparation
+- Access checks and login redirects on frontend views
+- Data preparation for presentation
+- Document title and asset registration
 
----
-
-## Controller
-
-Responsible for:
-
-- Saving actions
-- Workflow processing
-- Redirect handling
-
----
-
-## Templates
+### Controller
 
 Responsible for:
 
-- HTML
-- CSS
+- Token verification (`checkToken()`)
+- Processing form actions (`save`, `apply`, `cancel`) and workflows
+- User state management (`setUserState`) and redirects
+
+### Table & Field
+
+- `ExerciseTable` (`TaggableTableInterface`) normalizes exercise records and registers `com_disciplinecoach.exercise`.
+- `DisciplineTagsField` provides a combined input for selecting existing and creating new tags.
+
+### Router & Associations
+
+- `Site\Service\Router` preserves a valid language-appropriate `Itemid` without altering query-parameter routing.
+- `Site\Helper\AssociationHelper` and `Administrator\Helper\AssociationsHelper` generate language-switch links for `exercise`, `exercises` and `request`, keeping one shared exercise ID across languages.
+
+### Templates
+
+Responsible for:
+
+- HTML and ARIA accessibility
+- CSS and JS inclusion
 - User interface
 
 Business logic should never be placed in templates.
 
 ---
 
-# Future Direction
+## Future Direction
 
-DisciplineCoach is evolving towards:
+DisciplineCoach is evolving along this path:
 
 ```text
-Discipline Management
+Discipline Management (0.1.x)
 ↓
-Exercises
+Exercises, Tags & Materials (0.2.0 — completed)
 ↓
-Knowledge Sharing
+Media, Libraries & Knowledge Sharing (0.2.x)
 ↓
-Training Preparation
+Training Preparation & Planning (0.3.0+)
 ↓
-Training Platform
+Complete Training Platform
 ```
 
 ---
 
-# Component
+### Component Information
 
-DisciplineCoach
-
-# Status
-
-0.2.0 Development
-
-# Author
-
-Frits van Leeuwen
+- **Component:** DisciplineCoach (`com_disciplinecoach`)
+- **Status:** Release 0.2.0
+- **Author:** Frits van Leeuwen

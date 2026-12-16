@@ -1,0 +1,22 @@
+-- =========================================================================
+-- DisciplineCoach
+-- Joomla 6 Component
+-- =========================================================================
+--
+-- File        : 0.2.0.sql
+-- Path        : administrator/sql/updates/mysql/0.2.0.sql
+-- Purpose     : Registers database schema version 0.2.0.
+--
+-- Author      : Frits van Leeuwen
+-- Created     : 2026-12-07
+-- Modified    : 2026-12-07
+-- Version     : 0.2.0
+--
+-- Copyright   : Copyright (C) 2026 Frits van Leeuwen
+-- License     : GNU General Public License version 2 or later
+--
+-- =========================================================================
+
+-- Intentionally empty.
+-- A clean installation creates the complete database structure through
+-- administrator/sql/install/mysql/install.sql.

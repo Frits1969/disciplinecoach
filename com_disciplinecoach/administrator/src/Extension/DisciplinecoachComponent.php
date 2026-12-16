@@ -26,13 +26,21 @@ namespace Fvl\Component\DisciplineCoach\Administrator\Extension;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Association\AssociationServiceInterface;
+use Joomla\CMS\Association\AssociationServiceTrait;
+use Joomla\CMS\Component\Router\RouterServiceInterface;
+use Joomla\CMS\Component\Router\RouterServiceTrait;
 use Joomla\CMS\Extension\MVCComponent;
 
 /**
-* DisciplineCoach component class.
-* Extends MVCComponent, which implements all methods of ComponentInterface,
-* including getDispatcher(), getMVCFactory(), and boot().
-*/
-final class DisciplineCoachComponent extends MVCComponent
+ * DisciplineCoach component class.
+ * Extends MVCComponent, implementing AssociationServiceInterface and
+ * RouterServiceInterface for frontend multilingual routing.
+ */
+final class DisciplineCoachComponent extends MVCComponent implements
+    AssociationServiceInterface,
+    RouterServiceInterface
 {
+    use AssociationServiceTrait;
+    use RouterServiceTrait;
 }

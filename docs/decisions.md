@@ -10,23 +10,23 @@ The purpose of this document is not to describe history, but to document the cho
 
 # Nederlands
 
-# Doel
+## Doel
 
-Dit document beschrijft de ontwerpbesluiten die richting geven aan de verdere ontwikkeling van DisciplineCoach.
+Dit document beschrijft de ontwerpbesluiten die richting geven aan het huidige systeem en de verdere ontwikkeling van DisciplineCoach.
 
 Wanneer nieuwe functionaliteit wordt ontwikkeld, moet deze passen binnen de hier beschreven uitgangspunten.
 
 ---
 
-# Actieve Ontwerpbesluiten
+## Actieve Ontwerpbesluiten
 
-## Joomla First
+### Joomla First
 
-### Besluit
+#### Besluit
 
 DisciplineCoach volgt Joomla-standaarden waar mogelijk.
 
-### Reden
+#### Reden
 
 Dit zorgt voor:
 
@@ -35,53 +35,119 @@ Dit zorgt voor:
 - Eenvoudigere upgrades
 - Lagere leercurve voor ontwikkelaars
 
-### Gevolg
+#### Gevolg
 
-Nieuwe functionaliteit maakt gebruik van:
+Functionaliteit maakt gebruik van:
 
 - Joomla MVC
-- Joomla Query Builder
+- Joomla Query Builder (`DatabaseInterface`)
 - Joomla Forms
-- Joomla ACL
+- Joomla ACL & toegangscontrole
 - Joomla Content Languages
+- Joomla Router & Associations (`RouterServiceInterface`, `AssociationServiceInterface`)
 
 ---
 
-## Multilingual First
+### Multilingual First
 
-### Besluit
+#### Besluit
 
-Alle gebruikersgerichte inhoud moet voorbereid zijn op meertaligheid.
+Alle gebruikersgerichte inhoud ondersteunt meerdere talen via gescheiden vertaaltabellen.
 
-### Reden
+#### Reden
 
-DisciplineCoach moet bruikbaar zijn voor internationale organisaties.
+DisciplineCoach moet bruikbaar zijn voor internationale organisaties en meertalige verenigingen.
 
-### Gevolg
+#### Gevolg
 
-Vertaalbare inhoud wordt gescheiden opgeslagen van gedeelde gegevens.
+Vertaalbare inhoud wordt gescheiden opgeslagen van taalonafhankelijke gegevens:
 
-Voorbeelden:
-
-```text
-Discipline namen
-Oefeningstitels
-Trainingsbeschrijvingen
-```
+- `#__dc_disciplines` ↔ `#__dc_disciplines_lang`
+- `#__dc_exercises` ↔ `#__dc_exercises_lang`
+- `#__dc_tags` ↔ `#__dc_tags_lang`
+- `#__dc_exercise_materials` ↔ `#__dc_exercise_materials_lang`
 
 ---
 
-## Moderators Zijn Memberships
+### Strikte Taalscheiding bij Bewerken versus Fallback bij Weergave
 
-### Besluit
+#### Besluit
+
+Bij het bewerken van oefeningen (inclusief tags en materialen) worden talen strikt gescheiden gehouden op eigen taaltabbladen, terwijl overzichten en detailweergaven een taal-fallback gebruiken.
+
+#### Reden
+
+Zonder strikte scheiding bij het bewerken kunnen vertalingen per ongeluk worden overschreven door fallback-teksten. Zonder fallback in overzichten zou een oefening verdwijnen zodra een gebruiker wisselt naar een taal waarin de vertaling nog ontbreekt.
+
+#### Gevolg
+
+- Het oefeningformulier toont alleen ingevulde waarden, tags en materialen die exact bij dat taaltabblad horen.
+- Het oefeningenoverzicht en de detailweergave tonen de actieve taal met fallback naar `nl-NL` of de eerst beschikbare vertaling.
+
+---
+
+### Eén Taalonafhankelijke Oefening-ID over Talen Heen
+
+#### Besluit
+
+Een oefening heeft één uniek ID in `#__dc_exercises`, waaraan meerdere taalvertalingen in `#__dc_exercises_lang` zijn gekoppeld.
+
+#### Reden
+
+In plaats van aparte gekoppelde artikelen per taal te beheren in `com_associations`, hoort alle vertaling van één oefening bij dezelfde entiteit.
+
+#### Gevolg
+
+`Site\Helper\AssociationHelper`, `Administrator\Helper\AssociationsHelper` en `Site\Service\Router` behouden automatisch dezelfde view, `id`, `discipline_id`, `layout` en het bijbehorende taalmenu-item (`Itemid`) wanneer de gebruiker van websitetaal wisselt.
+
+---
+
+### Discipline-gebonden Tags en Materialen
+
+#### Besluit
+
+Tags en materiaalsuggesties voor oefeningen worden per discipline beheerd en opgeslagen in eigen meertalige tabellen (`#__dc_tags` / `#__dc_tags_lang` en `#__dc_exercise_materials` / `#__dc_exercise_materials_lang`).
+
+#### Reden
+
+Terminologie en materialen verschillen sterk per sport of discipline en vereisen meertalige ondersteuning per discipline.
+
+#### Gevolg
+
+- Bij het invoeren van tags en materialen worden alleen items van de actieve discipline getoond en voorgesteld.
+- Nieuwe tags vereisen een expliciete bevestiging van de trainer voordat ze worden aangemaakt.
+- Het loskoppelen van materialen bij één oefening verwijdert alleen de koppeling voor die oefening, zodat materiaalregistraties bij andere oefeningen intact blijven.
+
+---
+
+### Eigenaarschap en Alleen-lezen Toegang voor Oefeningen
+
+#### Besluit
+
+Concepten (`published = 0`) zijn alleen zichtbaar en bewerkbaar voor de maker; gepubliceerde oefeningen (`published = 1`) zijn zichtbaar voor leden van de discipline, maar alleen bewerkbaar door de eigenaar.
+
+#### Reden
+
+Trainers moeten veilig kunnen werken aan onafgeronde oefeningen en gepubliceerde oefeningen met collega's kunnen delen zonder dat deze onbedoeld door anderen worden gewijzigd.
+
+#### Gevolg
+
+- Niet-eigenaren kunnen gepubliceerde oefeningen inzien via de alleen-lezen detailweergave en worden bij toegang tot `layout=edit` doorgestuurd naar de alleen-lezen weergave.
+- Alleen leden met een actief membership voor de discipline hebben toegang tot de oefeningen van die discipline.
+
+---
+
+### Moderators Zijn Memberships
+
+#### Besluit
 
 Een moderator is geen apart object.
 
-### Reden
+#### Reden
 
-Een moderator is in feite een lid met extra rechten.
+Een moderator is een lid van een discipline met aanvullende rechten.
 
-### Gevolg
+#### Gevolg
 
 Moderatorstatus wordt opgeslagen in:
 
@@ -91,19 +157,17 @@ Moderatorstatus wordt opgeslagen in:
 
 ---
 
-## Requests Zijn Historische Gegevens
+### Requests Zijn Historische Gegevens
 
-### Besluit
+#### Besluit
 
-Requests beschrijven een aanvraag.
+Requests beschrijven een aanvraag en bepalen niet de actuele rechten.
 
-Requests bepalen niet de actuele situatie.
+#### Reden
 
-### Reden
+Actuele rechten mogen niet afhankelijk zijn van historische aanvraaggegevens.
 
-Actuele rechten moeten niet afhankelijk zijn van historische gegevens.
-
-### Gevolg
+#### Gevolg
 
 De actuele moderatorstatus wordt altijd bepaald vanuit:
 
@@ -111,268 +175,287 @@ De actuele moderatorstatus wordt altijd bepaald vanuit:
 #__dc_discipline_memberships
 ```
 
-en nooit vanuit requests.
+en nooit vanuit `#__dc_discipline_requests`.
 
 ---
 
-## Hergebruik Boven Duplicatie
+### Hergebruik Boven Duplicatie
 
-### Besluit
+#### Besluit
 
-Inhoud moet zoveel mogelijk worden hergebruikt.
+Inhoud wordt zoveel mogelijk hergebruikt.
 
-### Reden
+#### Reden
 
-Duplicatie maakt onderhoud moeilijker.
+Duplicatie maakt onderhoud moeilijker en vergroot de kans op inconsistentie.
 
-### Gevolg
+#### Gevolg
 
-Een oefening moet in meerdere trainingen gebruikt kunnen worden.
-
-Een afbeelding moet in meerdere oefeningen gebruikt kunnen worden.
+- Tags en materialen worden binnen een discipline hergebruikt.
+- Een oefening moet in toekomstige versies in meerdere trainingen gebruikt kunnen worden.
+- Een afbeelding moet in toekomstige versies in meerdere oefeningen gebruikt kunnen worden.
 
 ---
 
-## Trainers Staan Centraal
+### Trainers Staan Centraal
 
-### Besluit
+#### Besluit
 
 Nieuwe functionaliteit wordt beoordeeld vanuit het perspectief van de trainer.
 
-### Reden
+#### Reden
 
 Trainers zijn de primaire gebruikers van het platform.
 
-### Gevolg
+#### Gevolg
 
-Gebruiksgemak voor trainers heeft voorrang boven technische elegantie.
+Gebruiksgemak voor trainers heeft voorrang boven technische complexiteit.
 
 ---
 
-## Kennisdeling Is Een Kernfunctie
+### Kennisdeling Is Een Kernfunctie
 
-### Besluit
+#### Besluit
 
 DisciplineCoach stimuleert actief kennisdeling.
 
-### Reden
+#### Reden
 
 De waarde van het platform groeit door samenwerking.
 
-### Gevolg
+#### Gevolg
 
 Gebruikers moeten inhoud kunnen:
 
 - Delen
 - Hergebruiken
-- Verbeteren
+- Verbeteren (toekomstig)
 
 ---
 
-## Visuele Duidelijkheid
+### Visuele Duidelijkheid
 
-### Besluit
+#### Besluit
 
 Belangrijke informatie moet direct zichtbaar zijn.
 
-### Reden
+#### Reden
 
 Gebruikers moeten snel kunnen zien wat relevant is.
 
-### Voorbeelden
+#### Voorbeelden
 
 - Dashboard statistieken
-- Moderator kroontje
+- Moderator kroontje (`👑`)
 - Selectiestatus van disciplines
+- Label *Eigen oefening* en statusweergave (*Concept* / *Gepubliceerd*) in het oefeningenoverzicht
 
 ---
 
-## Businesslogica Buiten Templates
+### Businesslogica Buiten Templates
 
-### Besluit
+#### Besluit
 
 Templates zijn uitsluitend bedoeld voor presentatie.
 
-### Reden
+#### Reden
 
-Dit houdt de architectuur onderhoudbaar.
+Dit houdt de architectuur onderhoudbaar en testbaar.
 
-### Gevolg
+#### Gevolg
 
-Businesslogica hoort thuis in:
-
-```text
-Models
-Services
-Controllers
-```
-
-niet in:
-
-```text
-Templates
-```
+Businesslogica hoort thuis in `Models`, `Helpers`, `Services` en `Controllers`, niet in `Templates`.
 
 ---
 
-## Database Is De Waarheid
+### Database Is De Waarheid
 
-### Besluit
+#### Besluit
 
 De database is de enige bron van waarheid.
 
-### Reden
+#### Reden
 
 Voorkomt inconsistent gedrag.
 
-### Gevolg
+#### Gevolg
 
-Dashboardstatistieken worden rechtstreeks uit databasegegevens berekend.
-
----
-
-# Functionele Richting
-
-## DisciplineCoach Is Meer Dan Disciplinebeheer
-
-### Besluit
-
-Disciplinebeheer is een onderdeel van het platform, niet het einddoel.
-
-### Gevolg
-
-Nieuwe ontwikkelingen richten zich op:
-
-- Oefeningen
-- Trainingsvoorbereiding
-- Kennisdeling
-- Samenwerking
+Dashboardstatistieken en autorisatiecontroles worden rechtstreeks uit actuele databasegegevens bepaald.
 
 ---
 
-## Oefeningen Zijn De Centrale Bouwstenen
+## Functionele Richting
 
-### Besluit
+### DisciplineCoach Is Meer Dan Disciplinebeheer
 
-De toekomstige functionaliteit draait om oefeningen.
+- **Besluit:** Disciplinebeheer is het fundament van het platform, niet het einddoel.
+- **Gevolg:** Versie 0.2.0 levert de eerste oefeningmodule; verdere ontwikkeling richt zich op media, oefenbibliotheken, trainingsvoorbereiding en samenwerking.
 
-### Reden
+### Oefeningen Zijn De Centrale Bouwstenen
 
-Trainingsvoorbereiding bestaat uiteindelijk uit oefeningen.
+- **Besluit:** Toekomstige functionaliteit draait om oefeningen.
+- **Gevolg:** Nieuwe modules voor oefenbibliotheken, trainingsblokken en trainingsplannen bouwen voort op `#__dc_exercises`.
 
-### Gevolg
+### Trainingsvoorbereiding Wordt Opgebouwd Uit Oefeningen
 
-Nieuwe modules moeten rekening houden met:
+- **Besluit:** Trainingen worden samengesteld uit bestaande oefeningen.
+- **Gevolg:** Trainingsobjecten verwijzen bij voorkeur naar oefeningen in plaats van gegevens te kopiëren.
 
-- Oefeningen
-- Oefenbibliotheken
-- Trainingsblokken
-- Trainingsplannen
+### Samenwerking Boven Individualisme
 
----
-
-## Trainingsvoorbereiding Wordt Opgebouwd Uit Oefeningen
-
-### Besluit
-
-Trainingen worden samengesteld uit bestaande oefeningen.
-
-### Reden
-
-Dit stimuleert hergebruik.
-
-### Gevolg
-
-Trainingsobjecten verwijzen bij voorkeur naar oefeningen.
+- **Besluit:** DisciplineCoach ondersteunt zowel persoonlijk gebruik als samenwerking.
+- **Gevolg:** Gebruikers kunnen eigen concepten privé voorbereiden én gepubliceerde inhoud met andere trainers delen.
 
 ---
 
-## Samenwerking Boven Individualisme
+### Componentinformatie
 
-### Besluit
-
-DisciplineCoach ondersteunt zowel persoonlijk gebruik als samenwerking.
-
-### Gevolg
-
-Gebruikers moeten eigen inhoud kunnen behouden én inhoud van anderen kunnen gebruiken.
+- **Component:** DisciplineCoach (`com_disciplinecoach`)
+- **Status:** Release 0.2.0
+- **Auteur:** Frits van Leeuwen
 
 ---
 
 # English
 
-# Purpose
+## Purpose
 
-This document describes the active design decisions that guide the future development of DisciplineCoach.
+This document describes the active design decisions that guide the current system and future development of DisciplineCoach.
 
 New functionality should align with these principles.
 
 ---
 
-# Active Design Decisions
+## Active Design Decisions
 
-## Joomla First
+### Joomla First
 
-### Decision
+#### Decision
 
 DisciplineCoach follows Joomla standards whenever possible.
 
-### Reason
+#### Reason
 
 This provides:
 
 - Better maintainability
 - Better compatibility
 - Easier upgrades
-- Lower learning curve
+- Lower learning curve for developers
 
-### Consequence
+#### Consequence
 
-New functionality should use:
+Functionality uses:
 
 - Joomla MVC
-- Joomla Query Builder
+- Joomla Query Builder (`DatabaseInterface`)
 - Joomla Forms
-- Joomla ACL
+- Joomla ACL & access control
 - Joomla Content Languages
+- Joomla Router & Associations (`RouterServiceInterface`, `AssociationServiceInterface`)
 
 ---
 
-## Multilingual First
+### Multilingual First
 
-### Decision
+#### Decision
 
-All user-facing content should support multiple languages.
+All user-facing content supports multiple languages via dedicated translation tables.
 
-### Reason
+#### Reason
 
-DisciplineCoach should remain useful for international organizations.
+DisciplineCoach should remain usable for international organizations and multilingual clubs.
 
-### Consequence
+#### Consequence
 
-Translatable content is stored separately from shared data.
+Translatable content is stored separately from language-neutral entity data:
 
-Examples:
-
-```text
-Discipline Names
-Exercise Titles
-Training Descriptions
-```
+- `#__dc_disciplines` ↔ `#__dc_disciplines_lang`
+- `#__dc_exercises` ↔ `#__dc_exercises_lang`
+- `#__dc_tags` ↔ `#__dc_tags_lang`
+- `#__dc_exercise_materials` ↔ `#__dc_exercise_materials_lang`
 
 ---
 
-## Moderators Are Memberships
+### Strict Per-Language Separation in Editing vs. Fallback in Display
 
-### Decision
+#### Decision
+
+When editing exercises (including tags and materials), languages remain strictly separated per language tab, whereas overviews and detail views apply language fallback.
+
+#### Reason
+
+Without strict separation during editing, fallback text could unintentionally overwrite missing translations. Without fallback in display views, exercises would disappear whenever a user switches to a site language without a translation.
+
+#### Consequence
+
+- The exercise form displays only field values, tags and materials belonging to that exact language tab.
+- The exercises overview and detail view show the active language with fallback to `nl-NL` or the first available translation.
+
+---
+
+### One Language-Neutral Exercise ID Across Languages
+
+#### Decision
+
+Each exercise has one unique ID in `#__dc_exercises` linked to multiple translations in `#__dc_exercises_lang`.
+
+#### Reason
+
+All translations of an exercise belong to one shared entity rather than requiring separate linked items in `com_associations`.
+
+#### Consequence
+
+`Site\Helper\AssociationHelper`, `Administrator\Helper\AssociationsHelper` and `Site\Service\Router` automatically preserve the active view, `id`, `discipline_id`, `layout` and language-matching menu `Itemid` when switching site languages.
+
+---
+
+### Discipline-Scoped Tags and Materials
+
+#### Decision
+
+Exercise tags and material suggestions are scoped per discipline and stored in dedicated multilingual tables (`#__dc_tags` / `#__dc_tags_lang` and `#__dc_exercise_materials` / `#__dc_exercise_materials_lang`).
+
+#### Reason
+
+Terminology and equipment differ significantly across sports and disciplines and require per-discipline multilingual support.
+
+#### Consequence
+
+- When entering tags and materials, only items belonging to the active discipline are shown and suggested.
+- Creating a new tag requires explicit confirmation from the trainer.
+- Detaching a material from one exercise only removes the mapping for that exercise so material records in other exercises remain intact.
+
+---
+
+### Ownership and Read-Only Access for Exercises
+
+#### Decision
+
+Drafts (`published = 0`) are only visible and editable by their creator; published exercises (`published = 1`) are visible to discipline members in read-only mode and editable only by the owner.
+
+#### Reason
+
+Trainers need a private workspace for unfinished exercises and safe sharing of published exercises without unintended edits by others.
+
+#### Consequence
+
+- Non-owners view published exercises in read-only mode and are redirected away from `layout=edit` to the read-only detail view.
+- Only users with an active membership for the discipline can access that discipline's exercises.
+
+---
+
+### Moderators Are Memberships
+
+#### Decision
 
 A moderator is not a separate entity.
 
-### Reason
+#### Reason
 
-A moderator is simply a member with additional permissions.
+A moderator is simply a discipline member with additional permissions.
 
-### Consequence
+#### Consequence
 
 Moderator status is stored in:
 
@@ -382,17 +465,17 @@ Moderator status is stored in:
 
 ---
 
-## Requests Are Historical Records
+### Requests Are Historical Records
 
-### Decision
+#### Decision
 
 Requests describe a request, not the current state.
 
-### Reason
+#### Reason
 
 Current permissions should not depend on historical data.
 
-### Consequence
+#### Consequence
 
 Moderator status is always determined from:
 
@@ -400,204 +483,141 @@ Moderator status is always determined from:
 #__dc_discipline_memberships
 ```
 
-and never from requests.
+and never from `#__dc_discipline_requests`.
 
 ---
 
-## Reuse Over Duplication
+### Reuse Over Duplication
 
-### Decision
+#### Decision
 
 Content should be reusable whenever possible.
 
-### Reason
+#### Reason
 
-Duplication increases maintenance complexity.
+Duplication increases maintenance complexity and causes inconsistency.
 
-### Consequence
+#### Consequence
 
-Exercises should be reusable.
-
-Images should be reusable.
-
-Training structures should avoid copying data.
+- Tags and materials are reused within a discipline.
+- Exercises will be reusable across multiple training plans in future versions.
+- Images will be reusable across multiple exercises in future versions.
 
 ---
 
-## Trainers Come First
+### Trainers Come First
 
-### Decision
+#### Decision
 
 New functionality is evaluated from the trainer's perspective.
 
-### Reason
+#### Reason
 
 Trainers are the primary users of the platform.
 
-### Consequence
+#### Consequence
 
-Trainer usability has priority over technical elegance.
+Trainer usability takes priority over technical complexity.
 
 ---
 
-## Knowledge Sharing Is Core Functionality
+### Knowledge Sharing Is Core Functionality
 
-### Decision
+#### Decision
 
 DisciplineCoach actively promotes knowledge sharing.
 
-### Reason
+#### Reason
 
 Platform value grows through collaboration.
 
-### Consequence
+#### Consequence
 
 Users should be able to:
 
 - Share content
 - Reuse content
-- Improve content
+- Improve content (planned)
 
 ---
 
-## Visual Clarity
+### Visual Clarity
 
-### Decision
+#### Decision
 
 Important information should be visible immediately.
 
-### Reason
+#### Reason
 
 Users should quickly understand what is relevant.
 
-### Examples
+#### Examples
 
 - Dashboard statistics
-- Moderator crowns
+- Moderator crowns (`👑`)
 - Discipline selection states
+- *Own exercise* label and status indicators (*Draft* / *Published*) in the exercises overview
 
 ---
 
-## Business Logic Outside Templates
+### Business Logic Outside Templates
 
-### Decision
+#### Decision
 
 Templates are presentation only.
 
-### Reason
+#### Reason
 
-This keeps architecture maintainable.
+This keeps the architecture maintainable and testable.
 
-### Consequence
+#### Consequence
 
-Business logic belongs in:
-
-```text
-Models
-Services
-Controllers
-```
-
-not in:
-
-```text
-Templates
-```
+Business logic belongs in `Models`, `Helpers`, `Services` and `Controllers`, not in `Templates`.
 
 ---
 
-## Database Is The Source Of Truth
+### Database Is The Source Of Truth
 
-### Decision
+#### Decision
 
 The database is the single source of truth.
 
-### Reason
+#### Reason
 
 Prevents inconsistent behaviour.
 
-### Consequence
+#### Consequence
 
-Dashboard statistics are calculated directly from database records.
-
----
-
-# Functional Direction
-
-## DisciplineCoach Is More Than Discipline Management
-
-### Decision
-
-Discipline management is a foundation, not the final goal.
-
-### Consequence
-
-Future development focuses on:
-
-- Exercises
-- Training Preparation
-- Knowledge Sharing
-- Collaboration
+Dashboard statistics and authorization checks are derived directly from live database records.
 
 ---
 
-## Exercises Are The Core Building Blocks
+## Functional Direction
 
-### Decision
+### DisciplineCoach Is More Than Discipline Management
 
-Future functionality revolves around exercises.
+- **Decision:** Discipline management is the foundation, not the final goal.
+- **Consequence:** Version 0.2.0 delivers the first exercises module; future development focuses on media, exercise libraries, training preparation and collaboration.
 
-### Reason
+### Exercises Are The Core Building Blocks
 
-Training preparation is ultimately built from exercises.
+- **Decision:** Future functionality revolves around exercises.
+- **Consequence:** Upcoming modules for exercise libraries, training blocks and training plans build directly on `#__dc_exercises`.
 
-### Consequence
+### Training Preparation Is Built From Exercises
 
-New modules must support:
+- **Decision:** Training sessions are assembled from existing exercises.
+- **Consequence:** Training objects reference exercises rather than duplicating their data.
 
-- Exercises
-- Exercise Libraries
-- Training Blocks
-- Training Plans
+### Collaboration Over Isolation
 
----
-
-## Training Preparation Is Built From Exercises
-
-### Decision
-
-Training sessions should be assembled from existing exercises.
-
-### Reason
-
-Encourages reuse.
-
-### Consequence
-
-Training-related objects should reference exercises whenever possible.
+- **Decision:** DisciplineCoach supports both individual use and collaboration.
+- **Consequence:** Users can prepare private drafts while sharing published exercises with peers.
 
 ---
 
-## Collaboration Over Isolation
+### Component Information
 
-### Decision
-
-DisciplineCoach supports both individual use and collaboration.
-
-### Consequence
-
-Users should be able to maintain their own content while benefiting from the work of others.
-
----
-
-# Component
-
-DisciplineCoach
-
-# Status
-
-0.2.0 Development
-
-# Author
-
-Frits van Leeuwen
+- **Component:** DisciplineCoach (`com_disciplinecoach`)
+- **Status:** Release 0.2.0
+- **Author:** Frits van Leeuwen

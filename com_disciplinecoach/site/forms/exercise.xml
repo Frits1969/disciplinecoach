@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ========================================================================
+DisciplineCoach
+Joomla 6 Component ========================================================================
+
+File        : exercise.xml
+Path        : site/forms/exercise.xml
+Purpose     : Defines the frontend form used by trainers to create
+              and edit an exercise within a selected discipline.
+
+Author      : Frits van Leeuwen
+Created     : 2026-12-06
+Modified    : 2026-12-13
+Version     : 0.2.0
+
+Copyright   : Copyright (C) 2026 Frits van Leeuwen
+License     : GNU General Public License version 2 or later ========================================================================
+-->
+
+<form>
+    <fieldset name="exercise" label="COM_DISCIPLINECOACH_EXERCISE_FIELDSET_BASIC">
+        <field name="id" type="hidden" default="0" filter="integer" />
+
+        <field name="discipline_id" type="hidden" default="0" filter="integer" />
+
+        <field name="language" type="hidden" filter="cmd" />
+
+        <field name="title" type="text" label="COM_DISCIPLINECOACH_EXERCISE_TITLE_LABEL" description="COM_DISCIPLINECOACH_EXERCISE_TITLE_DESCRIPTION" filter="string" maxlength="255" size="60" />
+
+        <field name="goal" type="textarea" label="COM_DISCIPLINECOACH_EXERCISE_GOAL_LABEL" description="COM_DISCIPLINECOACH_EXERCISE_GOAL_DESCRIPTION" filter="safehtml" rows="5" cols="60" />
+
+        <field name="materials" type="textarea" label="COM_DISCIPLINECOACH_EXERCISE_MATERIALS_LABEL" description="COM_DISCIPLINECOACH_EXERCISE_MATERIALS_DESCRIPTION" filter="safehtml" rows="4" cols="60" />
+
+        <field name="execution" type="editor" label="COM_DISCIPLINECOACH_EXERCISE_EXECUTION_LABEL" description="COM_DISCIPLINECOACH_EXERCISE_EXECUTION_DESCRIPTION" filter="safehtml" buttons="true" hide="readmore,pagebreak" />
+
+        <field name="attention_points" type="textarea" label="COM_DISCIPLINECOACH_EXERCISE_ATTENTION_POINTS_LABEL" description="COM_DISCIPLINECOACH_EXERCISE_ATTENTION_POINTS_DESCRIPTION" filter="safehtml" rows="6" cols="60" />
+
+        <field name="published" type="list" label="COM_DISCIPLINECOACH_EXERCISE_STATUS_LABEL" description="COM_DISCIPLINECOACH_EXERCISE_STATUS_DESCRIPTION" default="0" filter="integer">
+            <option value="0">
+                COM_DISCIPLINECOACH_DRAFT
+            </option>
+
+            <option value="1">
+                COM_DISCIPLINECOACH_PUBLISHED
+            </option>
+        </field>
+    </fieldset>
+</form>

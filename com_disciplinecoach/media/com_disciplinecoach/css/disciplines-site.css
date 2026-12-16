@@ -7,12 +7,13 @@
  * File        : disciplines-site.css
  * Path        : media/com_disciplinecoach/css/disciplines-site.css
  * Purpose     : Styles the frontend discipline selection page, including
- *               discipline cards, images, checkboxes and selection states.
+ *               discipline cards, images, selection states and the
+ *               activity choice dialog.
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-11-14
- * Modified    : 2026-12-02
- * Version     : 0.1.7
+ * Modified    : 2026-12-06
+ * Version     : 0.2.0
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -32,6 +33,10 @@
     margin-bottom: 0;
 }
 
+/*
+ * Discipline grid
+ */
+
 .dc-discipline-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, 200px);
@@ -39,6 +44,10 @@
     align-items: start;
     margin: 1.5rem 0;
 }
+
+/*
+ * Discipline card
+ */
 
 .dc-discipline-card {
     position: relative;
@@ -52,7 +61,8 @@
     border-radius: 0.75rem;
     background: #ffffff;
     color: inherit;
-    cursor: pointer;
+    cursor: default;
+    text-decoration: none;
     box-shadow: 0 0.2rem 0.55rem rgb(0 0 0 / 8%);
     transition:
         border-color 0.2s ease,
@@ -60,6 +70,15 @@
         box-shadow 0.2s ease,
         transform 0.2s ease;
 }
+
+.dc-discipline-card:hover {
+    color: inherit;
+    text-decoration: none;
+}
+
+/*
+ * Discipline image
+ */
 
 .dc-discipline-image-wrapper {
     box-sizing: border-box;
@@ -73,6 +92,7 @@
     background: linear-gradient(180deg,
             #f7f9fb 0%,
             #eef2f5 100%);
+    border: 0;
     border-bottom: 1px solid #dde2e7;
 }
 
@@ -99,6 +119,40 @@
     background: #e8ecef;
 }
 
+/*
+ * Clickable image for saved disciplines
+ */
+
+.dc-discipline-open {
+    margin: 0;
+    padding: 4px;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    appearance: none;
+}
+
+.dc-discipline-open:hover {
+    background: linear-gradient(180deg,
+            #edf5ff 0%,
+            #e2edfa 100%);
+}
+
+.dc-discipline-open:hover .dc-discipline-image {
+    transform: scale(1.03);
+}
+
+.dc-discipline-open:focus-visible {
+    position: relative;
+    z-index: 10;
+    outline: 3px solid #0d6efd;
+    outline-offset: -3px;
+}
+
+/*
+ * Discipline card footer
+ */
+
 .dc-discipline-card-footer {
     box-sizing: border-box;
     display: flex;
@@ -121,12 +175,18 @@
 
 .dc-discipline-name {
     min-width: 0;
+    margin: 0;
     overflow-wrap: anywhere;
     font-size: 1rem;
     font-weight: 700;
     line-height: 1.25;
     color: #1f2933;
+    cursor: pointer;
 }
+
+/*
+ * Selected discipline
+ */
 
 .dc-discipline-card.dc-is-selected {
     border-color: #198754;
@@ -138,10 +198,15 @@
     background: #f1fbf5;
 }
 
+.dc-request-card .dc-discipline-image,
 .dc-discipline-card.dc-is-selected .dc-discipline-image {
     filter: grayscale(0%);
     opacity: 1;
 }
+
+/*
+ * Unselected discipline
+ */
 
 .dc-discipline-card.dc-is-unselected {
     border-color: #c9cdd3;
@@ -154,7 +219,10 @@
     opacity: 0.62;
 }
 
-/* Use the actual checkbox state as the authoritative selection state. */
+/*
+ * The checkbox state is the authoritative visual selection state.
+ */
+
 .dc-discipline-card:has(.dc-discipline-checkbox:checked) {
     border-color: #198754;
     background: #f1fbf5;
@@ -170,10 +238,14 @@
     opacity: 1;
 }
 
-.dc-discipline-card:not(:has(.dc-discipline-checkbox:checked)) .dc-discipline-image {
+.dc-discipline-card.dc-is-unselected .dc-discipline-image {
     filter: grayscale(100%);
     opacity: 0.62;
 }
+
+/*
+ * Card interaction
+ */
 
 .dc-discipline-card:hover {
     border-color: #0d6efd;
@@ -181,14 +253,14 @@
     transform: translateY(-3px);
 }
 
-.dc-discipline-card:hover .dc-discipline-image {
-    transform: scale(1.02);
-}
-
 .dc-discipline-card:focus-within {
     outline: 3px solid #0d6efd;
     outline-offset: 3px;
 }
+
+/*
+ * Disabled cards for visitors who are not logged in
+ */
 
 .dc-discipline-card.dc-is-disabled {
     cursor: default;
@@ -209,6 +281,41 @@
     opacity: 0.65;
 }
 
+/*
+ * Discipline request cards
+ */
+
+.dc-request-card {
+    cursor: default;
+}
+
+a.dc-request-card {
+    cursor: pointer;
+}
+
+.dc-request-card .dc-discipline-name {
+    cursor: inherit;
+}
+
+/*
+ * Moderator crown
+ */
+
+.dc-moderator-crown {
+    position: absolute;
+    top: 5px;
+    left: 10px;
+    z-index: 20;
+    font-size: 1.4rem;
+    color: #d4af37;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+    pointer-events: none;
+}
+
+/*
+ * Page actions
+ */
+
 .dc-selection-actions {
     margin-top: 1.5rem;
 }
@@ -219,25 +326,305 @@
     gap: 0.75rem;
 }
 
+/*
+ * Activity choice dialog
+ */
+
+.dc-activity-dialog[hidden] {
+    display: none;
+}
+
+.dc-activity-dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 1055;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 1rem;
+}
+
+.dc-activity-dialog-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgb(0 0 0 / 58%);
+    cursor: pointer;
+}
+
+.dc-activity-dialog-content {
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    width: min(100%, 760px);
+    max-height: calc(100vh - 2rem);
+    padding: 1.5rem;
+    overflow-y: auto;
+    border: 1px solid #d5d9de;
+    border-radius: 0.85rem;
+    background: #ffffff;
+    color: #1f2933;
+    box-shadow: 0 1rem 3rem rgb(0 0 0 / 30%);
+}
+
+.dc-activity-dialog-content:focus {
+    outline: none;
+}
+
+.dc-activity-dialog-content:focus-visible {
+    outline: 3px solid #0d6efd;
+    outline-offset: 3px;
+}
+
+.dc-activity-dialog-close {
+    position: absolute;
+    top: 0.7rem;
+    right: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #374151;
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.dc-activity-dialog-close:hover {
+    background: #eef2f5;
+    color: #111827;
+}
+
+.dc-activity-dialog-close:focus-visible {
+    outline: 3px solid #0d6efd;
+    outline-offset: 2px;
+}
+
+.dc-activity-dialog-header {
+    margin-bottom: 1.25rem;
+}
+
+.dc-activity-dialog-title {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    line-height: 1.2;
+    color: #1f2933;
+}
+
+.dc-activity-dialog-description {
+    margin: 0;
+    color: #4b5563;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.dc-activity-dialog-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+    gap: 1.25rem;
+}
+
+.dc-activity-dialog-heading-text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.dc-activity-dialog-image-wrapper[hidden] {
+    display: none;
+}
+
+.dc-activity-dialog-image-wrapper {
+    box-sizing: border-box;
+    display: flex;
+    flex: 0 0 110px;
+    align-items: center;
+    justify-content: center;
+    width: 110px;
+    height: 110px;
+    padding: 0.35rem;
+    overflow: hidden;
+    border: 1px solid #d5d9de;
+    border-radius: 0.65rem;
+    background: linear-gradient(180deg,
+            #f7f9fb 0%,
+            #eef2f5 100%);
+}
+
+.dc-activity-dialog-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: center;
+    border-radius: 0.4rem;
+}
+
+/*
+ * Activity options
+ */
+
+.dc-activity-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.dc-activity-option {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    padding: 1.25rem;
+    border: 2px solid #198754;
+    border-radius: 0.75rem;
+    background: #f1fbf5;
+}
+
+.dc-activity-option-title {
+    margin: 0 0 0.65rem;
+    color: #1f2933;
+    font-size: 1.2rem;
+    line-height: 1.3;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.dc-activity-option-description {
+    flex-grow: 1;
+    margin: 0 0 1rem;
+    color: #4b5563;
+    line-height: 1.5;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.dc-activity-option .btn {
+    margin-top: auto;
+}
+
+.dc-activity-option-disabled {
+    border-color: #c9cdd3;
+    background: #f5f6f7;
+}
+
+.dc-activity-option-disabled .dc-activity-option-title,
+.dc-activity-option-disabled .dc-activity-option-description {
+    color: #6b7280;
+}
+
+.dc-activity-option-disabled .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+/*
+ * Dialog footer
+ */
+
+.dc-activity-dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e1e5e9;
+}
+
+/*
+ * Prevent the page behind the dialog from scrolling.
+ */
+
+body.dc-dialog-is-open {
+    overflow: hidden;
+}
+
+/*
+ * Responsive layout
+ */
+
+@media (max-width: 767.98px) {
+    .dc-activity-options {
+        grid-template-columns: 1fr;
+    }
+
+    .dc-activity-dialog-content {
+        width: min(100%, 560px);
+    }
+
+    .dc-activity-dialog-heading {
+        align-items: flex-start;
+    }
+
+    .dc-activity-dialog-image-wrapper {
+        flex-basis: 90px;
+        width: 90px;
+        height: 90px;
+    }
+}
+
 @media (max-width: 575.98px) {
     .dc-discipline-grid {
         grid-template-columns: repeat(auto-fill, 200px);
         gap: 1rem;
     }
+
+    .dc-activity-dialog {
+        align-items: flex-start;
+        padding: 0.75rem;
+    }
+
+    .dc-activity-dialog-content {
+        width: 100%;
+        max-height: calc(100vh - 1.5rem);
+        padding: 1.1rem;
+        border-radius: 0.65rem;
+    }
+
+    .dc-activity-dialog-close {
+        top: 0.45rem;
+        right: 0.5rem;
+    }
+
+    .dc-activity-option {
+        padding: 1rem;
+    }
+
+    .dc-activity-dialog-footer .btn {
+        width: 100%;
+    }
+
+    .dc-activity-dialog-heading {
+        flex-direction: column-reverse;
+        align-items: flex-start;
+        gap: 0.85rem;
+    }
+
+    .dc-activity-dialog-image-wrapper {
+        flex: 0 0 auto;
+        width: 82px;
+        height: 82px;
+    }
 }
 
-.dc-moderator-crown {
-    position: absolute;
+@media (prefers-reduced-motion: reduce) {
 
-    top: 5px;
-    left: 10px;
-
-    z-index: 20;
-
-    font-size: 1.4rem;
-
-    color: #d4af37;
-
-    text-shadow:
-        0 1px 2px rgba(0, 0, 0, 0.35);
+    .dc-discipline-card,
+    .dc-discipline-image,
+    .dc-discipline-open {
+        transition: none;
+    }
 }

@@ -23,11 +23,15 @@
 
 defined('_JEXEC') or die;
 
+use Fvl\Component\DisciplineCoach\Administrator\Extension\DisciplineCoachComponent;
+use Fvl\Component\DisciplineCoach\Administrator\Helper\AssociationsHelper;
+use Joomla\CMS\Association\AssociationExtensionInterface;
+use Joomla\CMS\Component\Router\RouterFactoryInterface;
 use Joomla\CMS\Dispatcher\ComponentDispatcherFactoryInterface;
 use Joomla\CMS\Extension\ComponentInterface;
-use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\Extension\Service\Provider\ComponentDispatcherFactory;
 use Joomla\CMS\Extension\Service\Provider\MVCFactory;
+use Joomla\CMS\Extension\Service\Provider\RouterFactory;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
@@ -43,6 +47,11 @@ return new class implements ServiceProviderInterface
      */
     public function register(Container $container): void
     {
+        $container->set(
+            AssociationExtensionInterface::class,
+            new AssociationsHelper()
+        );
+
         $container->registerServiceProvider(
             new ComponentDispatcherFactory(
                 'Fvl\Component\DisciplineCoach'
@@ -55,10 +64,16 @@ return new class implements ServiceProviderInterface
             )
         );
 
+        $container->registerServiceProvider(
+            new RouterFactory(
+                'Fvl\Component\DisciplineCoach'
+            )
+        );
+
         $container->set(
             ComponentInterface::class,
             static function (Container $container): ComponentInterface {
-                $component = new MVCComponent(
+                $component = new DisciplineCoachComponent(
                     $container->get(
                         ComponentDispatcherFactoryInterface::class
                     )
@@ -67,6 +82,18 @@ return new class implements ServiceProviderInterface
                 $component->setMVCFactory(
                     $container->get(
                         MVCFactoryInterface::class
+                    )
+                );
+
+                $component->setAssociationExtension(
+                    $container->get(
+                        AssociationExtensionInterface::class
+                    )
+                );
+
+                $component->setRouterFactory(
+                    $container->get(
+                        RouterFactoryInterface::class
                     )
                 );
 

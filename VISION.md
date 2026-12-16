@@ -1,5 +1,7 @@
 # Vision / Visie
 
+**Version / Versie:** 0.2.0
+
 ---
 
 # Nederlands
@@ -10,26 +12,26 @@ DisciplineCoach is meer dan een component voor disciplinebeheer.
 
 Het doel is om uit te groeien tot een compleet platform voor trainingsvoorbereiding binnen Joomla.
 
-Trainers kunnen straks inloggen op de website en daar hun volledige trainingsvoorbereiding maken, beheren, delen en hergebruiken.
+Trainers kunnen inloggen op de website en daar hun volledige trainingsvoorbereiding maken, beheren, delen en hergebruiken. Met versie 0.2.0 is de eerste grote stap gezet met meertalige oefeningen, materialen en tags per discipline.
 
 ---
 
 ## Oefeningen
 
-Trainers kunnen:
+Trainers kunnen (deels gerealiseerd in v0.2.0, verder uit te breiden):
 
-- Oefeningen aanmaken
-- Oefeningen beschrijven met tekst
-- Afbeeldingen toevoegen ter ondersteuning van oefeningen
-- Afbeeldingen samenstellen om oefeningen te verduidelijken
-- Persoonlijke oefenbibliotheken opbouwen
-- Oefeningen hergebruiken in meerdere trainingen
+- Oefeningen aanmaken *(gerealiseerd in v0.2.0)*
+- Oefeningen meertalig beschrijven met doel, uitvoering, aanwijzingen en materialen *(gerealiseerd in v0.2.0)*
+- Afbeeldingen toevoegen ter ondersteuning van oefeningen *(gepland)*
+- Afbeeldingen samenstellen om oefeningen te verduidelijken *(gepland)*
+- Persoonlijke oefenbibliotheken opbouwen *(gepland)*
+- Oefeningen hergebruiken in meerdere trainingen *(gepland)*
 
 ---
 
 ## Trainingsvoorbereiding
 
-Trainers kunnen:
+Trainers kunnen straks:
 
 - Oefeningen combineren
 - Trainingsblokken samenstellen
@@ -44,9 +46,9 @@ Trainers kunnen:
 
 Trainers kunnen:
 
-- Oefeningen van andere trainers gebruiken
-- Eigen oefeningen delen
-- Elkaars oefeningen verbeteren
+- Gepubliceerde oefeningen van andere trainers bekijken en gebruiken *(basis gerealiseerd in v0.2.0)*
+- Eigen oefeningen delen binnen hun discipline *(gerealiseerd in v0.2.0)*
+- Elkaars oefeningen verbeteren *(gepland)*
 - Gezamenlijk kennis opbouwen
 - Best practices verspreiden
 
@@ -56,7 +58,7 @@ Trainers kunnen:
 
 Moderators bewaken de kwaliteit van het platform.
 
-Moderators kunnen:
+Moderators kunnen straks:
 
 - Basisafbeeldingen uploaden
 - Oefeningen verbeteren
@@ -82,7 +84,7 @@ zonder hun eigen coachingstijl te verliezen.
 
 ## Ontwerpprincipes
 
-Bij toekomstige ontwikkeling gelden de volgende uitgangspunten:
+Bij verdere ontwikkeling gelden de volgende uitgangspunten:
 
 - Joomla standaarden volgen
 - Meertaligheid ondersteunen
@@ -95,6 +97,14 @@ Bij toekomstige ontwikkeling gelden de volgende uitgangspunten:
 
 ---
 
+### Componentinformatie
+
+- **Component:** DisciplineCoach (`com_disciplinecoach`)
+- **Versie:** 0.2.0
+- **Auteur:** Frits van Leeuwen
+
+---
+
 # English
 
 ## Vision
@@ -103,20 +113,20 @@ DisciplineCoach is more than a discipline management component.
 
 Its goal is to evolve into a complete training preparation platform within Joomla.
 
-Trainers will be able to log into the website and create, manage, share and reuse their complete training preparations.
+Trainers can log into the website and create, manage, share and reuse their complete training preparations. Version 0.2.0 marks the first major implementation milestone toward that goal with multilingual exercises, materials and discipline-scoped tags.
 
 ---
 
 ## Exercises
 
-Trainers will be able to:
+Trainers can (partially implemented in v0.2.0, with further extensions planned):
 
-- Create exercises
-- Describe exercises using text
-- Add images to support exercises
-- Combine images to clarify exercises
-- Build personal exercise libraries
-- Reuse exercises across multiple training sessions
+- Create exercises *(implemented in v0.2.0)*
+- Describe exercises in multiple languages with goal, instructions, points of attention and materials *(implemented in v0.2.0)*
+- Add images to support exercises *(planned)*
+- Combine images to clarify exercises *(planned)*
+- Build personal exercise libraries *(planned)*
+- Reuse exercises across multiple training sessions *(planned)*
 
 ---
 
@@ -135,11 +145,11 @@ Trainers will be able to:
 
 ## Collaboration
 
-Trainers will be able to:
+Trainers can:
 
-- Use exercises created by other trainers
-- Share their own exercises
-- Improve exercises created by others
+- View and use published exercises created by other trainers *(foundation implemented in v0.2.0)*
+- Share their own exercises within their discipline *(implemented in v0.2.0)*
+- Improve exercises created by others *(planned)*
 - Build collective knowledge
 - Share best practices
 
@@ -185,3 +195,11 @@ Future development should follow these principles:
 - Enable knowledge sharing
 - Keep administration simple
 - Maintain scalability
+
+---
+
+### Component Information
+
+- **Component:** DisciplineCoach (`com_disciplinecoach`)
+- **Version:** 0.2.0
+- **Author:** Frits van Leeuwen

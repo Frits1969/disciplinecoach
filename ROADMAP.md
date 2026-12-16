@@ -2,7 +2,7 @@
 
 ## Version 0.2.0
 
-Current Development Release
+Release / Uitgave: 2026-12-16
 
 ---
 
@@ -18,54 +18,74 @@ Het uiteindelijke doel is om binnen Joomla een gedeeld kennisplatform te bieden 
 
 ---
 
-## Huidige Basis
+## Huidige Basis (t/m Versie 0.2.0)
 
 Beschikbaar:
 
-- Disciplinebeheer
+- Disciplinebeheer (Administrator)
 - Membershipbeheer
 - Moderatorbeheer
-- Discipline Requests
+- Discipline Requests workflow
 - Dashboard statistieken
-- Moderator indicatoren
+- Moderator-indicatoren (`👑`)
 - Meertalige disciplines
+- Activiteitenkeuze op geselecteerde disciplinekaarten
+- Frontend oefeningenoverzicht per discipline (`view=exercises`) met zoeken, tagfilter, statusfilter, sorteren en paginering
+- Frontend oefeningformulier (`view=exercise&layout=edit`) met taaltabbladen, titel, doel, uitvoering, aanwijzingen en status (*Concept* / *Gepubliceerd*)
+- Alleen-lezen detailweergave voor gepubliceerde oefeningen
+- Meertalige discipline-gebonden tags en herbruikbare meertalige materialen met strikte taalscheiding
+- Meertalige frontend routing en behoud van context bij taalwisseling
 
-Deze functionaliteit vormt de basis voor de volgende fase.
-
----
-
-# Versie 0.2.0
-
-## Oefeningen
-
-### Doel
-
-Trainers moeten zelf oefeningen kunnen vastleggen.
-
-### Gepland
-
-- Oefening aanmaken
-- Oefening wijzigen
-- Oefening verwijderen
-- Oefening publiceren
-- Oefening archiveren
-- Oefening voorzien van beschrijving
-- Oefening koppelen aan één of meerdere disciplines
+Deze functionaliteit vormt de basis voor verdere uitbreiding van het trainingsplatform.
 
 ---
 
-## Oefenafbeeldingen
+# Gerealiseerd in Versie 0.2.0
+
+## Oefeningen (Fase 1)
+
+Gerealiseerd:
+
+- Oefening aanmaken op de frontend
+- Oefening wijzigen (door eigenaar)
+- Oefening opslaan als concept of publiceren
+- Oefening meertalig beschrijven (titel, doel, uitvoering, aanwijzingen)
+- Oefening koppelen aan een discipline
+- Oefeningen bekijken in detailweergave (alleen-lezen voor overige leden)
+
+## Oefenmaterialen & Tags
+
+Gerealiseerd:
+
+- Gestructureerde meertalige materialen per oefening met suggesties binnen de discipline
+- Discipline-gebonden meertalige tags met aanmaakbevestiging en suggesties
+- Zoeken op woorden en filteren op tags en status in het oefeningenoverzicht
+
+## Meertalige Navigatie
+
+Gerealiseerd:
+
+- Behoud van actieve view, `discipline_id`, `id`, `layout` en menu-item bij wisselen van websitetaal
+- Taalfallback in overzichten zodat oefeningen ook zichtbaar zijn als een vertaling in de actieve taal nog ontbreekt
+
+---
+
+# Gepland voor Komende Versies
+
+## Versie 0.2.x — Uitbreiding Oefeningen & Media
 
 ### Doel
 
-Oefeningen begrijpelijk maken met visuele ondersteuning.
+Oefeningen verder verrijken, beheren en visueel ondersteunen.
 
 ### Gepland
 
-- Afbeeldingen uploaden
-- Afbeeldingen koppelen aan oefeningen
+- Oefeningen verwijderen en archiveren vanuit de interface
+- Tijdsduur (`duration`) en samenvatting (`summary`) invullen en tonen in de interface
+- Oefeningen koppelen aan meerdere disciplines (indien gewenst)
+- Afbeeldingen uploaden en koppelen aan oefeningen
 - Meerdere afbeeldingen per oefening ondersteunen
-- Basisafbeeldingen beschikbaar stellen
+- Basisafbeeldingen beschikbaar stellen en beheren door moderators
 
 ---
 
@@ -73,37 +93,36 @@ Oefeningen begrijpelijk maken met visuele ondersteuning.
 
 ### Doel
 
-Iedere trainer bouwt eigen kennis op.
+Iedere trainer bouwt eigen kennis op en vindt relevante oefeningen snel terug.
 
 ### Gepland
 
 - Persoonlijke oefenbibliotheek
 - Favoriete oefeningen
-- Hergebruik van bestaande oefeningen
-- Zoekfunctionaliteit
+- Zoeken op auteur en moeilijkheidsgraad
+- Hergebruik en kopiëren van bestaande oefeningen
 
 ---
 
-## Gedeelde Kennis
+## Gedeelde Kennis & Samenwerking
 
 ### Doel
 
-Kennis tussen trainers delen.
+Kennis tussen trainers delen en gezamenlijk verbeteren.
 
 ### Gepland
 
-- Oefeningen delen
-- Oefeningen van andere trainers gebruiken
-- Oefeningen kopiëren
-- Oefeningen verbeteren
+- Oefeningen van andere trainers kopiëren naar eigen bibliotheek
+- Voorstellen doen voor verbeteringen
+- Gezamenlijke kwaliteitsverbetering
 
 ---
 
-## Moderators
+## Moderators (Inhoudsbeheer)
 
 ### Doel
 
-Kwaliteit van gedeelde inhoud bewaken.
+Kwaliteit van gedeelde inhoud binnen een discipline bewaken.
 
 ### Gepland
 
@@ -118,7 +137,7 @@ Kwaliteit van gedeelde inhoud bewaken.
 
 ### Doel
 
-Volledige trainingen kunnen opbouwen.
+Volledige trainingen kunnen opbouwen op basis van bestaande oefeningen.
 
 ### Gepland
 
@@ -129,25 +148,9 @@ Volledige trainingen kunnen opbouwen.
 
 ---
 
-## Zoekfunctionaliteit
+## Dashboard Uitbreidingen
 
 ### Gepland
-
-Zoeken op:
-
-- Discipline
-- Oefening
-- Auteur
-- Tags
-- Moeilijkheidsgraad
-
----
-
-## Dashboard
-
-### Gepland
-
-Uitbreidingen:
 
 - Oefeningen teller
 - Trainingsplannen teller
@@ -156,7 +159,7 @@ Uitbreidingen:
 
 ---
 
-# Latere Fase
+# Latere Fasen
 
 ## Versie 0.3.0
 
@@ -194,6 +197,14 @@ zonder dat trainers hun eigen coachingstijl verliezen.
 
 ---
 
+### Componentinformatie
+
+- **Component:** DisciplineCoach (`com_disciplinecoach`)
+- **Huidige Release:** 0.2.0
+- **Auteur:** Frits van Leeuwen
+
+---
+
 # English
 
 ## Project Direction
@@ -206,54 +217,74 @@ The long-term goal is to provide a shared knowledge platform within Joomla where
 
 ---
 
-## Current Foundation
+## Current Foundation (up to Version 0.2.0)
 
 Available:
 
-- Discipline Management
+- Discipline Management (Administrator)
 - Membership Management
 - Moderator Management
-- Discipline Requests
+- Discipline Requests workflow
 - Dashboard Statistics
-- Moderator Indicators
+- Moderator Indicators (`👑`)
 - Multilingual Disciplines
+- Activity choice dialog on selected discipline cards
+- Frontend exercises overview per discipline (`view=exercises`) with word search, tag filter, status filter, sorting and pagination
+- Frontend exercise form (`view=exercise&layout=edit`) with language tabs, title, goal, instructions, points of attention and status (*Draft* / *Published*)
+- Read-only detail view for published exercises
+- Multilingual discipline-scoped tags and reusable multilingual materials with strict per-language separation
+- Multilingual frontend routing and context preservation across language switches
 
-This functionality forms the foundation for the next phase.
-
----
-
-# Version 0.2.0
-
-## Exercises
-
-### Goal
-
-Allow trainers to create and maintain their own exercises.
-
-### Planned
-
-- Create exercises
-- Edit exercises
-- Delete exercises
-- Publish exercises
-- Archive exercises
-- Exercise descriptions
-- Link exercises to one or more disciplines
+This functionality forms the foundation for expanding the training preparation platform.
 
 ---
 
-## Exercise Images
+# Completed in Version 0.2.0
+
+## Exercises (Phase 1)
+
+Implemented:
+
+- Create exercises on the frontend
+- Edit exercises (by owner)
+- Save exercises as draft or publish them
+- Describe exercises in multiple languages (title, goal, instructions, points of attention)
+- Link exercises to a discipline
+- View exercises in read-only detail view (for other discipline members)
+
+## Exercise Materials & Tags
+
+Implemented:
+
+- Structured multilingual materials per exercise with discipline-level suggestions
+- Discipline-scoped multilingual tags with creation confirmation and suggestions
+- Word search, tag filtering and status filtering in the exercises overview
+
+## Multilingual Navigation
+
+Implemented:
+
+- Preservation of active view, `discipline_id`, `id`, `layout` and menu item when switching site language
+- Language fallback in overviews so exercises remain visible even if a translation in the active language is missing
+
+---
+
+# Planned for Upcoming Releases
+
+## Version 0.2.x — Exercise & Media Extensions
 
 ### Goal
 
-Provide visual support for exercises.
+Further enrich, manage and visually support exercises.
 
 ### Planned
 
-- Upload images
-- Link images to exercises
+- Delete and archive exercises from the UI
+- Expose duration (`duration`) and summary (`summary`) fields in the UI
+- Link exercises to multiple disciplines (if needed)
+- Upload images and link them to exercises
 - Support multiple images per exercise
-- Shared base images
+- Shared base images managed by moderators
 
 ---
 
@@ -261,37 +292,36 @@ Provide visual support for exercises.
 
 ### Goal
 
-Allow trainers to build their own knowledge base.
+Allow trainers to build their own knowledge base and quickly locate relevant exercises.
 
 ### Planned
 
 - Personal exercise libraries
 - Favorite exercises
-- Reuse of exercises
-- Search functionality
+- Search by author and difficulty level
+- Reuse and copy existing exercises
 
 ---
 
-## Shared Knowledge
+## Shared Knowledge & Collaboration
 
 ### Goal
 
-Enable collaboration between trainers.
+Enable collaboration between trainers and collective improvement.
 
 ### Planned
 
-- Share exercises
-- Reuse exercises from other trainers
-- Copy exercises
-- Improve existing exercises
+- Copy exercises from other trainers into a personal library
+- Propose or apply exercise improvements
+- Collaborative quality refinement
 
 ---
 
-## Moderators
+## Moderators (Content Management)
 
 ### Goal
 
-Maintain the quality of shared content.
+Maintain the quality of shared content within a discipline.
 
 ### Planned
 
@@ -306,7 +336,7 @@ Maintain the quality of shared content.
 
 ### Goal
 
-Build complete training sessions.
+Build complete training sessions using existing exercises.
 
 ### Planned
 
@@ -317,23 +347,9 @@ Build complete training sessions.
 
 ---
 
-## Search Functionality
+## Dashboard Enhancements
 
 ### Planned
-
-Search by:
-
-- Discipline
-- Exercise
-- Author
-- Tags
-- Difficulty level
-
----
-
-## Dashboard
-
-### Planned Enhancements
 
 - Exercise counter
 - Training plan counter
@@ -342,7 +358,7 @@ Search by:
 
 ---
 
-# Future Phase
+# Future Phases
 
 ## Version 0.3.0
 
@@ -380,14 +396,8 @@ while allowing every trainer to keep their own coaching style.
 
 ---
 
-# Component
+### Component Information
 
-DisciplineCoach
-
-# Current Development
-
-0.2.0
-
-# Author
-
-Frits van Leeuwen
+- **Component:** DisciplineCoach (`com_disciplinecoach`)
+- **Current Release:** 0.2.0
+- **Author:** Frits van Leeuwen

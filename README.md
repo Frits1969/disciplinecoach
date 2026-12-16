@@ -2,21 +2,23 @@
 
 ## Discipline Management and Training Preparation Platform for Joomla
 
+**Version / Versie:** 0.2.0
+
 ---
 
 # Nederlands
 
 ## Over DisciplineCoach
 
-DisciplineCoach is een Joomla-component voor het beheren van disciplines, memberships, moderators en trainingsvoorbereidingen.
+DisciplineCoach is een Joomla-component voor het beheren van disciplines, memberships, moderators, oefeningen en trainingsvoorbereidingen.
 
 Het platform ondersteunt trainers bij het organiseren, voorbereiden en delen van kennis, oefeningen en trainingen.
 
-DisciplineCoach combineert disciplinebeheer met een toekomstgerichte omgeving waarin trainers kunnen samenwerken, kennis delen en trainingsprogramma's ontwikkelen.
+Met versie 0.2.0 zet DisciplineCoach de stap van disciplinebeheer naar daadwerkelijke trainingsinhoud: trainers kunnen binnen hun gekozen disciplines meertalige oefeningen aanmaken, beheren, filteren en met elkaar delen.
 
 ---
 
-## Huidige Functionaliteit
+## Huidige Functionaliteit (v0.2.0)
 
 ### Disciplinebeheer
 
@@ -33,14 +35,23 @@ Administrators kunnen:
 
 ### Meertaligheid
 
-Disciplines ondersteunen meerdere talen.
+Disciplines, oefeningen, tags en materialen ondersteunen meerdere talen.
 
-Per taal kunnen worden beheerd:
+Per taal kunnen bij disciplines worden beheerd:
 
 - Titel
 - Alias
 
-Ondersteunde talen volgen de Joomla content languages.
+Per taal kunnen bij oefeningen worden beheerd:
+
+- Titel en alias
+- Doel
+- Uitvoering
+- Aanwijzingen bij de oefening
+- Benodigde materialen (gestructureerd per taal)
+- Tags (gestructureerd per taal)
+
+Ondersteunde talen volgen de Joomla Content Languages.
 
 ---
 
@@ -76,7 +87,7 @@ Gebruikers kunnen nieuwe disciplines aanvragen.
 
 Het workflowproces ondersteunt:
 
-- Aanvraag indienen
+- Aanvraag indienen (inclusief optie om moderator te worden)
 - Aanvraag beoordelen
 - Goedkeuren
 - Afwijzen
@@ -84,9 +95,51 @@ Het workflowproces ondersteunt:
 
 ---
 
+### Activiteitenkeuze op Disciplinekaarten
+
+Op de frontend kunnen ingelogde trainers op een geselecteerde disciplinekaart klikken om een activiteitenkeuze-dialoog te openen:
+
+- **Oefening uitwerken** — opent het oefeningenoverzicht voor de gekozen discipline.
+- **Trainingsvoorbereiding maken** — gereserveerd voor een volgende release (*Binnenkort beschikbaar*).
+
+---
+
+### Oefeningenoverzicht (Frontend)
+
+Ingelogde leden van een discipline krijgen toegang tot het oefeningenoverzicht (`view=exercises`):
+
+- Toont gepubliceerde oefeningen binnen de discipline en eigen concepten (`Eigen oefening`)
+- Zoeken op woorden (titel, doel, materialen, samenvatting)
+- Filteren op tags van de discipline
+- Filteren op status (`Alle statussen`, `Gepubliceerd`, `Concept`)
+- Sorteren op titel of status
+- Paginering en directe navigatie naar nieuwe of bestaande oefeningen
+- Taalfallback naar `nl-NL` of een beschikbare vertaling zodat oefeningen zichtbaar blijven bij taalwissel
+
+---
+
+### Oefeningformulier en Detailweergave (Frontend)
+
+Trainers kunnen oefeningen aanmaken, bewerken en bekijken (`view=exercise`):
+
+- **Taaltabbladen**: per actieve Joomla Content Language, standaard geopend op de actieve taal van de gebruiker
+- **Velden per taal**: titel, doel, uitvoering en aanwijzingen
+- **Benodigde materialen**: per taal invoeren met automatische suggesties vanuit bestaande materialen in dezelfde discipline, met strikte taalscheiding
+- **Discipline-gebonden tags**: bestaande tags kiezen of nieuwe tags aanmaken (na bevestiging) met strikte taalscheiding per taal
+- **Statusbeheer**: opslaan als *Concept* (`0`) of *Gepubliceerd* (`1`), met knoppen voor *Opslaan*, *Opslaan en sluiten* en *Annuleren*
+- **Alleen-lezen detailweergave**: gepubliceerde oefeningen van andere trainers worden alleen-lezen getoond; de eigenaar ziet ook een knop *Oefening wijzigen*
+
+---
+
+### Meertalige Routing en Taalwisseling
+
+Via `Router` en `AssociationHelper` (`AssociationServiceInterface` en `RouterServiceInterface`) behoudt DisciplineCoach bij het wisselen van taal op de frontend automatisch de actieve view (`disciplines`, `exercises`, `exercise`, `request`), `discipline_id`, `id`, `layout` en het juiste taalgebonden menu-item (`Itemid`).
+
+---
+
 ### Dashboard
 
-Het dashboard biedt snelle toegang tot:
+Het administrator-dashboard biedt snelle toegang tot:
 
 - Disciplines
 - Memberships
@@ -105,17 +158,12 @@ Dashboardstatistieken:
 
 DisciplineCoach ontwikkelt zich van een component voor disciplinebeheer tot een compleet platform voor trainingsvoorbereiding.
 
-Trainers kunnen straks:
+Trainers kunnen nu al oefeningen vastleggen en delen, en kunnen straks ook:
 
-- Oefeningen maken
-- Oefeningen beschrijven
-- Afbeeldingen toevoegen
-- Afbeeldingen samenstellen
-- Persoonlijke oefenbibliotheken beheren
-- Oefeningen hergebruiken
-- Oefeningen delen
-- Trainingsplannen maken
-- Trainingsplannen hergebruiken
+- Afbeeldingen toevoegen en samenstellen bij oefeningen
+- Persoonlijke oefenbibliotheken en favorieten beheren
+- Oefeningen van collega's kopiëren en verbeteren
+- Volledige trainingsplannen en trainingsblokken opbouwen en hergebruiken
 
 ---
 
@@ -123,16 +171,16 @@ Trainers kunnen straks:
 
 Trainers kunnen:
 
-- Oefeningen van andere trainers gebruiken
-- Eigen oefeningen delen
-- Elkaars oefeningen verbeteren
+- Gepubliceerde oefeningen van andere trainers bekijken en gebruiken
+- Eigen oefeningen delen binnen een discipline
+- Elkaars oefeningen in de toekomst verbeteren
 - Gezamenlijk kennis opbouwen
 
 ---
 
 ## Moderators
 
-Moderators kunnen:
+Moderators kunnen straks:
 
 - Basisafbeeldingen uploaden
 - Oefeningen verbeteren
@@ -156,19 +204,116 @@ zonder hun eigen coachingstijl te verliezen.
 
 ---
 
+## Ontwerpprincipes
+
+Verdere ontwikkeling volgt deze principes:
+
+- Joomla first
+- Multilingual first
+- Hergebruik boven duplicatie
+- Eenvoud vóór complexiteit
+- Kennisdeling
+- Samenwerking
+- Gebruiksvriendelijkheid
+- Schaalbaarheid
+
+---
+
+## Technische Informatie
+
+### Platform
+
+- Joomla 6.2+
+- PHP 8.2+
+- MySQL / MariaDB
+
+### Component
+
+```text
+com_disciplinecoach
+```
+
+### Kerntabellen in de Database
+
+```text
+#__dc_disciplines
+#__dc_disciplines_lang
+#__dc_discipline_memberships
+#__dc_discipline_requests
+#__dc_exercises
+#__dc_exercises_lang
+#__dc_tags
+#__dc_tags_lang
+#__dc_exercise_tag_map
+#__dc_exercise_materials
+#__dc_exercise_materials_lang
+```
+
+Daarnaast wordt het contenttype `com_disciplinecoach.exercise` geregistreerd in `#__content_types`.
+
+---
+
+## Repositorystructuur
+
+Kerndocumentatie:
+
+```text
+README.md
+VISION.md
+ROADMAP.md
+CHANGELOG.md
+docs/architecture.md
+docs/database.md
+docs/decisions.md
+docs/glossary.md
+```
+
+Componentbroncode:
+
+```text
+com_disciplinecoach/
+```
+
+---
+
+## Projectstatus
+
+Huidige release:
+
+```text
+0.2.0
+```
+
+Huidige focus:
+
+```text
+Oefeningenbeheer (Frontend)
+Meertalige oefeningen, tags en materialen
+Kennisdeling binnen disciplines
+Voorbereiding op trainingsplannen
+```
+
+---
+
+## Auteur
+
+Frits van Leeuwen
+
+---
+
 # English
 
 ## About DisciplineCoach
 
-DisciplineCoach is a Joomla component for managing disciplines, memberships, moderators and training preparation.
+DisciplineCoach is a Joomla component for managing disciplines, memberships, moderators, exercises and training preparation.
 
 The platform supports trainers in organizing, preparing and sharing knowledge, exercises and training plans.
 
-DisciplineCoach combines discipline management with a future-oriented environment in which trainers can collaborate, share knowledge and develop training programs.
+With version 0.2.0, DisciplineCoach moves beyond discipline administration into training content: trainers can create, manage, filter and share multilingual exercises within their selected disciplines.
 
 ---
 
-## Current Functionality
+## Current Functionality (v0.2.0)
 
 ### Discipline Management
 
@@ -185,14 +330,23 @@ Administrators can:
 
 ### Multilingual Support
 
-Disciplines support multiple languages.
+Disciplines, exercises, tags and materials support multiple languages.
 
-The following can be maintained per language:
+The following can be maintained per language for disciplines:
 
 - Title
 - Alias
 
-Supported languages follow Joomla content languages.
+The following can be maintained per language for exercises:
+
+- Title and alias
+- Goal
+- Instructions / execution
+- Points of attention
+- Required materials (structured per language)
+- Tags (structured per language)
+
+Supported languages follow Joomla Content Languages.
 
 ---
 
@@ -218,7 +372,7 @@ Features:
 
 - Assign moderator status
 - Remove moderator status
-- Display moderator indicators on discipline cards
+- Display moderator indicators (crown icon) on discipline cards
 
 ---
 
@@ -228,7 +382,7 @@ Users can request new disciplines.
 
 The workflow supports:
 
-- Request submission
+- Request submission (including optional moderator request)
 - Request review
 - Approval
 - Rejection
@@ -236,9 +390,51 @@ The workflow supports:
 
 ---
 
+### Activity Choice on Discipline Cards
+
+On the frontend, logged-in trainers can click a selected discipline card to open the activity choice dialog:
+
+- **Create an exercise** — opens the exercises overview for the selected discipline.
+- **Create a training plan** — reserved for a future release (*Coming soon*).
+
+---
+
+### Exercises Overview (Frontend)
+
+Logged-in members of a discipline can access the exercises overview (`view=exercises`):
+
+- Displays published exercises within the discipline alongside the trainer's own drafts (`Own exercise`)
+- Word search across title, goal, materials and summary
+- Filter by discipline tags
+- Filter by status (`All statuses`, `Published`, `Draft`)
+- Sort by title or status
+- Pagination and direct navigation to create or open exercises
+- Language fallback to `nl-NL` or another available translation so items remain visible when switching site language
+
+---
+
+### Exercise Form and Detail View (Frontend)
+
+Trainers can create, edit and view exercises (`view=exercise`):
+
+- **Language tabs**: one tab per active Joomla Content Language, defaulting to the user's active language
+- **Per-language fields**: title, goal, instructions and points of attention
+- **Required materials**: entered per language with autocomplete suggestions from existing materials in the same discipline, keeping languages strictly separated
+- **Discipline-scoped tags**: select existing tags or create new tags (with confirmation) with strict per-language separation
+- **Status management**: save as *Draft* (`0`) or *Published* (`1`), with *Save*, *Save and close* and *Cancel* actions
+- **Read-only detail view**: published exercises created by other trainers are displayed read-only; the owner also sees an *Edit exercise* button
+
+---
+
+### Multilingual Routing and Language Switching
+
+Through `Router` and `AssociationHelper` (`AssociationServiceInterface` and `RouterServiceInterface`), DisciplineCoach preserves the active frontend view (`disciplines`, `exercises`, `exercise`, `request`), `discipline_id`, `id`, `layout` and the appropriate language menu `Itemid` across language switches.
+
+---
+
 ### Dashboard
 
-The dashboard provides quick access to:
+The administrator dashboard provides quick access to:
 
 - Disciplines
 - Memberships
@@ -257,27 +453,22 @@ Dashboard statistics:
 
 DisciplineCoach is evolving from a discipline management component into a complete training preparation platform.
 
-Trainers will be able to:
+Trainers can already create and share exercises, and will soon be able to:
 
-- Create exercises
-- Describe exercises
-- Add images
-- Compose instructional images
-- Build personal exercise libraries
-- Reuse exercises
-- Share exercises
-- Create training plans
-- Reuse training plans
+- Add and compose instructional images for exercises
+- Build personal exercise libraries and favorites
+- Copy and improve exercises created by peers
+- Create and reuse complete training blocks and training plans
 
 ---
 
 ## Collaboration
 
-Trainers will be able to:
+Trainers can:
 
-- Use exercises created by other trainers
-- Share their own exercises
-- Improve exercises created by others
+- View and use published exercises created by other trainers
+- Share their own exercises within a discipline
+- Improve exercises created by others in future releases
 - Build shared knowledge
 
 ---
@@ -323,36 +514,41 @@ Future development follows these principles:
 
 ---
 
-# Technical Information
+## Technical Information
 
-## Platform
+### Platform
 
 - Joomla 6.2+
 - PHP 8.2+
 - MySQL / MariaDB
 
----
-
-## Component
+### Component
 
 ```text
 com_disciplinecoach
 ```
 
----
-
-## Core Database Tables
+### Core Database Tables
 
 ```text
 #__dc_disciplines
 #__dc_disciplines_lang
 #__dc_discipline_memberships
 #__dc_discipline_requests
+#__dc_exercises
+#__dc_exercises_lang
+#__dc_tags
+#__dc_tags_lang
+#__dc_exercise_tag_map
+#__dc_exercise_materials
+#__dc_exercise_materials_lang
 ```
+
+In addition, the content type `com_disciplinecoach.exercise` is registered in `#__content_types`.
 
 ---
 
-# Repository Structure
+## Repository Structure
 
 Core documentation:
 
@@ -361,33 +557,39 @@ README.md
 VISION.md
 ROADMAP.md
 CHANGELOG.md
-architecture.md
-database.md
-decisions.md
-glossary.md
+docs/architecture.md
+docs/database.md
+docs/decisions.md
+docs/glossary.md
+```
+
+Component source code:
+
+```text
+com_disciplinecoach/
 ```
 
 ---
 
-# Project Status
+## Project Status
 
 Current Release:
 
 ```text
-0.2.0 Development
+0.2.0
 ```
 
 Current Focus:
 
 ```text
-Training Preparation Platform
-Exercise Libraries
-Knowledge Sharing
-Trainer Collaboration
+Frontend Exercise Management
+Multilingual Exercises, Tags and Materials
+Knowledge Sharing within Disciplines
+Preparation for Training Plans
 ```
 
 ---
 
-# Author
+## Author
 
 Frits van Leeuwen

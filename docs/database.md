@@ -2,7 +2,7 @@
 
 ## Version 0.2.0
 
-A multilingual Joomla database architecture for discipline management, memberships, training preparation and knowledge sharing.
+A multilingual Joomla database architecture for discipline management, memberships, exercises, tags, materials, training preparation and knowledge sharing.
 
 ---
 
@@ -10,300 +10,291 @@ A multilingual Joomla database architecture for discipline management, membershi
 
 ## Doel
 
-De database van DisciplineCoach ondersteunt:
+De database van DisciplineCoach ondersteunt in versie 0.2.0:
 
-- Disciplinebeheer
+- Disciplinebeheer (meertalig)
 - Membershipbeheer
 - Moderatorbeheer
 - Discipline Requests
-- Oefeningen
-- Trainingsvoorbereidingen
-- Kennisdeling
+- Oefeningen (meertalig)
+- Discipline-gebonden tags (meertalig)
+- Oefenmaterialen (meertalig)
 
-De database is ontworpen om schaalbaar te blijven terwijl hergebruik van gegevens wordt gestimuleerd.
+Daarnaast is de database voorbereid op toekomstige uitbreidingen zoals:
 
----
+- Oefenafbeeldingen en basisafbeeldingen
+- Trainingsvoorbereidingen en trainingsplannen
 
-# Ontwerpprincipes
-
-## Meertaligheid
-
-Alle gebruikersgerichte inhoud moet meerdere talen kunnen ondersteunen.
-
-Daarom wordt taalafhankelijke informatie gescheiden opgeslagen van gedeelde informatie.
+De database is ontworpen om schaalbaar te blijven terwijl hergebruik van gegevens wordt gestimuleerd. Alle tabellen gebruiken `InnoDB` met `utf8mb4` / `utf8mb4_unicode_ci`.
 
 ---
 
-## Hergebruik
+## Ontwerpprincipes
 
-Gegevens worden slechts één keer opgeslagen en daarna zoveel mogelijk hergebruikt.
+### Meertaligheid
 
-Voorbeelden:
+Alle gebruikersgerichte inhoud ondersteunt meerdere talen.
 
-- Een afbeelding kan in meerdere oefeningen gebruikt worden.
-- Een oefening kan in meerdere trainingen gebruikt worden.
-- Een trainer kan meerdere disciplines hebben.
+Daarom wordt taalonafhankelijke informatie gescheiden opgeslagen van vertaalbare velden in gekoppelde `*_lang` tabellen.
+
+### Hergebruik
+
+Gegevens worden zoveel mogelijk genormaliseerd opgeslagen:
+
+- Een discipline heeft één kernrecord en meerdere vertalingen.
+- Een trainer kan lid zijn van meerdere disciplines.
+- Een oefening heeft één taalonafhankelijk kernrecord en meerdere taalvertalingen.
+- Tags zijn gekoppeld aan een discipline en worden via een koppeltabel aan meerdere oefeningen gekoppeld.
+
+### Koppelingen en Referentiële Integriteit
+
+Relaties worden vastgelegd met koppelings- en vreemde-sleutelrelaties (`ON DELETE CASCADE`) waar gepast, zodat gerelateerde vertalingen en koppelingen consistent blijven.
 
 ---
 
-## Koppelingen
+## Geïmplementeerde Tabellen (v0.2.0)
 
-Relaties worden zoveel mogelijk vastgelegd met koppelings- of referentietabellen.
-
-Dit zorgt voor flexibiliteit en uitbreidbaarheid.
-
----
-
-# Kern Tabellen
-
-## Disciplines
-
-```text
-#__dc_disciplines
-```
+### 1. Disciplines (`#__dc_disciplines`)
 
 Bevat disciplinegegevens die niet afhankelijk zijn van taal.
 
-Voorbeelden:
+Kolommen:
 
-- Afbeelding
-- Publicatiestatus
-- Aanmaakdatum
-- Wijzigingsdatum
+- `id` (`INT UNSIGNED`, PK, AI)
+- `image` (`VARCHAR(255)`, NULL)
+- `tags_parent_id` (`INT UNSIGNED`, NOT NULL, default `0`)
+- `published` (`TINYINT(1)`, NOT NULL, default `1`)
+- `created` (`DATETIME`, NOT NULL)
+- `created_by` (`INT UNSIGNED`, NOT NULL)
+- `modified` (`DATETIME`, NULL)
+- `modified_by` (`INT UNSIGNED`, NULL)
 
 ---
 
-## Discipline Vertalingen
-
-```text
-#__dc_disciplines_lang
-```
+### 2. Discipline Vertalingen (`#__dc_disciplines_lang`)
 
 Bevat taalafhankelijke disciplinegegevens.
 
-Voorbeelden:
+Kolommen:
 
-- Titel
-- Alias
-- Taalcode
+- `id` (`INT UNSIGNED`, PK, AI)
+- `discipline_id` (`INT UNSIGNED`, NOT NULL, FK → `#__dc_disciplines.id` `ON DELETE CASCADE`)
+- `language` (`VARCHAR(7)`, NOT NULL)
+- `title` (`VARCHAR(100)`, NOT NULL)
+- `alias` (`VARCHAR(100)`, NOT NULL)
 
----
-
-## Memberships
-
-```text
-#__dc_discipline_memberships
-```
-
-Koppelt gebruikers aan disciplines.
-
-Daarnaast bevat deze tabel moderatorinformatie.
-
-Voorbeelden:
-
-```text
-user_id
-discipline_id
-is_moderator
-```
+Unieke sleutels op `(discipline_id, language)` en `(alias, language)`.
 
 ---
 
-## Discipline Requests
+### 3. Memberships (`#__dc_discipline_memberships`)
 
-```text
-#__dc_discipline_requests
-```
+Koppelt gebruikers aan disciplines en legt de moderatorstatus vast.
 
-Bevat aanvragen voor nieuwe disciplines.
+Kolommen:
 
-Voorbeelden:
+- `id` (`INT UNSIGNED`, PK, AI)
+- `user_id` (`INT`, NOT NULL, FK → `#__users.id` `ON DELETE CASCADE`)
+- `discipline_id` (`INT UNSIGNED`, NOT NULL, FK → `#__dc_disciplines.id` `ON DELETE CASCADE`)
+- `is_moderator` (`TINYINT(1)`, NOT NULL, default `0`)
+- `created` (`DATETIME`, NOT NULL)
 
-```text
-discipline_name
-request_text
-status
-requested
-processed
-processed_by
-```
+Unieke sleutel op `(user_id, discipline_id)`.
 
 ---
 
-# Relaties
+### 4. Discipline Requests (`#__dc_discipline_requests`)
 
-## Gebruiker naar Discipline
+Bevat aanvragen voor nieuwe disciplines en bewaart de volledige historie.
+
+Kolommen:
+
+- `id` (`INT UNSIGNED`, PK, AI)
+- `user_id` (`INT UNSIGNED`, NOT NULL)
+- `discipline_name` (`VARCHAR(255)`, NOT NULL)
+- `discipline_id` (`INT UNSIGNED`, NULL)
+- `request_text` (`TEXT`, NULL)
+- `wants_moderator` (`TINYINT(1)`, NOT NULL, default `0`)
+- `status` (`VARCHAR(20)`, NOT NULL, default `'pending'`)
+- `requested` (`DATETIME`, NOT NULL)
+- `processed` (`DATETIME`, NULL)
+- `processed_by` (`INT UNSIGNED`, NULL)
+- `remarks` (`TEXT`, NULL)
+
+Ondersteunde statuswaarden: `pending`, `approved`, `rejected`.
+
+---
+
+### 5. Oefeningen (`#__dc_exercises`)
+
+Bevat de taalonafhankelijke kerngegevens van een oefening.
+
+Kolommen:
+
+- `id` (`INT UNSIGNED`, PK, AI)
+- `discipline_id` (`INT UNSIGNED`, NOT NULL)
+- `created_by` (`INT UNSIGNED`, NOT NULL)
+- `image` (`VARCHAR(255)`, NOT NULL, default `''`)
+- `duration` (`SMALLINT UNSIGNED`, NULL)
+- `published` (`TINYINT`, NOT NULL, default `0` — `0` = Concept, `1` = Gepubliceerd, `-2` = Verwijderd)
+- `created` (`DATETIME`, NOT NULL)
+- `modified` (`DATETIME`, NULL)
+- `modified_by` (`INT UNSIGNED`, NOT NULL, default `0`)
+- `checked_out` (`INT UNSIGNED`, NOT NULL, default `0`)
+- `checked_out_time` (`DATETIME`, NULL)
+
+---
+
+### 6. Oefening Vertalingen (`#__dc_exercises_lang`)
+
+Bevat alle taalafhankelijke inhoud van een oefening.
+
+Kolommen:
+
+- `id` (`INT UNSIGNED`, PK, AI)
+- `exercise_id` (`INT UNSIGNED`, NOT NULL)
+- `language` (`VARCHAR(10)`, NOT NULL)
+- `title` (`VARCHAR(255)`, NOT NULL)
+- `alias` (`VARCHAR(255)`, NOT NULL, default `''`)
+- `summary` (`TEXT`, NULL)
+- `goal` (`TEXT`, NULL)
+- `materials` (`TEXT`, NULL)
+- `execution` (`MEDIUMTEXT`, NULL)
+- `attention_points` (`TEXT`, NULL)
+
+Unieke sleutel op `(exercise_id, language)`.
+
+---
+
+### 7. Tags (`#__dc_tags`) & Tag Vertalingen (`#__dc_tags_lang`)
+
+Bevat discipline-gebonden tags en hun per-taal vertalingen.
+
+`#__dc_tags`:
+
+- `id` (`INT UNSIGNED`, PK, AI)
+- `discipline_id` (`INT UNSIGNED`, NOT NULL, FK → `#__dc_disciplines.id` `ON DELETE CASCADE`)
+- `alias` (`VARCHAR(255)`, NOT NULL)
+- `default_language` (`VARCHAR(10)`, NOT NULL, default `'nl-NL'`)
+- `published` (`TINYINT(1)`, NOT NULL, default `1`)
+- `created` (`DATETIME`, NOT NULL)
+- `created_by` (`INT UNSIGNED`, NOT NULL, default `0`)
+
+`#__dc_tags_lang`:
+
+- `id` (`INT UNSIGNED`, PK, AI)
+- `tag_id` (`INT UNSIGNED`, NOT NULL, FK → `#__dc_tags.id` `ON DELETE CASCADE`)
+- `language` (`VARCHAR(10)`, NOT NULL)
+- `title` (`VARCHAR(255)`, NOT NULL)
+
+Unieke sleutel op `(tag_id, language)`.
+
+---
+
+### 8. Oefening-Tag Koppeltabel (`#__dc_exercise_tag_map`)
+
+Veel-op-veel koppeling tussen oefeningen en discipline-tags.
+
+Kolommen:
+
+- `exercise_id` (`INT UNSIGNED`, PK, FK → `#__dc_exercises.id` `ON DELETE CASCADE`)
+- `tag_id` (`INT UNSIGNED`, PK, FK → `#__dc_tags.id` `ON DELETE CASCADE`)
+
+---
+
+### 9. Oefenmaterialen (`#__dc_exercise_materials`) & Materiaal Vertalingen (`#__dc_exercise_materials_lang`)
+
+Slaat benodigde materialen per oefening gestructureerd en meertalig op.
+
+`#__dc_exercise_materials`:
+
+- `id` (`INT UNSIGNED`, PK, AI)
+- `exercise_id` (`INT UNSIGNED`, NOT NULL, FK → `#__dc_exercises.id` `ON DELETE CASCADE`)
+- `default_language` (`VARCHAR(10)`, NOT NULL, default `'nl-NL'`)
+- `ordering` (`INT UNSIGNED`, NOT NULL, default `0`)
+
+`#__dc_exercise_materials_lang`:
+
+- `id` (`INT UNSIGNED`, PK, AI)
+- `material_id` (`INT UNSIGNED`, NOT NULL, FK → `#__dc_exercise_materials.id` `ON DELETE CASCADE`)
+- `language` (`VARCHAR(10)`, NOT NULL)
+- `title` (`VARCHAR(255)`, NOT NULL)
+
+Unieke sleutel op `(material_id, language)`.
+
+---
+
+### 10. Joomla Content Type Registratie (`#__content_types`)
+
+Tijdens installatie (`install.sql`) en upgrade (`script.php`) wordt het contenttype `com_disciplinecoach.exercise` geregistreerd in `#__content_types` ten behoeve van Joomla's tag-integratie met `#__dc_exercises` en `#__ucm_content`.
+
+---
+
+## Relaties
+
+### Gebruiker naar Discipline & Moderator
 
 ```text
-Gebruiker
+#__users
 ↓
-Membership
+#__dc_discipline_memberships (is_moderator = 0 of 1)
 ↓
-Discipline
+#__dc_disciplines ←→ #__dc_disciplines_lang
 ```
 
-Een gebruiker kan meerdere disciplines hebben.
-
-Een discipline kan meerdere gebruikers bevatten.
-
----
-
-## Discipline naar Vertaling
+### Discipline naar Oefeningen, Tags & Materialen
 
 ```text
-Discipline
-↓
-Vertalingen
+#__dc_disciplines
+├── #__dc_tags ←→ #__dc_tags_lang
+│                     ↓
+└── #__dc_exercises ←→ #__dc_exercise_tag_map
+        ├── #__dc_exercises_lang
+        └── #__dc_exercise_materials ←→ #__dc_exercise_materials_lang
 ```
 
-Een discipline kan meerdere vertalingen bevatten.
-
----
-
-## Discipline naar Moderator
+### Requests Workflow
 
 ```text
-Discipline
+Aanvraag (#__dc_discipline_requests: pending)
 ↓
-Membership
+Beoordeling door Administrator
 ↓
-Moderator
+Approved of Rejected
+↓
+Bij Approved: Discipline + Membership (+ optioneel Moderator)
 ```
 
-Moderatorstatus wordt bepaald door:
-
-```text
-is_moderator = 1
-```
+Requests blijven bewaard zodat altijd zichtbaar blijft wie een aanvraag deed, wanneer dit gebeurde en wie deze verwerkte.
 
 ---
 
-# Requests
+## Dashboard- & Auditgegevens
 
-## Statuswaarden
+Dashboardstatistieken worden rechtstreeks uit de database berekend:
 
-Ondersteunde statuswaarden:
+- Discipline Count (`#__dc_disciplines`)
+- Membership Count (`#__dc_discipline_memberships`)
+- Pending Request Count (`#__dc_discipline_requests` met `status = 'pending'`)
 
-```text
-pending
-approved
-rejected
-```
+Auditvelden zoals `created`, `created_by`, `modified`, `modified_by`, `requested`, `processed` en `processed_by` houden wijzigingen en acties herleidbaar.
 
 ---
 
-## Workflow
+## Toekomstige Structuur (Gepland)
 
-```text
-Aanvraag
-↓
-Beoordeling
-↓
-Goedkeuren of Afwijzen
-↓
-Discipline
-↓
-Membership
-↓
-Moderator
-```
+### Oefenafbeeldingen
 
----
-
-## Historie
-
-Requests blijven bewaard.
-
-Hierdoor blijft zichtbaar:
-
-- Wie een aanvraag deed
-- Wanneer dit gebeurde
-- Hoe deze werd verwerkt
-
----
-
-# Oefeningen (Toekomstige Structuur)
-
-## Doel
-
-Oefeningen vormen de basis van trainingsvoorbereiding.
-
-Een oefening zal onder andere bevatten:
-
-```text
-Titel
-Beschrijving
-Auteur
-Discipline
-```
-
----
-
-## Mogelijke Tabel
-
-```text
-#__dc_exercises
-```
-
----
-
-## Mogelijke Velden
-
-```text
-id
-title
-description
-created_by
-created
-modified
-published
-```
-
----
-
-# Oefenafbeeldingen
-
-## Doel
-
-Visualiseren van oefeningen.
-
-Een afbeelding kan gekoppeld worden aan:
-
-- Eén oefening
-- Meerdere oefeningen
-
----
-
-## Mogelijke Tabellen
+Voor visuele ondersteuning en herbruikbare basisafbeeldingen over meerdere oefeningen heen zijn toekomstige tabellen voorzien zoals:
 
 ```text
 #__dc_images
 #__dc_exercise_images
 ```
 
----
+### Trainingsvoorbereiding
 
-# Trainingsvoorbereiding
-
-## Doel
-
-Trainers ondersteunen bij het opbouwen van trainingen.
-
----
-
-## Mogelijke Structuur
-
-```text
-Training
-↓
-Training Blocks
-↓
-Exercises
-```
-
----
-
-## Mogelijke Tabellen
+Voor het opbouwen van trainingen uit bestaande oefeningen zijn toekomstige tabellen voorzien zoals:
 
 ```text
 #__dc_training_plans
@@ -313,349 +304,303 @@ Exercises
 
 ---
 
-# Zoekfunctionaliteit
+### Componentinformatie
 
-Zoeken moet uiteindelijk mogelijk zijn op:
-
-```text
-Disciplines
-Oefeningen
-Auteurs
-Tags
-Trainingsplannen
-```
+- **Component:** DisciplineCoach (`com_disciplinecoach`)
+- **Status:** Release 0.2.0
+- **Auteur:** Frits van Leeuwen
 
 ---
 
-# Dashboardgegevens
+# English
 
-Dashboardstatistieken worden rechtstreeks uit de database berekend.
+## Purpose
 
-Voorbeelden:
+In version 0.2.0, the DisciplineCoach database supports:
 
-```text
-Discipline Count
-Membership Count
-Pending Request Count
-```
-
----
-
-# Audit Gegevens
-
-Belangrijke wijzigingen moeten herleidbaar blijven.
-
-Voorbeelden:
-
-```text
-created
-created_by
-modified
-modified_by
-processed
-processed_by
-```
-
----
-
-# Engelse Versie
-
-# Purpose
-
-The DisciplineCoach database supports:
-
-- Discipline Management
+- Discipline Management (multilingual)
 - Membership Management
 - Moderator Management
 - Discipline Requests
-- Exercises
-- Training Preparation
-- Knowledge Sharing
+- Exercises (multilingual)
+- Discipline-scoped Tags (multilingual)
+- Exercise Materials (multilingual)
 
-The database is designed to remain scalable while encouraging content reuse.
+In addition, the architecture anticipates future extensions such as:
 
----
+- Exercise images and shared base images
+- Training preparation and training plans
 
-# Design Principles
-
-## Multilingual Support
-
-All user-facing content should support multiple languages.
-
-Language-dependent data is therefore stored separately from shared data.
+The database is designed to remain scalable while encouraging content reuse. All tables use `InnoDB` with `utf8mb4` / `utf8mb4_unicode_ci`.
 
 ---
 
-## Reuse
+## Design Principles
 
-Data should be stored once and reused whenever possible.
+### Multilingual Support
 
-Examples:
+All user-facing content supports multiple languages.
 
-- One image can be used by multiple exercises.
-- One exercise can be used in multiple training plans.
+Language-dependent fields are stored separately from language-neutral entity fields in linked `*_lang` tables.
+
+### Reuse
+
+Data is normalized to avoid unnecessary duplication:
+
+- One discipline has one core record and multiple translations.
 - One trainer can belong to multiple disciplines.
+- One exercise has one language-neutral core record and multiple language translations.
+- Tags are scoped to a discipline and linked to multiple exercises via a mapping table.
+
+### Relationships & Referential Integrity
+
+Relationships are stored through linking tables and foreign keys (`ON DELETE CASCADE` where appropriate) to keep translations and associations consistent.
+
+---
+
+## Implemented Tables (v0.2.0)
+
+### 1. Disciplines (`#__dc_disciplines`)
+
+Stores language-neutral discipline data.
+
+Columns:
+
+- `id` (`INT UNSIGNED`, PK, AI)
+- `image` (`VARCHAR(255)`, NULL)
+- `tags_parent_id` (`INT UNSIGNED`, NOT NULL, default `0`)
+- `published` (`TINYINT(1)`, NOT NULL, default `1`)
+- `created` (`DATETIME`, NOT NULL)
+- `created_by` (`INT UNSIGNED`, NOT NULL)
+- `modified` (`DATETIME`, NULL)
+- `modified_by` (`INT UNSIGNED`, NULL)
+
+---
+
+### 2. Discipline Translations (`#__dc_disciplines_lang`)
+
+Stores language-dependent discipline data.
+
+Columns:
+
+- `id` (`INT UNSIGNED`, PK, AI)
+- `discipline_id` (`INT UNSIGNED`, NOT NULL, FK → `#__dc_disciplines.id` `ON DELETE CASCADE`)
+- `language` (`VARCHAR(7)`, NOT NULL)
+- `title` (`VARCHAR(100)`, NOT NULL)
+- `alias` (`VARCHAR(100)`, NOT NULL)
+
+Unique keys on `(discipline_id, language)` and `(alias, language)`.
+
+---
+
+### 3. Memberships (`#__dc_discipline_memberships`)
+
+Connects users to disciplines and stores moderator status.
+
+Columns:
+
+- `id` (`INT UNSIGNED`, PK, AI)
+- `user_id` (`INT`, NOT NULL, FK → `#__users.id` `ON DELETE CASCADE`)
+- `discipline_id` (`INT UNSIGNED`, NOT NULL, FK → `#__dc_disciplines.id` `ON DELETE CASCADE`)
+- `is_moderator` (`TINYINT(1)`, NOT NULL, default `0`)
+- `created` (`DATETIME`, NOT NULL)
+
+Unique key on `(user_id, discipline_id)`.
+
+---
+
+### 4. Discipline Requests (`#__dc_discipline_requests`)
+
+Stores requests for new disciplines and retains full history.
+
+Columns:
+
+- `id` (`INT UNSIGNED`, PK, AI)
+- `user_id` (`INT UNSIGNED`, NOT NULL)
+- `discipline_name` (`VARCHAR(255)`, NOT NULL)
+- `discipline_id` (`INT UNSIGNED`, NULL)
+- `request_text` (`TEXT`, NULL)
+- `wants_moderator` (`TINYINT(1)`, NOT NULL, default `0`)
+- `status` (`VARCHAR(20)`, NOT NULL, default `'pending'`)
+- `requested` (`DATETIME`, NOT NULL)
+- `processed` (`DATETIME`, NULL)
+- `processed_by` (`INT UNSIGNED`, NULL)
+- `remarks` (`TEXT`, NULL)
+
+Supported status values: `pending`, `approved`, `rejected`.
+
+---
+
+### 5. Exercises (`#__dc_exercises`)
+
+Stores language-neutral core exercise data.
+
+Columns:
+
+- `id` (`INT UNSIGNED`, PK, AI)
+- `discipline_id` (`INT UNSIGNED`, NOT NULL)
+- `created_by` (`INT UNSIGNED`, NOT NULL)
+- `image` (`VARCHAR(255)`, NOT NULL, default `''`)
+- `duration` (`SMALLINT UNSIGNED`, NULL)
+- `published` (`TINYINT`, NOT NULL, default `0` — `0` = Draft, `1` = Published, `-2` = Trashed)
+- `created` (`DATETIME`, NOT NULL)
+- `modified` (`DATETIME`, NULL)
+- `modified_by` (`INT UNSIGNED`, NOT NULL, default `0`)
+- `checked_out` (`INT UNSIGNED`, NOT NULL, default `0`)
+- `checked_out_time` (`DATETIME`, NULL)
+
+---
+
+### 6. Exercise Translations (`#__dc_exercises_lang`)
+
+Stores all language-dependent exercise content.
+
+Columns:
+
+- `id` (`INT UNSIGNED`, PK, AI)
+- `exercise_id` (`INT UNSIGNED`, NOT NULL)
+- `language` (`VARCHAR(10)`, NOT NULL)
+- `title` (`VARCHAR(255)`, NOT NULL)
+- `alias` (`VARCHAR(255)`, NOT NULL, default `''`)
+- `summary` (`TEXT`, NULL)
+- `goal` (`TEXT`, NULL)
+- `materials` (`TEXT`, NULL)
+- `execution` (`MEDIUMTEXT`, NULL)
+- `attention_points` (`TEXT`, NULL)
+
+Unique key on `(exercise_id, language)`.
+
+---
+
+### 7. Tags (`#__dc_tags`) & Tag Translations (`#__dc_tags_lang`)
+
+Stores discipline-scoped tags and their per-language translations.
+
+`#__dc_tags`:
+
+- `id` (`INT UNSIGNED`, PK, AI)
+- `discipline_id` (`INT UNSIGNED`, NOT NULL, FK → `#__dc_disciplines.id` `ON DELETE CASCADE`)
+- `alias` (`VARCHAR(255)`, NOT NULL)
+- `default_language` (`VARCHAR(10)`, NOT NULL, default `'nl-NL'`)
+- `published` (`TINYINT(1)`, NOT NULL, default `1`)
+- `created` (`DATETIME`, NOT NULL)
+- `created_by` (`INT UNSIGNED`, NOT NULL, default `0`)
+
+`#__dc_tags_lang`:
+
+- `id` (`INT UNSIGNED`, PK, AI)
+- `tag_id` (`INT UNSIGNED`, NOT NULL, FK → `#__dc_tags.id` `ON DELETE CASCADE`)
+- `language` (`VARCHAR(10)`, NOT NULL)
+- `title` (`VARCHAR(255)`, NOT NULL)
+
+Unique key on `(tag_id, language)`.
+
+---
+
+### 8. Exercise-Tag Mapping (`#__dc_exercise_tag_map`)
+
+Many-to-many link between exercises and discipline tags.
+
+Columns:
+
+- `exercise_id` (`INT UNSIGNED`, PK, FK → `#__dc_exercises.id` `ON DELETE CASCADE`)
+- `tag_id` (`INT UNSIGNED`, PK, FK → `#__dc_tags.id` `ON DELETE CASCADE`)
+
+---
+
+### 9. Exercise Materials (`#__dc_exercise_materials`) & Material Translations (`#__dc_exercise_materials_lang`)
+
+Stores required materials per exercise in a structured, multilingual format.
+
+`#__dc_exercise_materials`:
+
+- `id` (`INT UNSIGNED`, PK, AI)
+- `exercise_id` (`INT UNSIGNED`, NOT NULL, FK → `#__dc_exercises.id` `ON DELETE CASCADE`)
+- `default_language` (`VARCHAR(10)`, NOT NULL, default `'nl-NL'`)
+- `ordering` (`INT UNSIGNED`, NOT NULL, default `0`)
+
+`#__dc_exercise_materials_lang`:
+
+- `id` (`INT UNSIGNED`, PK, AI)
+- `material_id` (`INT UNSIGNED`, NOT NULL, FK → `#__dc_exercise_materials.id` `ON DELETE CASCADE`)
+- `language` (`VARCHAR(10)`, NOT NULL)
+- `title` (`VARCHAR(255)`, NOT NULL)
+
+Unique key on `(material_id, language)`.
+
+---
+
+### 10. Joomla Content Type Registration (`#__content_types`)
+
+During installation (`install.sql`) and upgrades (`script.php`), the content type `com_disciplinecoach.exercise` is registered in `#__content_types` to support Joomla tag integration for `#__dc_exercises` and `#__ucm_content`.
 
 ---
 
 ## Relationships
 
-Relationships are stored through linking or reference tables whenever possible.
+### User to Discipline & Moderator
 
-This provides maximum flexibility.
+```text
+#__users
+↓
+#__dc_discipline_memberships (is_moderator = 0 or 1)
+↓
+#__dc_disciplines ←→ #__dc_disciplines_lang
+```
 
----
-
-# Core Tables
-
-## Disciplines
+### Discipline to Exercises, Tags & Materials
 
 ```text
 #__dc_disciplines
+├── #__dc_tags ←→ #__dc_tags_lang
+│                     ↓
+└── #__dc_exercises ←→ #__dc_exercise_tag_map
+        ├── #__dc_exercises_lang
+        └── #__dc_exercise_materials ←→ #__dc_exercise_materials_lang
 ```
 
-Stores shared discipline information.
-
-Examples:
-
-- Image
-- Publication state
-- Created date
-- Modified date
-
----
-
-## Discipline Translations
+### Requests Workflow
 
 ```text
-#__dc_disciplines_lang
-```
-
-Stores language-dependent discipline information.
-
-Examples:
-
-- Title
-- Alias
-- Language code
-
----
-
-## Memberships
-
-```text
-#__dc_discipline_memberships
-```
-
-Connects users to disciplines.
-
-Also stores moderator information.
-
-Examples:
-
-```text
-user_id
-discipline_id
-is_moderator
-```
-
----
-
-## Discipline Requests
-
-```text
-#__dc_discipline_requests
-```
-
-Stores requests for new disciplines.
-
-Examples:
-
-```text
-discipline_name
-request_text
-status
-requested
-processed
-processed_by
-```
-
----
-
-# Relationships
-
-## User To Discipline
-
-```text
-User
+Request (#__dc_discipline_requests: pending)
 ↓
-Membership
+Review by Administrator
 ↓
-Discipline
+Approved or Rejected
+↓
+When Approved: Discipline + Membership (+ optional Moderator)
 ```
 
-A user can belong to multiple disciplines.
-
-A discipline can contain multiple users.
+Requests remain stored to preserve audit history: who submitted the request, when it occurred, and who processed it.
 
 ---
 
-## Discipline To Translation
+## Dashboard & Audit Data
 
-```text
-Discipline
-↓
-Translations
-```
+Dashboard statistics are calculated directly from database records:
 
-A discipline can contain multiple translations.
+- Discipline Count (`#__dc_disciplines`)
+- Membership Count (`#__dc_discipline_memberships`)
+- Pending Request Count (`#__dc_discipline_requests` where `status = 'pending'`)
 
----
-
-## Discipline To Moderator
-
-```text
-Discipline
-↓
-Membership
-↓
-Moderator
-```
-
-Moderator status is determined by:
-
-```text
-is_moderator = 1
-```
+Audit fields such as `created`, `created_by`, `modified`, `modified_by`, `requested`, `processed` and `processed_by` ensure changes and actions remain traceable.
 
 ---
 
-# Requests
+## Future Structure (Planned)
 
-## Status Values
+### Exercise Images
 
-Supported statuses:
-
-```text
-pending
-approved
-rejected
-```
-
----
-
-## Workflow
-
-```text
-Request
-↓
-Review
-↓
-Approve or Reject
-↓
-Discipline
-↓
-Membership
-↓
-Moderator
-```
-
----
-
-## History
-
-Requests remain stored.
-
-This allows tracking:
-
-- Who submitted a request
-- When it was submitted
-- How it was processed
-
----
-
-# Exercises (Future Structure)
-
-## Purpose
-
-Exercises form the foundation of training preparation.
-
-An exercise may contain:
-
-```text
-Title
-Description
-Author
-Discipline
-```
-
----
-
-## Possible Table
-
-```text
-#__dc_exercises
-```
-
----
-
-## Possible Fields
-
-```text
-id
-title
-description
-created_by
-created
-modified
-published
-```
-
----
-
-# Exercise Images
-
-## Purpose
-
-Provide visual support for exercises.
-
-One image may be linked to:
-
-- One exercise
-- Multiple exercises
-
----
-
-## Possible Tables
+For visual support and reusable base images across multiple exercises, future tables are envisioned such as:
 
 ```text
 #__dc_images
 #__dc_exercise_images
 ```
 
----
+### Training Preparation
 
-# Training Preparation
-
-## Purpose
-
-Support trainers while building training sessions.
-
----
-
-## Possible Structure
-
-```text
-Training
-↓
-Training Blocks
-↓
-Exercises
-```
-
----
-
-## Possible Tables
+For assembling training sessions from existing exercises, future tables are envisioned such as:
 
 ```text
 #__dc_training_plans
@@ -665,59 +610,8 @@ Exercises
 
 ---
 
-# Search Functionality
+### Component Information
 
-Search should eventually support:
-
-```text
-Disciplines
-Exercises
-Authors
-Tags
-Training Plans
-```
-
----
-
-# Dashboard Data
-
-Dashboard statistics are calculated directly from database records.
-
-Examples:
-
-```text
-Discipline Count
-Membership Count
-Pending Request Count
-```
-
----
-
-# Audit Information
-
-Important changes should remain traceable.
-
-Examples:
-
-```text
-created
-created_by
-modified
-modified_by
-processed
-processed_by
-```
-
----
-
-# Component
-
-DisciplineCoach
-
-# Status
-
-0.2.0 Development
-
-# Author
-
-Frits van Leeuwen
+- **Component:** DisciplineCoach (`com_disciplinecoach`)
+- **Status:** Release 0.2.0
+- **Author:** Frits van Leeuwen

@@ -1,0 +1,255 @@
+/* ========================================================================
+ * DisciplineCoach
+ * Joomla 6 Component
+ * ========================================================================
+ *
+ * File        : exercises.css
+ * Path        : media/com_disciplinecoach/css/exercises.css
+ * Purpose     : Styling for the frontend exercises overview header,
+ *               filters, clickable table rows, owner marker and statuses.
+ *
+ * Author      : Frits van Leeuwen
+ * Created     : 2026-12-09
+ * Modified    : 2026-12-09
+ * Version     : 0.2.0
+ *
+ * Copyright   : Copyright (C) 2026 Frits van Leeuwen
+ * License     : GNU General Public License version 2 or later
+ *
+ * ========================================================================
+ */
+
+:root {
+    --dc-color-text: #111827;
+    --dc-color-muted: #4b5563;
+    --dc-color-surface: #ffffff;
+    --dc-color-surface-subtle: #f8fafc;
+    --dc-color-border: #e5e7eb;
+    --dc-color-status-draft: #d97706;
+    --dc-color-status-published: #15803d;
+    --dc-row-hover: #f8fafc;
+    --dc-pill-bg: #eaf6ee;
+    --dc-pill-border: #198754;
+    --dc-pill-text: #111827;
+    --dc-pill-hover-bg: #d7efe0;
+    --dc-radius: 10px;
+}
+
+/* Header */
+.dc-exercises-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--dc-color-border);
+}
+
+.dc-exercises-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+    flex: 1 1 auto;
+    min-width: 260px;
+}
+
+.dc-exercises-heading-text {
+    flex: 1 1 auto;
+}
+
+.dc-exercises-title {
+    margin: 0 0 0.5rem;
+    color: var(--dc-color-text);
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.dc-exercises-introduction {
+    margin: 0;
+    color: var(--dc-color-muted);
+    line-height: 1.55;
+}
+
+.dc-exercises-discipline-image-wrapper {
+    flex: 0 0 auto;
+}
+
+.dc-exercises-discipline-image {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: var(--dc-radius);
+    border: 1px solid var(--dc-color-border);
+}
+
+.dc-exercises-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+/* Filters */
+.dc-exercises-filters {
+    margin-bottom: 1.25rem;
+    padding: 1rem 1.25rem;
+    background-color: var(--dc-color-surface-subtle);
+    border: 1px solid var(--dc-color-border);
+    border-radius: var(--dc-radius);
+}
+
+.dc-exercises-filter-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+.dc-filter-selected-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.5rem;
+}
+
+.dc-filter-tag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.65rem;
+    background-color: var(--dc-pill-bg);
+    border: 1px solid var(--dc-pill-border);
+    border-radius: 999px;
+    color: var(--dc-pill-text);
+    font-size: 0.875rem;
+    line-height: 1.25;
+}
+
+.dc-filter-tag-pill-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.15rem;
+    background: transparent;
+    border: 0;
+    color: var(--dc-pill-text);
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.8;
+    border-radius: 999px;
+}
+
+.dc-filter-tag-pill-remove:hover {
+    opacity: 1;
+    background-color: var(--dc-pill-hover-bg);
+}
+
+.dc-filter-tag-entry {
+    position: relative;
+}
+
+.dc-filter-tag-suggestions {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    background-color: var(--dc-color-surface);
+    border: 1px solid var(--dc-color-border);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.dc-filter-tag-suggestion-item {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    color: var(--dc-color-text);
+    cursor: pointer;
+}
+
+.dc-filter-tag-suggestion-item:hover {
+    background-color: var(--dc-color-surface-subtle);
+}
+
+/* Tabel, klikbare kolomkoppen en rijen */
+.dc-col-check {
+    width: 2.5rem;
+}
+
+.dc-sort-header-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    color: var(--dc-color-text);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dc-sort-header-btn:hover {
+    opacity: 0.75;
+}
+
+.dc-sort-arrow {
+    font-size: 0.875rem;
+    line-height: 1;
+}
+
+.dc-exercise-row {
+    cursor: pointer;
+}
+
+.dc-exercise-row:hover {
+    background-color: var(--dc-row-hover);
+}
+
+.dc-exercise-title-link,
+.dc-exercise-title-link:hover,
+.dc-exercise-title-link:focus,
+.dc-exercise-title-link:visited {
+    color: var(--dc-color-text);
+    font-weight: 400;
+    text-decoration: none;
+}
+
+.dc-exercise-owner-label {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0;
+    background: none;
+    color: var(--dc-color-text);
+    font-weight: 700;
+}
+
+.dc-status-text {
+    display: inline-block;
+    padding: 0;
+    background: none;
+    font-weight: 600;
+}
+
+.dc-status-draft {
+    color: var(--dc-color-status-draft);
+}
+
+.dc-status-published {
+    color: var(--dc-color-status-published);
+}
+
+@media (max-width: 575.98px) {
+    .dc-exercises-heading {
+        flex-direction: column;
+    }
+
+    .dc-exercises-actions {
+        width: 100%;
+    }
+}
