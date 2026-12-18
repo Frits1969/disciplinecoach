@@ -1,623 +1,321 @@
-# DisciplineCoach Design Decisions
+# Architectural Decisions
 
-## Version 0.2.0
+## Version 0.2.1
 
-This document contains the active design decisions that guide the development of DisciplineCoach.
-
-The purpose of this document is not to describe history, but to document the choices that are currently valid for the project.
+Release / Uitgave: 2026-12-18
 
 ---
 
 # Nederlands
 
-## Doel
+## Overzicht
 
-Dit document beschrijft de ontwerpbesluiten die richting geven aan het huidige systeem en de verdere ontwikkeling van DisciplineCoach.
-
-Wanneer nieuwe functionaliteit wordt ontwikkeld, moet deze passen binnen de hier beschreven uitgangspunten.
+Dit document legt belangrijke architecturale en functionele keuzes vast voor DisciplineCoach (`com_disciplinecoach`).
 
 ---
 
-## Actieve Ontwerpbesluiten
+## ADR-001 — Joomla-first Architectuur
 
-### Joomla First
+### Status
+Geaccepteerd
 
-#### Besluit
+### Context
+DisciplineCoach draait binnen Joomla 6.2+ en moet aansluiten bij moderne Joomla-conventies.
 
-DisciplineCoach volgt Joomla-standaarden waar mogelijk.
+### Beslissing
+Gebruik Joomla's MVC-architectuur, Dependency Injection (`provider.php`), Query Builder, Form API, Toolbar API, ACL en Content Languages.
 
-#### Reden
-
-Dit zorgt voor:
-
+### Gevolgen
 - Betere onderhoudbaarheid
-- Betere compatibiliteit
-- Eenvoudigere upgrades
-- Lagere leercurve voor ontwikkelaars
-
-#### Gevolg
-
-Functionaliteit maakt gebruik van:
-
-- Joomla MVC
-- Joomla Query Builder (`DatabaseInterface`)
-- Joomla Forms
-- Joomla ACL & toegangscontrole
-- Joomla Content Languages
-- Joomla Router & Associations (`RouterServiceInterface`, `AssociationServiceInterface`)
+- Minder maatwerk-hacks
+- Duidelijke structuur voor uitbreidingen
 
 ---
 
-### Multilingual First
+## ADR-002 — Meertaligheid via Gescheiden Tabbladen en Vertaaltabellen
 
-#### Besluit
+### Status
+Geaccepteerd
 
-Alle gebruikersgerichte inhoud ondersteunt meerdere talen via gescheiden vertaaltabellen.
+### Context
+Disciplines, oefeningen, tags en materialen moeten in meerdere talen beschikbaar zijn.
 
-#### Reden
+### Beslissing
+Scheid taalonafhankelijke kernrecords (`#__dc_disciplines`, `#__dc_exercises`, `#__dc_tags`, `#__dc_exercise_materials`) van taalgebonden vertaaltabellen (`_lang`), en toon vertalingen in het formulier via taaltabbladen.
 
-DisciplineCoach moet bruikbaar zijn voor internationale organisaties en meertalige verenigingen.
-
-#### Gevolg
-
-Vertaalbare inhoud wordt gescheiden opgeslagen van taalonafhankelijke gegevens:
-
-- `#__dc_disciplines` ↔ `#__dc_disciplines_lang`
-- `#__dc_exercises` ↔ `#__dc_exercises_lang`
-- `#__dc_tags` ↔ `#__dc_tags_lang`
-- `#__dc_exercise_materials` ↔ `#__dc_exercise_materials_lang`
+### Gevolgen
+- Eenvoudig toevoegen van nieuwe talen
+- Duidelijke datastructuur
+- Extra joins bij queries, ondervangen met taalfallback in overzichten en detailweergave
 
 ---
 
-### Strikte Taalscheiding bij Bewerken versus Fallback bij Weergave
+## ADR-003 — Memberships als Koppeling tussen Gebruikers en Disciplines
 
-#### Besluit
+### Status
+Geaccepteerd
 
-Bij het bewerken van oefeningen (inclusief tags en materialen) worden talen strikt gescheiden gehouden op eigen taaltabbladen, terwijl overzichten en detailweergaven een taal-fallback gebruiken.
+### Context
+Een trainer kan bij meerdere disciplines betrokken zijn.
 
-#### Reden
+### Beslissing
+Gebruik een koppeltabel (`#__dc_discipline_memberships`) in plaats van een direct veld op de gebruiker of discipline.
 
-Zonder strikte scheiding bij het bewerken kunnen vertalingen per ongeluk worden overschreven door fallback-teksten. Zonder fallback in overzichten zou een oefening verdwijnen zodra een gebruiker wisselt naar een taal waarin de vertaling nog ontbreekt.
-
-#### Gevolg
-
-- Het oefeningformulier toont alleen ingevulde waarden, tags en materialen die exact bij dat taaltabblad horen.
-- Het oefeningenoverzicht en de detailweergave tonen de actieve taal met fallback naar `nl-NL` of de eerst beschikbare vertaling.
-
----
-
-### Eén Taalonafhankelijke Oefening-ID over Talen Heen
-
-#### Besluit
-
-Een oefening heeft één uniek ID in `#__dc_exercises`, waaraan meerdere taalvertalingen in `#__dc_exercises_lang` zijn gekoppeld.
-
-#### Reden
-
-In plaats van aparte gekoppelde artikelen per taal te beheren in `com_associations`, hoort alle vertaling van één oefening bij dezelfde entiteit.
-
-#### Gevolg
-
-`Site\Helper\AssociationHelper`, `Administrator\Helper\AssociationsHelper` en `Site\Service\Router` behouden automatisch dezelfde view, `id`, `discipline_id`, `layout` en het bijbehorende taalmenu-item (`Itemid`) wanneer de gebruiker van websitetaal wisselt.
+### Gevolgen
+- Flexibele N:M-relatie
+- Eenvoudige plek voor moderatorstatus (`is_moderator`)
+- Directe bron voor unieke trainerstellingen (`trainer_count`) per discipline
 
 ---
 
-### Discipline-gebonden Tags en Materialen
+## ADR-004 — Discipline Requests als Workflow
 
-#### Besluit
+### Status
+Geaccepteerd
 
-Tags en materiaalsuggesties voor oefeningen worden per discipline beheerd en opgeslagen in eigen meertalige tabellen (`#__dc_tags` / `#__dc_tags_lang` en `#__dc_exercise_materials` / `#__dc_exercise_materials_lang`).
+### Context
+Gebruikers moeten nieuwe disciplines kunnen voorstellen zonder direct beheerrechten te hebben.
 
-#### Reden
+### Beslissing
+Gebruik een aparte workflowtabel (`#__dc_discipline_requests`) met statussen `pending`, `approved` en `rejected`.
 
-Terminologie en materialen verschillen sterk per sport of discipline en vereisen meertalige ondersteuning per discipline.
-
-#### Gevolg
-
-- Bij het invoeren van tags en materialen worden alleen items van de actieve discipline getoond en voorgesteld.
-- Nieuwe tags vereisen een expliciete bevestiging van de trainer voordat ze worden aangemaakt.
-- Het loskoppelen van materialen bij één oefening verwijdert alleen de koppeling voor die oefening, zodat materiaalregistraties bij andere oefeningen intact blijven.
-
----
-
-### Eigenaarschap en Alleen-lezen Toegang voor Oefeningen
-
-#### Besluit
-
-Concepten (`published = 0`) zijn alleen zichtbaar en bewerkbaar voor de maker; gepubliceerde oefeningen (`published = 1`) zijn zichtbaar voor leden van de discipline, maar alleen bewerkbaar door de eigenaar.
-
-#### Reden
-
-Trainers moeten veilig kunnen werken aan onafgeronde oefeningen en gepubliceerde oefeningen met collega's kunnen delen zonder dat deze onbedoeld door anderen worden gewijzigd.
-
-#### Gevolg
-
-- Niet-eigenaren kunnen gepubliceerde oefeningen inzien via de alleen-lezen detailweergave en worden bij toegang tot `layout=edit` doorgestuurd naar de alleen-lezen weergave.
-- Alleen leden met een actief membership voor de discipline hebben toegang tot de oefeningen van die discipline.
+### Gevolgen
+- Transparante beoordeling
+- Historie blijft behouden
+- Eenvoudige koppeling met dashboardstatistieken
 
 ---
 
-### Moderators Zijn Memberships
+## ADR-005 — Gescheiden Oefeningen-, Tag- en Materiaaltabellen
 
-#### Besluit
+### Status
+Geaccepteerd
 
-Een moderator is geen apart object.
+### Context
+Oefeningen moeten meertalig zijn, doorzoekbaar op materialen en koppelbaar aan discipline-gebonden tags zonder vrije tekstduplicatie.
 
-#### Reden
+### Beslissing
+Splits de oefeningopslag in `#__dc_exercises`, `#__dc_exercises_lang`, `#__dc_tags`, `#__dc_tags_lang`, `#__dc_exercise_tag_map`, `#__dc_exercise_materials` en `#__dc_exercise_materials_lang`, en registreer `com_disciplinecoach.exercise` in `#__content_types`.
 
-Een moderator is een lid van een discipline met aanvullende rechten.
-
-#### Gevolg
-
-Moderatorstatus wordt opgeslagen in:
-
-```text
-#__dc_discipline_memberships.is_moderator
-```
+### Gevolgen
+- Herbruikbare tags en materialen per discipline
+- Strikte scheiding tussen taalgebonden velden bij het bewerken
+- Duidelijke uitbreidingsbasis voor bibliotheken en trainingsplannen
 
 ---
 
-### Requests Zijn Historische Gegevens
+## ADR-006 — Taalwisseling met Behoud van Context
 
-#### Besluit
+### Status
+Geaccepteerd
 
-Requests beschrijven een aanvraag en bepalen niet de actuele rechten.
+### Context
+Bij het wisselen van websitetaal op de frontend viel de gebruiker soms terug op de verkeerde view of een verkeerd `Itemid`.
 
-#### Reden
+### Beslissing
+Implementeer `RouterServiceInterface` (`Site\Service\Router`) en `AssociationServiceInterface` (`Site\Helper\AssociationHelper`, `Administrator\Helper\AssociationsHelper`) zodat view, `discipline_id`, `id`, `layout` en het taalgebonden menu-item behouden blijven.
 
-Actuele rechten mogen niet afhankelijk zijn van historische aanvraaggegevens.
-
-#### Gevolg
-
-De actuele moderatorstatus wordt altijd bepaald vanuit:
-
-```text
-#__dc_discipline_memberships
-```
-
-en nooit vanuit `#__dc_discipline_requests`.
+### Gevolgen
+- Consistente meertalige navigatie
+- Behoud van hetzelfde oefening-ID over talen heen
 
 ---
 
-### Hergebruik Boven Duplicatie
+## ADR-007 — Afbeeldingsopslag & Media-architectuur per Discipline
 
-#### Besluit
+### Status
+Geaccepteerd (0.2.1)
 
-Inhoud wordt zoveel mogelijk hergebruikt.
+### Context
+Trainers willen afbeeldingen bij oefeningen kunnen uploaden, vervangen en verwijderen zonder handmatige serverconfiguratie.
 
-#### Reden
+### Beslissing
+Breng afbeeldingsvalidatie en bestandsbeheer onder in `ExerciseImageService` (limiet 5 MB, MIME-controle via `getimagesize()`, 16-hex bestandsnamen, opslag onder `images/disciplinecoach/exercises/<discipline_id>/`) en laat `script.php` bij installatie en upgrade de mappen `images/disciplinecoach/` en `images/disciplinecoach/exercises/` (met `index.html`) aanmaken.
 
-Duplicatie maakt onderhoud moeilijker en vergroot de kans op inconsistentie.
-
-#### Gevolg
-
-- Tags en materialen worden binnen een discipline hergebruikt.
-- Een oefening moet in toekomstige versies in meerdere trainingen gebruikt kunnen worden.
-- Een afbeelding moet in toekomstige versies in meerdere oefeningen gebruikt kunnen worden.
-
----
-
-### Trainers Staan Centraal
-
-#### Besluit
-
-Nieuwe functionaliteit wordt beoordeeld vanuit het perspectief van de trainer.
-
-#### Reden
-
-Trainers zijn de primaire gebruikers van het platform.
-
-#### Gevolg
-
-Gebruiksgemak voor trainers heeft voorrang boven technische complexiteit.
+### Gevolgen
+- Voorkomt ontbrekende mappen na installatie of update
+- Beschermt media-uploads tegen ongeldige bestandstypen en naamconflicten
+- Bereidt latere herbruikbare basisafbeeldingen voor
 
 ---
 
-### Kennisdeling Is Een Kernfunctie
+## ADR-008 — PHP 8+ Referentieveiligheid in Database-aanroepen
 
-#### Besluit
+### Status
+Geaccepteerd (0.2.1)
 
-DisciplineCoach stimuleert actief kennisdeling.
+### Context
+Onder PHP 8+ leiden inline `(object)`-casts bij `insertObject()` en `updateObject()` tot fouten of onverwacht gedrag bij pass-by-reference.
 
-#### Reden
+### Beslissing
+Gebruik expliciete objectvariabelen bij `insertObject()` en `updateObject()` in `ExerciseModel` (en controleer helpers zoals `ExerciseMetadataHelper`) in plaats van inline `(object)`-casts.
 
-De waarde van het platform groeit door samenwerking.
-
-#### Gevolg
-
-Gebruikers moeten inhoud kunnen:
-
-- Delen
-- Hergebruiken
-- Verbeteren (toekomstig)
-
----
-
-### Visuele Duidelijkheid
-
-#### Besluit
-
-Belangrijke informatie moet direct zichtbaar zijn.
-
-#### Reden
-
-Gebruikers moeten snel kunnen zien wat relevant is.
-
-#### Voorbeelden
-
-- Dashboard statistieken
-- Moderator kroontje (`👑`)
-- Selectiestatus van disciplines
-- Label *Eigen oefening* en statusweergave (*Concept* / *Gepubliceerd*) in het oefeningenoverzicht
-
----
-
-### Businesslogica Buiten Templates
-
-#### Besluit
-
-Templates zijn uitsluitend bedoeld voor presentatie.
-
-#### Reden
-
-Dit houdt de architectuur onderhoudbaar en testbaar.
-
-#### Gevolg
-
-Businesslogica hoort thuis in `Models`, `Helpers`, `Services` en `Controllers`, niet in `Templates`.
-
----
-
-### Database Is De Waarheid
-
-#### Besluit
-
-De database is de enige bron van waarheid.
-
-#### Reden
-
-Voorkomt inconsistent gedrag.
-
-#### Gevolg
-
-Dashboardstatistieken en autorisatiecontroles worden rechtstreeks uit actuele databasegegevens bepaald.
-
----
-
-## Functionele Richting
-
-### DisciplineCoach Is Meer Dan Disciplinebeheer
-
-- **Besluit:** Disciplinebeheer is het fundament van het platform, niet het einddoel.
-- **Gevolg:** Versie 0.2.0 levert de eerste oefeningmodule; verdere ontwikkeling richt zich op media, oefenbibliotheken, trainingsvoorbereiding en samenwerking.
-
-### Oefeningen Zijn De Centrale Bouwstenen
-
-- **Besluit:** Toekomstige functionaliteit draait om oefeningen.
-- **Gevolg:** Nieuwe modules voor oefenbibliotheken, trainingsblokken en trainingsplannen bouwen voort op `#__dc_exercises`.
-
-### Trainingsvoorbereiding Wordt Opgebouwd Uit Oefeningen
-
-- **Besluit:** Trainingen worden samengesteld uit bestaande oefeningen.
-- **Gevolg:** Trainingsobjecten verwijzen bij voorkeur naar oefeningen in plaats van gegevens te kopiëren.
-
-### Samenwerking Boven Individualisme
-
-- **Besluit:** DisciplineCoach ondersteunt zowel persoonlijk gebruik als samenwerking.
-- **Gevolg:** Gebruikers kunnen eigen concepten privé voorbereiden én gepubliceerde inhoud met andere trainers delen.
+### Gevolgen
+- Stabiele werking op moderne PHP-versies (PHP 8.2+ / 8.5+)
+- Duidelijkere mutatie van primary keys en velden tijdens opslag
 
 ---
 
 ### Componentinformatie
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Status:** Release 0.2.0
+- **Versie:** 0.2.1
 - **Auteur:** Frits van Leeuwen
 
 ---
 
 # English
 
-## Purpose
+## Overview
 
-This document describes the active design decisions that guide the current system and future development of DisciplineCoach.
-
-New functionality should align with these principles.
+This document records key architectural and functional decisions for DisciplineCoach (`com_disciplinecoach`).
 
 ---
 
-## Active Design Decisions
+## ADR-001 — Joomla-First Architecture
 
-### Joomla First
+### Status
+Accepted
 
-#### Decision
+### Context
+DisciplineCoach runs inside Joomla 6.2+ and should follow modern Joomla conventions.
 
-DisciplineCoach follows Joomla standards whenever possible.
+### Decision
+Use Joomla's MVC architecture, Dependency Injection (`provider.php`), Query Builder, Form API, Toolbar API, ACL and Content Languages.
 
-#### Reason
-
-This provides:
-
+### Consequences
 - Better maintainability
-- Better compatibility
-- Easier upgrades
-- Lower learning curve for developers
-
-#### Consequence
-
-Functionality uses:
-
-- Joomla MVC
-- Joomla Query Builder (`DatabaseInterface`)
-- Joomla Forms
-- Joomla ACL & access control
-- Joomla Content Languages
-- Joomla Router & Associations (`RouterServiceInterface`, `AssociationServiceInterface`)
+- Fewer custom workarounds
+- Clear structure for future extensions
 
 ---
 
-### Multilingual First
+## ADR-002 — Multilingual Content via Tabs and Translation Tables
 
-#### Decision
+### Status
+Accepted
 
-All user-facing content supports multiple languages via dedicated translation tables.
+### Context
+Disciplines, exercises, tags and materials must be available in multiple languages.
 
-#### Reason
+### Decision
+Separate language-neutral core records (`#__dc_disciplines`, `#__dc_exercises`, `#__dc_tags`, `#__dc_exercise_materials`) from language-specific translation tables (`_lang`), and expose translations in the editor via language tabs.
 
-DisciplineCoach should remain usable for international organizations and multilingual clubs.
-
-#### Consequence
-
-Translatable content is stored separately from language-neutral entity data:
-
-- `#__dc_disciplines` ↔ `#__dc_disciplines_lang`
-- `#__dc_exercises` ↔ `#__dc_exercises_lang`
-- `#__dc_tags` ↔ `#__dc_tags_lang`
-- `#__dc_exercise_materials` ↔ `#__dc_exercise_materials_lang`
+### Consequences
+- Easy addition of new languages
+- Clear data model
+- Additional joins in queries, mitigated by language fallback in overviews and detail views
 
 ---
 
-### Strict Per-Language Separation in Editing vs. Fallback in Display
+## ADR-003 — Memberships as User-Discipline Mapping
 
-#### Decision
+### Status
+Accepted
 
-When editing exercises (including tags and materials), languages remain strictly separated per language tab, whereas overviews and detail views apply language fallback.
+### Context
+A trainer can participate in multiple disciplines.
 
-#### Reason
+### Decision
+Use a junction table (`#__dc_discipline_memberships`) instead of direct fields on users or disciplines.
 
-Without strict separation during editing, fallback text could unintentionally overwrite missing translations. Without fallback in display views, exercises would disappear whenever a user switches to a site language without a translation.
-
-#### Consequence
-
-- The exercise form displays only field values, tags and materials belonging to that exact language tab.
-- The exercises overview and detail view show the active language with fallback to `nl-NL` or the first available translation.
-
----
-
-### One Language-Neutral Exercise ID Across Languages
-
-#### Decision
-
-Each exercise has one unique ID in `#__dc_exercises` linked to multiple translations in `#__dc_exercises_lang`.
-
-#### Reason
-
-All translations of an exercise belong to one shared entity rather than requiring separate linked items in `com_associations`.
-
-#### Consequence
-
-`Site\Helper\AssociationHelper`, `Administrator\Helper\AssociationsHelper` and `Site\Service\Router` automatically preserve the active view, `id`, `discipline_id`, `layout` and language-matching menu `Itemid` when switching site languages.
+### Consequences
+- Flexible N:M relationship
+- Natural place for moderator status (`is_moderator`)
+- Direct source for unique trainer counts (`trainer_count`) per discipline
 
 ---
 
-### Discipline-Scoped Tags and Materials
+## ADR-004 — Discipline Requests as a Workflow
 
-#### Decision
+### Status
+Accepted
 
-Exercise tags and material suggestions are scoped per discipline and stored in dedicated multilingual tables (`#__dc_tags` / `#__dc_tags_lang` and `#__dc_exercise_materials` / `#__dc_exercise_materials_lang`).
+### Context
+Users should be able to propose new disciplines without administrative access.
 
-#### Reason
+### Decision
+Use a dedicated workflow table (`#__dc_discipline_requests`) with statuses `pending`, `approved` and `rejected`.
 
-Terminology and equipment differ significantly across sports and disciplines and require per-discipline multilingual support.
-
-#### Consequence
-
-- When entering tags and materials, only items belonging to the active discipline are shown and suggested.
-- Creating a new tag requires explicit confirmation from the trainer.
-- Detaching a material from one exercise only removes the mapping for that exercise so material records in other exercises remain intact.
-
----
-
-### Ownership and Read-Only Access for Exercises
-
-#### Decision
-
-Drafts (`published = 0`) are only visible and editable by their creator; published exercises (`published = 1`) are visible to discipline members in read-only mode and editable only by the owner.
-
-#### Reason
-
-Trainers need a private workspace for unfinished exercises and safe sharing of published exercises without unintended edits by others.
-
-#### Consequence
-
-- Non-owners view published exercises in read-only mode and are redirected away from `layout=edit` to the read-only detail view.
-- Only users with an active membership for the discipline can access that discipline's exercises.
+### Consequences
+- Transparent review process
+- Preserved request history
+- Straightforward dashboard metrics
 
 ---
 
-### Moderators Are Memberships
+## ADR-005 — Separated Exercise, Tag and Material Tables
 
-#### Decision
+### Status
+Accepted
 
-A moderator is not a separate entity.
+### Context
+Exercises must be multilingual, searchable by materials and linkable to discipline-scoped tags without free-text duplication.
 
-#### Reason
+### Decision
+Split exercise persistence across `#__dc_exercises`, `#__dc_exercises_lang`, `#__dc_tags`, `#__dc_tags_lang`, `#__dc_exercise_tag_map`, `#__dc_exercise_materials` and `#__dc_exercise_materials_lang`, and register `com_disciplinecoach.exercise` in `#__content_types`.
 
-A moderator is simply a discipline member with additional permissions.
-
-#### Consequence
-
-Moderator status is stored in:
-
-```text
-#__dc_discipline_memberships.is_moderator
-```
+### Consequences
+- Reusable tags and materials per discipline
+- Strict per-language separation when editing
+- Clear foundation for libraries and training plans
 
 ---
 
-### Requests Are Historical Records
+## ADR-006 — Context-Preserving Language Switching
 
-#### Decision
+### Status
+Accepted
 
-Requests describe a request, not the current state.
+### Context
+Switching site language on the frontend could drop the active view or resolve an unintended `Itemid`.
 
-#### Reason
+### Decision
+Implement `RouterServiceInterface` (`Site\Service\Router`) and `AssociationServiceInterface` (`Site\Helper\AssociationHelper`, `Administrator\Helper\AssociationsHelper`) so view, `discipline_id`, `id`, `layout` and the language-appropriate menu item are preserved.
 
-Current permissions should not depend on historical data.
-
-#### Consequence
-
-Moderator status is always determined from:
-
-```text
-#__dc_discipline_memberships
-```
-
-and never from `#__dc_discipline_requests`.
+### Consequences
+- Consistent multilingual navigation
+- Shared exercise identity across languages
 
 ---
 
-### Reuse Over Duplication
+## ADR-007 — Per-Discipline Image Storage & Media Architecture
 
-#### Decision
+### Status
+Accepted (0.2.1)
 
-Content should be reusable whenever possible.
+### Context
+Trainers need to upload, replace and delete exercise images without manual server setup.
 
-#### Reason
+### Decision
+Centralize image validation and file management in `ExerciseImageService` (5 MB limit, `getimagesize()` MIME check, 16-hex filenames, stored under `images/disciplinecoach/exercises/<discipline_id>/`) and have `script.php` create `images/disciplinecoach/` and `images/disciplinecoach/exercises/` (with `index.html`) on install and upgrade.
 
-Duplication increases maintenance complexity and causes inconsistency.
-
-#### Consequence
-
-- Tags and materials are reused within a discipline.
-- Exercises will be reusable across multiple training plans in future versions.
-- Images will be reusable across multiple exercises in future versions.
-
----
-
-### Trainers Come First
-
-#### Decision
-
-New functionality is evaluated from the trainer's perspective.
-
-#### Reason
-
-Trainers are the primary users of the platform.
-
-#### Consequence
-
-Trainer usability takes priority over technical complexity.
+### Consequences
+- Prevents missing directories after install or upgrade
+- Protects media uploads against invalid file types and naming collisions
+- Prepares future reusable base images
 
 ---
 
-### Knowledge Sharing Is Core Functionality
+## ADR-008 — PHP 8+ Reference Safety in Database Calls
 
-#### Decision
+### Status
+Accepted (0.2.1)
 
-DisciplineCoach actively promotes knowledge sharing.
+### Context
+Under PHP 8+, inline `(object)` casts in `insertObject()` and `updateObject()` cause errors or unexpected pass-by-reference behavior.
 
-#### Reason
+### Decision
+Use explicit object variables for `insertObject()` and `updateObject()` in `ExerciseModel` (and verify helpers such as `ExerciseMetadataHelper`) instead of inline `(object)` casts.
 
-Platform value grows through collaboration.
-
-#### Consequence
-
-Users should be able to:
-
-- Share content
-- Reuse content
-- Improve content (planned)
-
----
-
-### Visual Clarity
-
-#### Decision
-
-Important information should be visible immediately.
-
-#### Reason
-
-Users should quickly understand what is relevant.
-
-#### Examples
-
-- Dashboard statistics
-- Moderator crowns (`👑`)
-- Discipline selection states
-- *Own exercise* label and status indicators (*Draft* / *Published*) in the exercises overview
-
----
-
-### Business Logic Outside Templates
-
-#### Decision
-
-Templates are presentation only.
-
-#### Reason
-
-This keeps the architecture maintainable and testable.
-
-#### Consequence
-
-Business logic belongs in `Models`, `Helpers`, `Services` and `Controllers`, not in `Templates`.
-
----
-
-### Database Is The Source Of Truth
-
-#### Decision
-
-The database is the single source of truth.
-
-#### Reason
-
-Prevents inconsistent behaviour.
-
-#### Consequence
-
-Dashboard statistics and authorization checks are derived directly from live database records.
-
----
-
-## Functional Direction
-
-### DisciplineCoach Is More Than Discipline Management
-
-- **Decision:** Discipline management is the foundation, not the final goal.
-- **Consequence:** Version 0.2.0 delivers the first exercises module; future development focuses on media, exercise libraries, training preparation and collaboration.
-
-### Exercises Are The Core Building Blocks
-
-- **Decision:** Future functionality revolves around exercises.
-- **Consequence:** Upcoming modules for exercise libraries, training blocks and training plans build directly on `#__dc_exercises`.
-
-### Training Preparation Is Built From Exercises
-
-- **Decision:** Training sessions are assembled from existing exercises.
-- **Consequence:** Training objects reference exercises rather than duplicating their data.
-
-### Collaboration Over Isolation
-
-- **Decision:** DisciplineCoach supports both individual use and collaboration.
-- **Consequence:** Users can prepare private drafts while sharing published exercises with peers.
+### Consequences
+- Reliable execution on modern PHP versions (PHP 8.2+ / 8.5+)
+- Clearer primary-key and field mutation during persistence
 
 ---
 
 ### Component Information
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Status:** Release 0.2.0
+- **Version:** 0.2.1
 - **Author:** Frits van Leeuwen

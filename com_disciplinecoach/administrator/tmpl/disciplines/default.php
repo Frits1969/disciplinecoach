@@ -11,8 +11,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-10-31
- * Modified    : 2026-11-30
- * Version     : 0.1.6
+ * Modified    : 2026-12-18
+ * Version     : 0.2.1
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -24,6 +24,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Uri\Uri;
 ?>
 
 <form id="adminForm" action="index.php?option=com_disciplinecoach" method="post">
@@ -54,30 +55,30 @@ use Joomla\CMS\Language\Text;
 
                 <li>
                     <a class="dropdown-item" href="#" onclick="
-        document.querySelector('[name=task]').value='disciplines.publish';
-        document.getElementById('adminForm').submit();
-        return false;
-    ">
+                        document.querySelector('[name=task]').value='disciplines.publish';
+                        document.getElementById('adminForm').submit();
+                        return false;
+                    ">
                         <?php echo Text::_('COM_DISCIPLINECOACH_PUBLISH_SELECTED'); ?>
                     </a>
                 </li>
 
                 <li>
                     <a class="dropdown-item" href="#" onclick="
-        document.querySelector('[name=task]').value='disciplines.unpublish';
-        document.getElementById('adminForm').submit();
-        return false;
-    ">
+                        document.querySelector('[name=task]').value='disciplines.unpublish';
+                        document.getElementById('adminForm').submit();
+                        return false;
+                    ">
                         <?php echo Text::_('COM_DISCIPLINECOACH_UNPUBLISH_SELECTED'); ?>
                     </a>
                 </li>
 
                 <li>
                     <a class="dropdown-item" href="#" onclick="
-                            document.querySelector('[name=task]').value='disciplines.delete';
-                            document.getElementById('adminForm').submit();
-                            return false;
-                        ">
+                        document.querySelector('[name=task]').value='disciplines.delete';
+                        document.getElementById('adminForm').submit();
+                        return false;
+                    ">
                         <?php echo Text::_('COM_DISCIPLINECOACH_DELETE_SELECTED'); ?>
                     </a>
                 </li>
@@ -169,6 +170,17 @@ use Joomla\CMS\Language\Text;
                                 </a>
                             </th>
 
+                            <th>
+                                <a
+                                    href="index.php?option=com_disciplinecoach&view=disciplines&order=trainer_count&direction=ASC">
+                                    <?php echo Text::_('COM_DISCIPLINECOACH_TRAINERS'); ?> ▲
+                                </a>
+
+                                <a
+                                    href="index.php?option=com_disciplinecoach&view=disciplines&order=trainer_count&direction=DESC">
+                                    ▼
+                                </a>
+                            </th>
 
                             <th>
                                 <a
@@ -203,7 +215,7 @@ use Joomla\CMS\Language\Text;
                         <?php foreach ($this->items as $item) : ?>
 
                         <tr class="dc-row-clickable"
-                            onclick="window.location='index.php?option=com_disciplinecoach&view=discipline&id=<?php echo (int) $item->id; ?>&language=<?php echo rawurlencode((string) ($item->language ?? ''));  ?>';">
+                            onclick="window.location='index.php?option=com_disciplinecoach&view=discipline&id=<?php echo (int) $item->id; ?>&language=<?php echo rawurlencode((string) ($item->language ?? '')); ?>';">
 
                             <td>
                                 <input type="checkbox" class="dc-discipline-checkbox" name="cid[]"
@@ -213,7 +225,7 @@ use Joomla\CMS\Language\Text;
                             <td>
                                 <?php if (!empty($item->image)) : ?>
 
-                                <?php $imageUrl = \Joomla\CMS\Uri\Uri::root() . ltrim($item->image, '/'); ?>
+                                <?php $imageUrl = Uri::root() . ltrim($item->image, '/'); ?>
 
                                 <img src="<?php echo htmlspecialchars($imageUrl); ?>"
                                     alt="<?php echo htmlspecialchars($item->title); ?>" style="
@@ -238,6 +250,12 @@ use Joomla\CMS\Language\Text;
                             <td>
 
                                 <?php echo htmlspecialchars($item->alias); ?>
+
+                            </td>
+
+                            <td class="text-center">
+
+                                <?php echo (int) ($item->trainer_count ?? 0); ?>
 
                             </td>
 
@@ -268,10 +286,11 @@ use Joomla\CMS\Language\Text;
             </div>
 
         </div>
+
         <input type="hidden" name="task" value="">
         <input type="hidden" name="view" value="disciplines">
 
         <?php echo HTMLHelper::_('form.token'); ?>
-</form>
 
-</div>
+    </div>
+</form>

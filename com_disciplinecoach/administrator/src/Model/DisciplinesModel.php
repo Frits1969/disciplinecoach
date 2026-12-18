@@ -12,8 +12,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-11-10
- * Modified    : 2026-11-10
- * Version     : 0.1.3
+ * Modified    : 2026-12-18
+ * Version     : 0.2.1
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -47,6 +47,15 @@ class DisciplinesModel extends ListModel
 
         $language = $this->getDisplayLanguage();
 
+        $trainerCountQuery = $database->createQuery()
+            ->select('COUNT(DISTINCT ' . $database->quoteName('membership.user_id') . ')')
+            ->from($database->quoteName('#__dc_discipline_memberships', 'membership'))
+            ->where(
+                $database->quoteName('membership.discipline_id')
+                . ' = '
+                . $database->quoteName('discipline.id')
+            );
+
         $query
             ->select(
                 [
@@ -60,6 +69,7 @@ class DisciplinesModel extends ListModel
                     $database->quoteName('translation.language'),
                     $database->quoteName('translation.title'),
                     $database->quoteName('translation.alias'),
+                    '(' . $trainerCountQuery . ') AS ' . $database->quoteName('trainer_count'),
                 ]
             )
             ->from(
@@ -126,19 +136,22 @@ class DisciplinesModel extends ListModel
             );
         }
 
+        $trainerCountSql = '(' . $trainerCountQuery . ')';
+
         $allowedOrderFields = [
-            'title'     => 'translation.title',
-            'alias'     => 'translation.alias',
-            'published' => 'discipline.published',
-            'id'        => 'discipline.id',
+            'title'         => $database->quoteName('translation.title'),
+            'alias'         => $database->quoteName('translation.alias'),
+            'trainer_count' => $trainerCountSql,
+            'published'     => $database->quoteName('discipline.published'),
+            'id'            => $database->quoteName('discipline.id'),
         ];
 
         $requestedOrder = Factory::getApplication()
             ->getInput()
             ->getCmd('order', 'title');
 
-        $orderField = $allowedOrderFields[$requestedOrder]
-            ?? 'translation.title';
+        $orderSql = $allowedOrderFields[$requestedOrder]
+            ?? $database->quoteName('translation.title');
 
         $direction = strtoupper(
             Factory::getApplication()
@@ -150,11 +163,11 @@ class DisciplinesModel extends ListModel
             $direction = 'ASC';
         }
 
-        $query->order(
-            $database->quoteName($orderField)
-            . ' '
-            . $direction
-        );
+        $query->order($orderSql . ' ' . $direction);
+
+        if ($requestedOrder !== 'title') {
+            $query->order($database->quoteName('translation.title') . ' ASC');
+        }
 
         return $query;
     }

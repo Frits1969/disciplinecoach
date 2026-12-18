@@ -7,17 +7,18 @@
  *
  * File        : edit.php
  * Path        : site/tmpl/exercise/edit.php
- * Purpose     : Displays the frontend form used by trainers to create
- *               or edit an exercise for a selected discipline, with
- *               language tabs defaulting to the user's active language,
- *               strictly language-separated tag dropdowns, direct material
- *               input with dropdown & stacked list, confirm-on-blur,
- *               and light-green pill chips for selected tags.
+ * Purpose     : Displays the frontend form used by trainers or discipline
+ *               moderators to create or edit an exercise for a selected
+ *               discipline, with language tabs defaulting to the user's
+ *               active language, strictly language-separated tag dropdowns,
+ *               direct material input with dropdown & stacked list,
+ *               confirm-on-blur, light-green pill chips for selected tags,
+ *               and exercise image upload/removal support.
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-12-06
- * Modified    : 2026-12-14
- * Version     : 0.2.0
+ * Modified    : 2026-12-17
+ * Version     : 0.2.1
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -140,6 +141,15 @@ $currentStatus = $isNewExercise
     ? 0
     : (int) ($this->form->getValue('published') ?? $this->item->published ?? 0);
 
+$currentImageValue = trim(
+    (string) (
+        $this->form->getValue('image')
+        ?? ($isNewExercise ? '' : ($this->item->image ?? ''))
+    )
+);
+
+$removeImageChecked = !empty($this->form->getValue('remove_image'));
+
 $storedTagIds = $isNewExercise
     ? []
     : array_values(
@@ -207,6 +217,8 @@ $getImageUrl = static function (
 $disciplineImageUrl = $getImageUrl(
     (string) ($this->discipline->image ?? '')
 );
+
+$exerciseImageUrl = $getImageUrl($currentImageValue);
 
 $formAction = 'index.php?option=com_disciplinecoach'
     . '&view=exercise'
@@ -297,6 +309,8 @@ if ($isNewExercise) {
         <input type="hidden" name="jform[discipline_id]" value="<?php echo $disciplineId; ?>">
         <input type="hidden" name="jform[language]"
             value="<?php echo htmlspecialchars($activeLanguage, ENT_QUOTES, 'UTF-8'); ?>" data-active-language-input>
+        <input type="hidden" name="jform[image]"
+            value="<?php echo htmlspecialchars($currentImageValue, ENT_QUOTES, 'UTF-8'); ?>">
 
         <div class="dc-exercise-form-section" data-exercise-lang-tabs
             data-default-tab="<?php echo htmlspecialchars($defaultTabLanguage, ENT_QUOTES, 'UTF-8'); ?>">
@@ -551,6 +565,37 @@ if ($isNewExercise) {
                     </div>
                 </div>
                 <?php endforeach; ?>
+
+                <div class="control-group dc-common-image-group">
+                    <div class="control-label">
+                        <label for="dc-exercise-image-file">
+                            <?php echo Text::_('COM_DISCIPLINECOACH_EXERCISE_IMAGE_LABEL'); ?>
+                        </label>
+                    </div>
+                    <div class="controls">
+                        <?php if ($exerciseImageUrl !== '') : ?>
+                        <div class="dc-exercise-current-image mb-2">
+                            <img class="img-fluid img-thumbnail"
+                                src="<?php echo htmlspecialchars($exerciseImageUrl, ENT_QUOTES, 'UTF-8'); ?>"
+                                alt="<?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?>">
+                            <div class="form-check mt-2">
+                                <input type="checkbox" class="form-check-input" id="dc-remove-image"
+                                    name="jform[remove_image]" value="1"
+                                    <?php echo $removeImageChecked ? ' checked' : ''; ?>>
+                                <label class="form-check-label" for="dc-remove-image">
+                                    <?php echo Text::_('COM_DISCIPLINECOACH_EXERCISE_REMOVE_IMAGE'); ?>
+                                </label>
+                            </div>
+                        </div>
+                        <?php endif; ?>
+
+                        <input type="file" id="dc-exercise-image-file" name="jform[image_file]" class="form-control"
+                            accept="image/jpeg,image/png,image/webp,image/gif">
+                        <div class="form-text">
+                            <?php echo Text::_('COM_DISCIPLINECOACH_EXERCISE_IMAGE_DESCRIPTION'); ?>
+                        </div>
+                    </div>
+                </div>
 
                 <div class="control-group dc-common-status-group">
                     <div class="control-label">

@@ -1,8 +1,8 @@
 # DisciplineCoach Roadmap
 
-## Version 0.2.0
+## Version 0.2.1
 
-Release / Uitgave: 2026-12-16
+Release / Uitgave: 2026-12-18
 
 ---
 
@@ -18,11 +18,11 @@ Het uiteindelijke doel is om binnen Joomla een gedeeld kennisplatform te bieden 
 
 ---
 
-## Huidige Basis (t/m Versie 0.2.0)
+## Huidige Basis (t/m Versie 0.2.1)
 
 Beschikbaar:
 
-- Disciplinebeheer (Administrator)
+- Disciplinebeheer (Administrator), inclusief aantal unieke trainers per discipline en sortering
 - Membershipbeheer
 - Moderatorbeheer
 - Discipline Requests workflow
@@ -31,7 +31,7 @@ Beschikbaar:
 - Meertalige disciplines
 - Activiteitenkeuze op geselecteerde disciplinekaarten
 - Frontend oefeningenoverzicht per discipline (`view=exercises`) met zoeken, tagfilter, statusfilter, sorteren en paginering
-- Frontend oefeningformulier (`view=exercise&layout=edit`) met taaltabbladen, titel, doel, uitvoering, aanwijzingen en status (*Concept* / *Gepubliceerd*)
+- Frontend oefeningformulier (`view=exercise&layout=edit`) met taaltabbladen, titel, doel, uitvoering, aanwijzingen, afbeeldingen en status (*Concept* / *Gepubliceerd*)
 - Alleen-lezen detailweergave voor gepubliceerde oefeningen
 - Meertalige discipline-gebonden tags en herbruikbare meertalige materialen met strikte taalscheiding
 - Meertalige frontend routing en behoud van context bij taalwisseling
@@ -40,9 +40,9 @@ Deze functionaliteit vormt de basis voor verdere uitbreiding van het trainingspl
 
 ---
 
-# Gerealiseerd in Versie 0.2.0
+# Gerealiseerd in Versie 0.2.0 & 0.2.1
 
-## Oefeningen (Fase 1)
+## Oefeningen & Media
 
 Gerealiseerd:
 
@@ -50,6 +50,8 @@ Gerealiseerd:
 - Oefening wijzigen (door eigenaar)
 - Oefening opslaan als concept of publiceren
 - Oefening meertalig beschrijven (titel, doel, uitvoering, aanwijzingen)
+- Afbeeldingen uploaden, vervangen en verwijderen bij oefeningen (`ExerciseImageService`)
+- Automatische aanmaak van mediamappen (`images/disciplinecoach/exercises/`) via `script.php`
 - Oefening koppelen aan een discipline
 - Oefeningen bekijken in detailweergave (alleen-lezen voor overige leden)
 
@@ -61,12 +63,14 @@ Gerealiseerd:
 - Discipline-gebonden meertalige tags met aanmaakbevestiging en suggesties
 - Zoeken op woorden en filteren op tags en status in het oefeningenoverzicht
 
-## Meertalige Navigatie
+## Meertalige Navigatie & Backoffice
 
 Gerealiseerd:
 
 - Behoud van actieve view, `discipline_id`, `id`, `layout` en menu-item bij wisselen van websitetaal
 - Taalfallback in overzichten zodat oefeningen ook zichtbaar zijn als een vertaling in de actieve taal nog ontbreekt
+- Sorteerbare trainerskolom in het backoffice-overzicht van disciplines
+- PHP 8+ referentieveiligheid bij database-aanroepen
 
 ---
 
@@ -83,7 +87,6 @@ Oefeningen verder verrijken, beheren en visueel ondersteunen.
 - Oefeningen verwijderen en archiveren vanuit de interface
 - Tijdsduur (`duration`) en samenvatting (`summary`) invullen en tonen in de interface
 - Oefeningen koppelen aan meerdere disciplines (indien gewenst)
-- Afbeeldingen uploaden en koppelen aan oefeningen
 - Meerdere afbeeldingen per oefening ondersteunen
 - Basisafbeeldingen beschikbaar stellen en beheren door moderators
 
@@ -200,7 +203,7 @@ zonder dat trainers hun eigen coachingstijl verliezen.
 ### Componentinformatie
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Huidige Release:** 0.2.0
+- **Huidige Release:** 0.2.1
 - **Auteur:** Frits van Leeuwen
 
 ---
@@ -217,11 +220,11 @@ The long-term goal is to provide a shared knowledge platform within Joomla where
 
 ---
 
-## Current Foundation (up to Version 0.2.0)
+## Current Foundation (up to Version 0.2.1)
 
 Available:
 
-- Discipline Management (Administrator)
+- Discipline Management (Administrator), including unique trainer counts and sorting
 - Membership Management
 - Moderator Management
 - Discipline Requests workflow
@@ -230,7 +233,7 @@ Available:
 - Multilingual Disciplines
 - Activity choice dialog on selected discipline cards
 - Frontend exercises overview per discipline (`view=exercises`) with word search, tag filter, status filter, sorting and pagination
-- Frontend exercise form (`view=exercise&layout=edit`) with language tabs, title, goal, instructions, points of attention and status (*Draft* / *Published*)
+- Frontend exercise form (`view=exercise&layout=edit`) with language tabs, title, goal, instructions, points of attention, images and status (*Draft* / *Published*)
 - Read-only detail view for published exercises
 - Multilingual discipline-scoped tags and reusable multilingual materials with strict per-language separation
 - Multilingual frontend routing and context preservation across language switches
@@ -239,9 +242,9 @@ This functionality forms the foundation for expanding the training preparation p
 
 ---
 
-# Completed in Version 0.2.0
+# Completed in Version 0.2.0 & 0.2.1
 
-## Exercises (Phase 1)
+## Exercises & Media
 
 Implemented:
 
@@ -249,6 +252,8 @@ Implemented:
 - Edit exercises (by owner)
 - Save exercises as draft or publish them
 - Describe exercises in multiple languages (title, goal, instructions, points of attention)
+- Upload, replace and delete exercise images (`ExerciseImageService`)
+- Automatic media folder creation (`images/disciplinecoach/exercises/`) via `script.php`
 - Link exercises to a discipline
 - View exercises in read-only detail view (for other discipline members)
 
@@ -260,12 +265,14 @@ Implemented:
 - Discipline-scoped multilingual tags with creation confirmation and suggestions
 - Word search, tag filtering and status filtering in the exercises overview
 
-## Multilingual Navigation
+## Multilingual Navigation & Backoffice
 
 Implemented:
 
 - Preservation of active view, `discipline_id`, `id`, `layout` and menu item when switching site language
 - Language fallback in overviews so exercises remain visible even if a translation in the active language is missing
+- Sortable trainer count column in the backoffice disciplines overview
+- PHP 8+ reference safety across database calls
 
 ---
 
@@ -282,7 +289,6 @@ Further enrich, manage and visually support exercises.
 - Delete and archive exercises from the UI
 - Expose duration (`duration`) and summary (`summary`) fields in the UI
 - Link exercises to multiple disciplines (if needed)
-- Upload images and link them to exercises
 - Support multiple images per exercise
 - Shared base images managed by moderators
 
@@ -399,5 +405,5 @@ while allowing every trainer to keep their own coaching style.
 ### Component Information
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Current Release:** 0.2.0
+- **Current Release:** 0.2.1
 - **Author:** Frits van Leeuwen

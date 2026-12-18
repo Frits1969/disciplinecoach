@@ -13,8 +13,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-11-07
- * Modified    : 2026-11-11
- * Version     : 0.1.4
+ * Modified    : 2026-12-18
+ * Version     : 0.2.1
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -29,84 +29,43 @@ use Joomla\CMS\Installer\InstallerAdapter;
 use Joomla\CMS\Installer\InstallerScriptInterface;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Joomla\Filesystem\File;
+use Joomla\Filesystem\Folder;
 
 return new class () implements InstallerScriptInterface
 {
-    /**
-     * Executes before install, update or discover_install.
-     *
-     * @param   string            $type    The action being performed
-     * @param   InstallerAdapter  $parent  The installer adapter
-     *
-     * @return  bool
-     */
     public function preflight(string $type, InstallerAdapter $parent): bool
     {
         return true;
     }
 
-    /**
-     * Executes on fresh install.
-     *
-     * @param   InstallerAdapter  $parent  The installer adapter
-     *
-     * @return  bool
-     */
     public function install(InstallerAdapter $parent): bool
     {
         return true;
     }
 
-    /**
-     * Executes on extension update.
-     *
-     * @param   InstallerAdapter  $parent  The installer adapter
-     *
-     * @return  bool
-     */
     public function update(InstallerAdapter $parent): bool
     {
         return true;
     }
 
-    /**
-     * Executes on extension uninstall.
-     *
-     * @param   InstallerAdapter  $parent  The installer adapter
-     *
-     * @return  bool
-     */
     public function uninstall(InstallerAdapter $parent): bool
     {
         // Best practice: Do NOT delete user media on uninstall to prevent data loss.
         return true;
     }
 
-    /**
-     * Executes after install, update or discover_install.
-     *
-     * @param   string            $type    The action being performed
-     * @param   InstallerAdapter  $parent  The installer adapter
-     *
-     * @return  bool
-     */
     public function postflight(string $type, InstallerAdapter $parent): bool
     {
-        if ($type !== 'uninstall')
-        {
+        if ($type !== 'uninstall') {
             $this->setupDisciplineMedia();
+            $this->setupExerciseMedia();
             $this->ensureExerciseContentType();
         }
 
         return true;
     }
 
-    /**
-     * Ensures #__content_types holds a valid registration for exercise tags
-     * on both fresh installations and component upgrades.
-     *
-     * @return void
-     */
     protected function ensureExerciseContentType(): void
     {
         /** @var DatabaseInterface $database */
@@ -166,9 +125,7 @@ return new class () implements InstallerScriptInterface
         }
 
         $query = $database->createQuery()
-            ->select(
-                $database->quoteName(['type_id', 'table', 'field_mappings'])
-            )
+            ->select($database->quoteName(['type_id', 'table', 'field_mappings']))
             ->from($database->quoteName('#__content_types'))
             ->where($database->quoteName('type_alias') . ' = :type_alias')
             ->bind(':type_alias', $typeAlias, ParameterType::STRING);
@@ -177,9 +134,9 @@ return new class () implements InstallerScriptInterface
         $existing = $database->loadObject();
 
         if ($existing === null) {
-            $rules   = '';
-            $router  = '';
-            $history = '';
+            $rules       = '';
+            $router      = '';
+            $history     = '';
             $insertQuery = $database->createQuery()
                 ->insert($database->quoteName('#__content_types'))
                 ->columns(
@@ -210,7 +167,7 @@ return new class () implements InstallerScriptInterface
             return;
         }
 
-        $existingTable = json_decode((string) ($existing->table ?? ''), true);
+        $existingTable    = json_decode((string) ($existing->table ?? ''), true);
         $existingMappings = json_decode((string) ($existing->field_mappings ?? ''), true);
 
         $hasValidTable = is_array($existingTable)
@@ -221,7 +178,7 @@ return new class () implements InstallerScriptInterface
             && isset($existingMappings['common']['core_title'], $existingMappings['common']['core_content_item_id']);
 
         if (!$hasValidTable || !$hasValidMappings) {
-            $typeId = (int) $existing->type_id;
+            $typeId      = (int) $existing->type_id;
             $updateQuery = $database->createQuery()
                 ->update($database->quoteName('#__content_types'))
                 ->set(
@@ -242,21 +199,25 @@ return new class () implements InstallerScriptInterface
 
     protected function setupDisciplineMedia(): void
     {
-        $targetDir = JPATH_ROOT . '/images/disciplines';
+        $this->ensureMediaDirectory(JPATH_ROOT . '/images/disciplines');
+    }
 
-        if (!is_dir($targetDir))
-        {
-            @mkdir($targetDir, 0755, true);
+    protected function setupExerciseMedia(): void
+    {
+        $this->ensureMediaDirectory(JPATH_ROOT . '/images/disciplinecoach');
+        $this->ensureMediaDirectory(JPATH_ROOT . '/images/disciplinecoach/exercises');
+    }
+
+    private function ensureMediaDirectory(string $targetDir): void
+    {
+        if (!is_dir($targetDir)) {
+            Folder::create($targetDir);
         }
 
         $indexFile = $targetDir . '/index.html';
 
-        if (!file_exists($indexFile))
-        {
-            @file_put_contents(
-                $indexFile,
-                '<!DOCTYPE html><html><body></body></html>'
-            );
+        if (is_dir($targetDir) && !is_file($indexFile)) {
+            File::write($indexFile, '<!DOCTYPE html><html><body></body></html>');
         }
     }
 };

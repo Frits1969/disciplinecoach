@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ========================================================================
  * DisciplineCoach
@@ -7,15 +8,15 @@
  *
  * File        : default.php
  * Path        : site/tmpl/exercise/default.php
- * Purpose     : Displays an exercise in detail view, with an edit action
- *               for the exercise owner and read-only view for others,
- *               rendering custom multilingual tags and materials in the
- *               exercise's active language.
+ * Purpose     : Displays an exercise in detail view, with edit and delete
+ *               actions for the exercise owner or discipline moderator and
+ *               read-only view for others, rendering custom multilingual tags
+ *               and materials strictly in the exercise's active language.
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-12-10
- * Modified    : 2026-12-12
- * Version     : 0.2.0
+ * Modified    : 2026-12-18
+ * Version     : 0.2.1
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -26,6 +27,7 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
@@ -55,7 +57,9 @@ $exerciseId = (int) (
     $this->item->id ?? 0
 );
 
-$isOwner = (bool) ($this->isOwner ?? false);
+$isOwner   = (bool) ($this->isOwner ?? false);
+$canEdit   = (bool) ($this->canEdit ?? $isOwner);
+$canDelete = (bool) ($this->canDelete ?? $isOwner);
 
 $effectiveLanguage = trim(
     (string) (
@@ -68,63 +72,50 @@ if ($effectiveLanguage === '') {
     $effectiveLanguage = 'nl-NL';
 }
 
-$fallbackLanguage = 'nl-NL';
+$activeLangTranslations = (
+    is_array($this->item->translations ?? null)
+    && isset($this->item->translations[$effectiveLanguage])
+    && is_array($this->item->translations[$effectiveLanguage])
+) ? $this->item->translations[$effectiveLanguage] : [];
 
 $exerciseTitle = trim(
-    (string) ($this->item->title ?? '')
+    (string) ($activeLangTranslations['title'] ?? $this->item->title ?? '')
 );
 
 $goal = trim(
-    (string) ($this->item->goal ?? '')
+    (string) ($activeLangTranslations['goal'] ?? $this->item->goal ?? '')
 );
 
 $materialsText = trim(
-    (string) ($this->item->materials ?? '')
+    (string) ($activeLangTranslations['materials'] ?? $this->item->materials ?? '')
 );
 
 $execution = trim(
-    (string) ($this->item->execution ?? '')
+    (string) ($activeLangTranslations['execution'] ?? $this->item->execution ?? '')
 );
 
 $attentionPoints = trim(
-    (string) ($this->item->attention_points ?? '')
+    (string) ($activeLangTranslations['attention_points'] ?? $this->item->attention_points ?? '')
 );
 
 /**
- * Picks the best single-language string from a [language => title] map.
+ * Returns the title strictly for the requested language tag, or an empty
+ * string if no translation exists in that language.
  *
  * @param array<string, string> $translations Language map.
- * @param string                $preferred    Preferred language tag.
- * @param string                $fallback     Fallback language tag.
+ * @param string                $language     Target language tag.
  *
  * @return string
  */
-$resolveSingleLanguageTitle = static function (
+$getStrictLanguageTitle = static function (
     array $translations,
-    string $preferred,
-    string $fallback
+    string $language
 ): string {
-    $preferredVal = trim((string) ($translations[$preferred] ?? ''));
-
-    if ($preferredVal !== '') {
-        return $preferredVal;
+    if ($language === '' || !isset($translations[$language])) {
+        return '';
     }
 
-    $fallbackVal = trim((string) ($translations[$fallback] ?? ''));
-
-    if ($fallbackVal !== '') {
-        return $fallbackVal;
-    }
-
-    foreach ($translations as $candidate) {
-        $clean = trim((string) $candidate);
-
-        if ($clean !== '') {
-            return $clean;
-        }
-    }
-
-    return '';
+    return trim((string) $translations[$language]);
 };
 
 /**
@@ -165,7 +156,7 @@ $exerciseImageUrl = $getImageUrl(
 );
 
 /*
- * Resolve materials for the effective language
+ * Resolve materials strictly for the effective language
  */
 $materialList = [];
 $materialItems = is_array($this->item->material_items ?? null)
@@ -182,11 +173,9 @@ if ($materialItems !== []) {
             ? $matItem['translations']
             : [];
 
-        $matDefaultLang = trim((string) ($matItem['default_language'] ?? $fallbackLanguage));
-        $resolvedTitle  = $resolveSingleLanguageTitle(
+        $resolvedTitle = $getStrictLanguageTitle(
             $matTrans,
-            $effectiveLanguage,
-            $matDefaultLang !== '' ? $matDefaultLang : $fallbackLanguage
+            $effectiveLanguage
         );
 
         if ($resolvedTitle !== '') {
@@ -199,8 +188,6 @@ if ($materialItems !== []) {
         ->select(
             [
                 $database->quoteName('m.id'),
-                $database->quoteName('m.default_language'),
-                $database->quoteName('ml.language'),
                 $database->quoteName('ml.title'),
             ]
         )
@@ -210,48 +197,25 @@ if ($materialItems !== []) {
             . ' ON ' . $database->quoteName('ml.material_id') . ' = ' . $database->quoteName('m.id')
         )
         ->where($database->quoteName('m.exercise_id') . ' = :exercise_id')
+        ->where($database->quoteName('ml.language') . ' = :language')
         ->order($database->quoteName('m.ordering') . ' ASC, ' . $database->quoteName('m.id') . ' ASC')
-        ->bind(':exercise_id', $exerciseId, ParameterType::INTEGER);
+        ->bind(':exercise_id', $exerciseId, ParameterType::INTEGER)
+        ->bind(':language', $effectiveLanguage, ParameterType::STRING);
 
     $database->setQuery($matQuery);
     $matRows = $database->loadObjectList() ?: [];
 
-    $groupedMaterials = [];
-
     foreach ($matRows as $mRow) {
-        $mId   = (int) ($mRow->id ?? 0);
-        $mLang = trim((string) ($mRow->language ?? ''));
-        $mTit  = trim((string) ($mRow->title ?? ''));
+        $mTit = trim((string) ($mRow->title ?? ''));
 
-        if ($mId <= 0 || $mLang === '' || $mTit === '') {
-            continue;
-        }
-
-        if (!isset($groupedMaterials[$mId])) {
-            $groupedMaterials[$mId] = [
-                'default_language' => trim((string) ($mRow->default_language ?? $fallbackLanguage)),
-                'translations'     => [],
-            ];
-        }
-
-        $groupedMaterials[$mId]['translations'][$mLang] = $mTit;
-    }
-
-    foreach ($groupedMaterials as $matGroup) {
-        $resolvedTitle = $resolveSingleLanguageTitle(
-            $matGroup['translations'],
-            $effectiveLanguage,
-            $matGroup['default_language'] !== '' ? $matGroup['default_language'] : $fallbackLanguage
-        );
-
-        if ($resolvedTitle !== '') {
-            $materialList[] = $resolvedTitle;
+        if ($mTit !== '') {
+            $materialList[] = $mTit;
         }
     }
 }
 
 /*
- * Resolve custom tags for the effective language
+ * Resolve custom tags strictly for the effective language
  */
 $tags = [];
 
@@ -273,10 +237,9 @@ if ($exerciseId > 0) {
                 ? $tagTranslationsMap[$tId]
                 : [];
 
-            $resolvedTag = $resolveSingleLanguageTitle(
+            $resolvedTag = $getStrictLanguageTitle(
                 $tMap,
-                $effectiveLanguage,
-                $fallbackLanguage
+                $effectiveLanguage
             );
 
             if ($resolvedTag !== '') {
@@ -289,8 +252,6 @@ if ($exerciseId > 0) {
             ->select(
                 [
                     $database->quoteName('t.id'),
-                    $database->quoteName('t.default_language'),
-                    $database->quoteName('tl.language'),
                     $database->quoteName('tl.title'),
                 ]
             )
@@ -304,43 +265,20 @@ if ($exerciseId > 0) {
                 . ' ON ' . $database->quoteName('tl.tag_id') . ' = ' . $database->quoteName('t.id')
             )
             ->where($database->quoteName('tm.exercise_id') . ' = :exercise_id')
+            ->where($database->quoteName('tl.language') . ' = :language')
             ->where($database->quoteName('t.published') . ' = 1')
             ->order($database->quoteName('t.id') . ' ASC')
-            ->bind(':exercise_id', $exerciseId, ParameterType::INTEGER);
+            ->bind(':exercise_id', $exerciseId, ParameterType::INTEGER)
+            ->bind(':language', $effectiveLanguage, ParameterType::STRING);
 
         $database->setQuery($tagQuery);
         $tagRows = $database->loadObjectList() ?: [];
 
-        $groupedTags = [];
-
         foreach ($tagRows as $tRow) {
-            $tId   = (int) ($tRow->id ?? 0);
-            $tLang = trim((string) ($tRow->language ?? ''));
-            $tTit  = trim((string) ($tRow->title ?? ''));
+            $tTit = trim((string) ($tRow->title ?? ''));
 
-            if ($tId <= 0 || $tLang === '' || $tTit === '') {
-                continue;
-            }
-
-            if (!isset($groupedTags[$tId])) {
-                $groupedTags[$tId] = [
-                    'default_language' => trim((string) ($tRow->default_language ?? $fallbackLanguage)),
-                    'translations'     => [],
-                ];
-            }
-
-            $groupedTags[$tId]['translations'][$tLang] = $tTit;
-        }
-
-        foreach ($groupedTags as $tagGroup) {
-            $resolvedTag = $resolveSingleLanguageTitle(
-                $tagGroup['translations'],
-                $effectiveLanguage,
-                $tagGroup['default_language'] !== '' ? $tagGroup['default_language'] : $fallbackLanguage
-            );
-
-            if ($resolvedTag !== '') {
-                $tags[] = $resolvedTag;
+            if ($tTit !== '') {
+                $tags[] = $tTit;
             }
         }
     }
@@ -359,7 +297,7 @@ if ($backUrl === '') {
 
 $editUrl = (string) ($this->editUrl ?? '');
 
-if ($editUrl === '' && $isOwner && $exerciseId > 0) {
+if ($editUrl === '' && $canEdit && $exerciseId > 0) {
     $editUrl = Route::_(
         'index.php?option=com_disciplinecoach'
         . '&view=exercise'
@@ -370,12 +308,31 @@ if ($editUrl === '' && $isOwner && $exerciseId > 0) {
     );
 }
 
+$deleteUrl = (string) ($this->deleteUrl ?? '');
+
+if ($deleteUrl === '' && $canDelete && $exerciseId > 0) {
+    $deleteUrl = Route::_(
+        'index.php?option=com_disciplinecoach'
+        . '&task=exercise.delete'
+        . '&id=' . $exerciseId
+        . '&discipline_id=' . $disciplineId,
+        false
+    );
+}
+
+$confirmDeleteText = htmlspecialchars(
+    Text::_('COM_DISCIPLINECOACH_EXERCISE_DELETE_CONFIRM'),
+    ENT_QUOTES,
+    'UTF-8'
+);
+
 $pageTitle = $exerciseTitle !== ''
     ? $exerciseTitle
     : Text::_('COM_DISCIPLINECOACH_EXERCISE_VIEW_TITLE');
 ?>
 
-<div class="dc-exercise-view-page<?php echo $isOwner ? ' dc-exercise-owner' : ' dc-exercise-readonly'; ?>">
+<div
+    class="dc-exercise-view-page<?php echo $canEdit ? ' dc-exercise-editable' : ' dc-exercise-readonly'; ?><?php echo $isOwner ? ' dc-exercise-owner' : ''; ?>">
     <header class="dc-exercise-form-header">
         <div class="dc-exercise-form-heading">
             <div class="dc-exercise-form-heading-text">
@@ -383,7 +340,7 @@ $pageTitle = $exerciseTitle !== ''
                     <?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?>
                 </h1>
 
-                <?php if (!$isOwner) : ?>
+                <?php if (!$canEdit) : ?>
                 <p class="dc-exercise-form-introduction">
                     <?php echo Text::_('COM_DISCIPLINECOACH_EXERCISE_READONLY_INTRODUCTION'); ?>
                 </p>
@@ -437,7 +394,7 @@ $pageTitle = $exerciseTitle !== ''
                     <li><?php echo htmlspecialchars($materialLabel, ENT_QUOTES, 'UTF-8'); ?></li>
                     <?php endforeach; ?>
                 </ul>
-                <?php else : ?>
+                <?php elseif ($materialsText !== '') : ?>
                 <?php echo nl2br(htmlspecialchars($materialsText, ENT_QUOTES, 'UTF-8')); ?>
                 <?php endif; ?>
             </div>
@@ -477,10 +434,22 @@ $pageTitle = $exerciseTitle !== ''
     </div>
 
     <div class="dc-exercise-form-actions">
-        <?php if ($isOwner && $editUrl !== '') : ?>
+        <?php if ($canEdit && $editUrl !== '') : ?>
         <a class="btn btn-primary" href="<?php echo htmlspecialchars($editUrl, ENT_QUOTES, 'UTF-8'); ?>">
             <?php echo Text::_('COM_DISCIPLINECOACH_EDIT_EXERCISE'); ?>
         </a>
+        <?php endif; ?>
+
+        <?php if ($canDelete && $deleteUrl !== '' && $exerciseId > 0) : ?>
+        <form action="<?php echo htmlspecialchars($deleteUrl, ENT_QUOTES, 'UTF-8'); ?>" method="post"
+            class="d-inline dc-exercise-delete-form" onsubmit="return confirm('<?php echo $confirmDeleteText; ?>');">
+            <input type="hidden" name="jform[id]" value="<?php echo $exerciseId; ?>">
+            <input type="hidden" name="jform[discipline_id]" value="<?php echo $disciplineId; ?>">
+            <button type="submit" class="btn btn-danger" name="task" value="exercise.delete">
+                <?php echo Text::_('COM_DISCIPLINECOACH_DELETE_EXERCISE'); ?>
+            </button>
+            <?php echo HTMLHelper::_('form.token'); ?>
+        </form>
         <?php endif; ?>
 
         <a class="btn btn-secondary" href="<?php echo htmlspecialchars($backUrl, ENT_QUOTES, 'UTF-8'); ?>">

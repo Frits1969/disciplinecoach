@@ -8,11 +8,59 @@ This changelog serves both Dutch-speaking and English-speaking users and contrib
 
 # Nederlands
 
+## [0.2.1] - 2026-12-18
+
+### Samenvatting
+
+Versie 0.2.1 is een stabiele uitbreidings- en kwaliteitsrelease bovenop 0.2.0. Trainers kunnen nu afbeeldingen uploaden, vervangen en verwijderen bij oefeningen, de installer maakt automatisch de benodigde mediamappen aan, PHP 8+ referentiefouten bij database-aanroepen zijn opgelost en het backoffice-overzicht van disciplines toont en sorteert het aantal trainers.
+
+---
+
+### Toegevoegd
+
+- **Afbeeldingen bij oefeningen**: uploaden, vervangen en verwijderen van afbeeldingen via `ExerciseImageService`, met een limiet van 5 MB, MIME-validatie via `getimagesize()`, 16-hex bestandsnamen en opslag onder `images/disciplinecoach/exercises/<discipline_id>/`.
+- **Automatische mediamappen**: `script.php` maakt bij installatie en upgrade `images/disciplinecoach/` en `images/disciplinecoach/exercises/` (inclusief `index.html`-bescherming) aan.
+- **Backoffice Disciplines — trainerskolom**: kolom en sorteerbaarheid (`trainer_count`) toegevoegd aan `DisciplinesModel.php` en `administrator/tmpl/disciplines/default.php` op basis van unieke leden uit `#__dc_discipline_memberships`.
+- **Vertaalsleutels voor uploads**: `COM_DISCIPLINECOACH_EXERCISE_IMAGE_UPLOAD_FAILED`, `COM_DISCIPLINECOACH_EXERCISE_IMAGE_TOO_LARGE` en `COM_DISCIPLINECOACH_EXERCISE_IMAGE_INVALID_TYPE` toegevoegd in `nl-NL` en `en-GB`.
+
+### Gewijzigd & Verbeterd
+
+- **Modulaire oefeningarchitectuur**: oefeninglogica opgesplitst in `ExerciseModel`, `ExerciseImageService` en `ExerciseMetadataHelper`.
+- **PHP 8+ referentieveiligheid**: inline `(object)`-casts bij `insertObject()` en `updateObject()` vervangen door objectvariabelen in `ExerciseModel` (o.a. `updateExercise()`, `saveCustomTags()` en `saveExerciseMaterials()`) en gecontroleerd in `ExerciseMetadataHelper`.
+- **Installer & XML**: `com_disciplinecoach.xml` en `script.php` bijgewerkt voor mediamappen, content types en release `0.2.1`.
+- **Taalbestanden**: administrator `.ini`-bestanden (`nl-NL` en `en-GB`) opgeschoond (dubbele sleutels verwijderd) en voorzien van uniforme kolomkoppen.
+- **Documentatie**: projectdocumentatie bijgewerkt naar versie `0.2.1` in zowel Nederlands als Engels.
+
+---
+
+### Huidige Status
+
+Beschikbare functionaliteit in versie 0.2.1:
+
+- Disciplinebeheer (Administrator), inclusief aantal trainers per discipline en sortering
+- Membershipbeheer & Moderatorbeheer
+- Discipline Requests workflow
+- Dashboard statistieken & Moderator-indicatoren (👑)
+- Meertalige disciplines, oefeningen, tags en materialen
+- Afbeeldingen uploaden, vervangen en verwijderen bij oefeningen
+- Frontend oefeningenoverzicht, zoek- en filteropties, aanmaken/bewerken en detailweergave
+- Meertalige frontend routing en taalwisseling
+
+---
+
+### Componentinformatie
+
+- **Component:** DisciplineCoach (`com_disciplinecoach`)
+- **Status:** Release 0.2.1
+- **Auteur:** Frits van Leeuwen
+
+---
+
 ## [0.2.0] - 2026-12-16
 
 ### Samenvatting
 
-Versie 0.2.0 markeert de overgang van puur disciplinebeheer naar daadwerkelijke trainingsinhoud. Trainers kunnen nu binnen hun geselecteerde disciplines meertalige oefeningen aanmaken, beheren, doorzoeken en delen.
+Versie 0.2.0 markeert de overgang van puur disciplinebeheer naar daadwerkelijke trainingsinhoud. Trainers kunnen binnen hun geselecteerde disciplines meertalige oefeningen aanmaken, beheren, doorzoeken en delen.
 
 ---
 
@@ -80,33 +128,6 @@ Versie 0.2.0 markeert de overgang van puur disciplinebeheer naar daadwerkelijke 
 
 ---
 
-### Huidige Status
-
-Beschikbare functionaliteit in versie 0.2.0:
-
-- Disciplinebeheer (Administrator)
-- Membershipbeheer & Moderatorbeheer
-- Discipline Requests workflow
-- Dashboard statistieken & Moderator-indicatoren (👑)
-- Meertalige disciplines, oefeningen, tags en materialen
-- Frontend oefeningenoverzicht, zoek- en filteropties, aanmaken/bewerken en detailweergave
-- Meertalige frontend routing en taalwisseling
-
----
-
-### Volgende Aandachtsgebieden
-
-Gepland voor komende versies:
-
-- Afbeeldingen toevoegen en basisafbeeldingen voor oefeningen
-- Oefeningen archiveren, verwijderen en tijdsduur beheren
-- Oefenbibliotheken en favorieten
-- Oefeningen kopiëren en verbeteren (samenwerking & moderatortools)
-- Trainingsblokken en volledige trainingsplannen
-- Uitbreiding van dashboardstatistieken (aantal oefeningen, trainingsplannen, moderators)
-
----
-
 ### Componentinformatie
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
@@ -116,6 +137,54 @@ Gepland voor komende versies:
 ---
 
 # English
+
+## [0.2.1] - 2026-12-18
+
+### Summary
+
+Version 0.2.1 is a stable feature and quality release on top of 0.2.0. Trainers can now upload, replace and delete exercise images, the installer automatically creates the required media folders, PHP 8+ reference-passing issues in database calls are resolved, and the backoffice disciplines overview displays and sorts by trainer count.
+
+---
+
+### Added
+
+- **Exercise images**: upload, replace and delete images via `ExerciseImageService`, with a 5 MB limit, `getimagesize()` MIME validation, 16-hex filenames and storage under `images/disciplinecoach/exercises/<discipline_id>/`.
+- **Automatic media directories**: `script.php` creates `images/disciplinecoach/` and `images/disciplinecoach/exercises/` (with `index.html` protection) during install and upgrade.
+- **Backoffice Disciplines — trainer count column**: added a sortable `trainer_count` column to `DisciplinesModel.php` and `administrator/tmpl/disciplines/default.php` based on unique members in `#__dc_discipline_memberships`.
+- **Upload error language keys**: added `COM_DISCIPLINECOACH_EXERCISE_IMAGE_UPLOAD_FAILED`, `COM_DISCIPLINECOACH_EXERCISE_IMAGE_TOO_LARGE` and `COM_DISCIPLINECOACH_EXERCISE_IMAGE_INVALID_TYPE` in `nl-NL` and `en-GB`.
+
+### Changed & Improved
+
+- **Modular exercise architecture**: split exercise logic into `ExerciseModel`, `ExerciseImageService` and `ExerciseMetadataHelper`.
+- **PHP 8+ reference safety**: replaced inline `(object)` casts in `insertObject()` and `updateObject()` calls with object variables in `ExerciseModel` (including `updateExercise()`, `saveCustomTags()` and `saveExerciseMaterials()`) and verified `ExerciseMetadataHelper`.
+- **Installer & XML**: updated `com_disciplinecoach.xml` and `script.php` for media folders, content types and release `0.2.1`.
+- **Language files**: cleaned up administrator `.ini` files (`nl-NL` and `en-GB`), removing duplicate keys and aligning column headers.
+- **Documentation**: updated project documentation to version `0.2.1` in both Dutch and English.
+
+---
+
+### Current State
+
+Available functionality in version 0.2.1:
+
+- Discipline Management (Administrator), including trainer counts and sorting
+- Membership & Moderator Management
+- Discipline Requests Workflow
+- Dashboard Statistics & Moderator Indicators (👑)
+- Multilingual Disciplines, Exercises, Tags and Materials
+- Exercise image uploads, replacements and deletions
+- Frontend Exercises Overview, Search & Filters, Create/Edit Form and Detail View
+- Multilingual Frontend Routing and Language Switching
+
+---
+
+### Component Information
+
+- **Component:** DisciplineCoach (`com_disciplinecoach`)
+- **Status:** Release 0.2.1
+- **Author:** Frits van Leeuwen
+
+---
 
 ## [0.2.0] - 2026-12-16
 
@@ -186,33 +255,6 @@ Version 0.2.0 marks the transition from pure discipline administration to active
 
 - Configured `0.2.0.sql` update script and removed superseded intermediate SQL update scripts (`0.1.3.sql`–`0.1.6.sql`); fresh installations build the full schema from `install.sql`.
 - Updated frontend discipline selection (`DisciplinesModel`, `default.php`, CSS and JS) to support launching exercises from selected discipline cards.
-
----
-
-### Current State
-
-Available functionality in version 0.2.0:
-
-- Discipline Management (Administrator)
-- Membership & Moderator Management
-- Discipline Requests Workflow
-- Dashboard Statistics & Moderator Indicators (👑)
-- Multilingual Disciplines, Exercises, Tags and Materials
-- Frontend Exercises Overview, Search & Filters, Create/Edit Form and Detail View
-- Multilingual Frontend Routing and Language Switching
-
----
-
-### Next Focus Areas
-
-Planned for upcoming versions:
-
-- Exercise image uploads and shared base images
-- Exercise archiving, deletion and duration management in the UI
-- Exercise libraries and favorites
-- Copying and improving exercises (collaboration & moderator review tools)
-- Training blocks and complete training plans
-- Expanded dashboard statistics (exercise count, training plan count, moderator count)
 
 ---
 

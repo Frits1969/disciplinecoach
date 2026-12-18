@@ -2,7 +2,7 @@
 
 ## Discipline Management and Training Preparation Platform for Joomla
 
-**Version / Versie:** 0.2.0
+**Version / Versie:** 0.2.1
 
 ---
 
@@ -14,11 +14,11 @@ DisciplineCoach is een Joomla-component voor het beheren van disciplines, member
 
 Het platform ondersteunt trainers bij het organiseren, voorbereiden en delen van kennis, oefeningen en trainingen.
 
-Met versie 0.2.0 zet DisciplineCoach de stap van disciplinebeheer naar daadwerkelijke trainingsinhoud: trainers kunnen binnen hun gekozen disciplines meertalige oefeningen aanmaken, beheren, filteren en met elkaar delen.
+Met versie 0.2.1 is de basis uit 0.2.0 verder verstevigd met afbeeldingen bij oefeningen (uploaden, vervangen en verwijderen), automatische aanmaak van mediamappen via het installatiescript, PHP 8+ referentieveiligheid en een sorteerbare trainerskolom in het backoffice-overzicht van disciplines.
 
 ---
 
-## Huidige Functionaliteit (v0.2.0)
+## Huidige Functionaliteit (v0.2.1)
 
 ### Disciplinebeheer
 
@@ -30,6 +30,7 @@ Administrators kunnen:
 - Disciplines publiceren
 - Disciplines archiveren
 - Afbeeldingen koppelen aan disciplines
+- In het overzicht het aantal unieke trainers per discipline bekijken en sorteren
 
 ---
 
@@ -118,12 +119,13 @@ Ingelogde leden van een discipline krijgen toegang tot het oefeningenoverzicht (
 
 ---
 
-### Oefeningformulier en Detailweergave (Frontend)
+### Oefeningformulier, Afbeeldingen en Detailweergave (Frontend)
 
 Trainers kunnen oefeningen aanmaken, bewerken en bekijken (`view=exercise`):
 
 - **Taaltabbladen**: per actieve Joomla Content Language, standaard geopend op de actieve taal van de gebruiker
 - **Velden per taal**: titel, doel, uitvoering en aanwijzingen
+- **Afbeeldingen**: uploaden, vervangen en verwijderen van oefeningafbeeldingen (max. 5 MB, MIME-check via `getimagesize()`, opgeslagen onder `images/disciplinecoach/exercises/<discipline_id>/`)
 - **Benodigde materialen**: per taal invoeren met automatische suggesties vanuit bestaande materialen in dezelfde discipline, met strikte taalscheiding
 - **Discipline-gebonden tags**: bestaande tags kiezen of nieuwe tags aanmaken (na bevestiging) met strikte taalscheiding per taal
 - **Statusbeheer**: opslaan als *Concept* (`0`) of *Gepubliceerd* (`1`), met knoppen voor *Opslaan*, *Opslaan en sluiten* en *Annuleren*
@@ -158,9 +160,9 @@ Dashboardstatistieken:
 
 DisciplineCoach ontwikkelt zich van een component voor disciplinebeheer tot een compleet platform voor trainingsvoorbereiding.
 
-Trainers kunnen nu al oefeningen vastleggen en delen, en kunnen straks ook:
+Trainers kunnen nu al oefeningen met afbeeldingen vastleggen en delen, en kunnen straks ook:
 
-- Afbeeldingen toevoegen en samenstellen bij oefeningen
+- Meerdere afbeeldingen en basisafbeeldingen samenstellen bij oefeningen
 - Persoonlijke oefenbibliotheken en favorieten beheren
 - Oefeningen van collega's kopiëren en verbeteren
 - Volledige trainingsplannen en trainingsblokken opbouwen en hergebruiken
@@ -224,7 +226,7 @@ Verdere ontwikkeling volgt deze principes:
 ### Platform
 
 - Joomla 6.2+
-- PHP 8.2+
+- PHP 8.2+ (getest op PHP 8.5+)
 - MySQL / MariaDB
 
 ### Component
@@ -249,7 +251,7 @@ com_disciplinecoach
 #__dc_exercise_materials_lang
 ```
 
-Daarnaast wordt het contenttype `com_disciplinecoach.exercise` geregistreerd in `#__content_types`.
+Daarnaast wordt het contenttype `com_disciplinecoach.exercise` geregistreerd in `#__content_types` en maakt `script.php` automatisch `images/disciplinecoach/exercises/` aan.
 
 ---
 
@@ -281,13 +283,13 @@ com_disciplinecoach/
 Huidige release:
 
 ```text
-0.2.0
+0.2.1
 ```
 
 Huidige focus:
 
 ```text
-Oefeningenbeheer (Frontend)
+Oefeningenbeheer & Media (Frontend)
 Meertalige oefeningen, tags en materialen
 Kennisdeling binnen disciplines
 Voorbereiding op trainingsplannen
@@ -309,11 +311,11 @@ DisciplineCoach is a Joomla component for managing disciplines, memberships, mod
 
 The platform supports trainers in organizing, preparing and sharing knowledge, exercises and training plans.
 
-With version 0.2.0, DisciplineCoach moves beyond discipline administration into training content: trainers can create, manage, filter and share multilingual exercises within their selected disciplines.
+With version 0.2.1, the 0.2.0 foundation is strengthened with exercise image support (upload, replace and delete), automatic media folder creation via the installer script, PHP 8+ reference safety and a sortable trainer count column in the backoffice disciplines overview.
 
 ---
 
-## Current Functionality (v0.2.0)
+## Current Functionality (v0.2.1)
 
 ### Discipline Management
 
@@ -325,6 +327,7 @@ Administrators can:
 - Publish disciplines
 - Archive disciplines
 - Assign images to disciplines
+- View and sort by unique trainer count per discipline in the overview
 
 ---
 
@@ -413,12 +416,13 @@ Logged-in members of a discipline can access the exercises overview (`view=exerc
 
 ---
 
-### Exercise Form and Detail View (Frontend)
+### Exercise Form, Images and Detail View (Frontend)
 
 Trainers can create, edit and view exercises (`view=exercise`):
 
 - **Language tabs**: one tab per active Joomla Content Language, defaulting to the user's active language
 - **Per-language fields**: title, goal, instructions and points of attention
+- **Images**: upload, replace and delete exercise images (max 5 MB, MIME check via `getimagesize()`, stored under `images/disciplinecoach/exercises/<discipline_id>/`)
 - **Required materials**: entered per language with autocomplete suggestions from existing materials in the same discipline, keeping languages strictly separated
 - **Discipline-scoped tags**: select existing tags or create new tags (with confirmation) with strict per-language separation
 - **Status management**: save as *Draft* (`0`) or *Published* (`1`), with *Save*, *Save and close* and *Cancel* actions
@@ -453,9 +457,9 @@ Dashboard statistics:
 
 DisciplineCoach is evolving from a discipline management component into a complete training preparation platform.
 
-Trainers can already create and share exercises, and will soon be able to:
+Trainers can already create, illustrate and share exercises, and will soon be able to:
 
-- Add and compose instructional images for exercises
+- Add multiple images and compose instructional base images for exercises
 - Build personal exercise libraries and favorites
 - Copy and improve exercises created by peers
 - Create and reuse complete training blocks and training plans
@@ -519,7 +523,7 @@ Future development follows these principles:
 ### Platform
 
 - Joomla 6.2+
-- PHP 8.2+
+- PHP 8.2+ (tested on PHP 8.5+)
 - MySQL / MariaDB
 
 ### Component
@@ -544,7 +548,7 @@ com_disciplinecoach
 #__dc_exercise_materials_lang
 ```
 
-In addition, the content type `com_disciplinecoach.exercise` is registered in `#__content_types`.
+In addition, the content type `com_disciplinecoach.exercise` is registered in `#__content_types` and `script.php` automatically creates `images/disciplinecoach/exercises/`.
 
 ---
 
@@ -576,13 +580,13 @@ com_disciplinecoach/
 Current Release:
 
 ```text
-0.2.0
+0.2.1
 ```
 
 Current Focus:
 
 ```text
-Frontend Exercise Management
+Exercise & Media Management (Frontend)
 Multilingual Exercises, Tags and Materials
 Knowledge Sharing within Disciplines
 Preparation for Training Plans

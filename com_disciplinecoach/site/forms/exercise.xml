@@ -10,8 +10,8 @@ Purpose     : Defines the frontend form used by trainers to create
 
 Author      : Frits van Leeuwen
 Created     : 2026-12-06
-Modified    : 2026-12-13
-Version     : 0.2.0
+Modified    : 2026-12-18
+Version     : 0.2.1
 
 Copyright   : Copyright (C) 2026 Frits van Leeuwen
 License     : GNU General Public License version 2 or later ========================================================================
@@ -34,6 +34,12 @@ License     : GNU General Public License version 2 or later ====================
         <field name="execution" type="editor" label="COM_DISCIPLINECOACH_EXERCISE_EXECUTION_LABEL" description="COM_DISCIPLINECOACH_EXERCISE_EXECUTION_DESCRIPTION" filter="safehtml" buttons="true" hide="readmore,pagebreak" />
 
         <field name="attention_points" type="textarea" label="COM_DISCIPLINECOACH_EXERCISE_ATTENTION_POINTS_LABEL" description="COM_DISCIPLINECOACH_EXERCISE_ATTENTION_POINTS_DESCRIPTION" filter="safehtml" rows="6" cols="60" />
+
+        <field name="image" type="hidden" filter="string" />
+
+        <field name="image_file" type="file" label="COM_DISCIPLINECOACH_EXERCISE_IMAGE_LABEL" description="COM_DISCIPLINECOACH_EXERCISE_IMAGE_DESCRIPTION" accept="image/jpeg,image/png,image/webp,image/gif" />
+
+        <field name="remove_image" type="checkbox" label="COM_DISCIPLINECOACH_EXERCISE_REMOVE_IMAGE" value="1" filter="integer" />
 
         <field name="published" type="list" label="COM_DISCIPLINECOACH_EXERCISE_STATUS_LABEL" description="COM_DISCIPLINECOACH_EXERCISE_STATUS_DESCRIPTION" default="0" filter="integer">
             <option value="0">

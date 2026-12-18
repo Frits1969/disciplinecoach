@@ -1,6 +1,6 @@
 # Vision / Visie
 
-**Version / Versie:** 0.2.0
+**Version / Versie:** 0.2.1
 
 ---
 
@@ -12,17 +12,17 @@ DisciplineCoach is meer dan een component voor disciplinebeheer.
 
 Het doel is om uit te groeien tot een compleet platform voor trainingsvoorbereiding binnen Joomla.
 
-Trainers kunnen inloggen op de website en daar hun volledige trainingsvoorbereiding maken, beheren, delen en hergebruiken. Met versie 0.2.0 is de eerste grote stap gezet met meertalige oefeningen, materialen en tags per discipline.
+Trainers kunnen inloggen op de website en daar hun volledige trainingsvoorbereiding maken, beheren, delen en hergebruiken. Met versie 0.2.0 is de grote stap gezet met meertalige oefeningen, materialen en tags per discipline; versie 0.2.1 voegt daar afbeeldingen bij oefeningen en een sorteerbaar trainersoverzicht in de backoffice aan toe.
 
 ---
 
 ## Oefeningen
 
-Trainers kunnen (deels gerealiseerd in v0.2.0, verder uit te breiden):
+Trainers kunnen (deels gerealiseerd in v0.2.0/0.2.1, verder uit te breiden):
 
 - Oefeningen aanmaken *(gerealiseerd in v0.2.0)*
 - Oefeningen meertalig beschrijven met doel, uitvoering, aanwijzingen en materialen *(gerealiseerd in v0.2.0)*
-- Afbeeldingen toevoegen ter ondersteuning van oefeningen *(gepland)*
+- Afbeeldingen toevoegen, vervangen en verwijderen ter ondersteuning van oefeningen *(gerealiseerd in v0.2.1)*
 - Afbeeldingen samenstellen om oefeningen te verduidelijken *(gepland)*
 - Persoonlijke oefenbibliotheken opbouwen *(gepland)*
 - Oefeningen hergebruiken in meerdere trainingen *(gepland)*
@@ -100,7 +100,7 @@ Bij verdere ontwikkeling gelden de volgende uitgangspunten:
 ### Componentinformatie
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Versie:** 0.2.0
+- **Versie:** 0.2.1
 - **Auteur:** Frits van Leeuwen
 
 ---
@@ -113,17 +113,17 @@ DisciplineCoach is more than a discipline management component.
 
 Its goal is to evolve into a complete training preparation platform within Joomla.
 
-Trainers can log into the website and create, manage, share and reuse their complete training preparations. Version 0.2.0 marks the first major implementation milestone toward that goal with multilingual exercises, materials and discipline-scoped tags.
+Trainers can log into the website and create, manage, share and reuse their complete training preparations. Version 0.2.0 established multilingual exercises, materials and discipline-scoped tags, and version 0.2.1 adds exercise images as well as a sortable trainer count in the backoffice disciplines overview.
 
 ---
 
 ## Exercises
 
-Trainers can (partially implemented in v0.2.0, with further extensions planned):
+Trainers can (partially implemented in v0.2.0/0.2.1, with further extensions planned):
 
 - Create exercises *(implemented in v0.2.0)*
 - Describe exercises in multiple languages with goal, instructions, points of attention and materials *(implemented in v0.2.0)*
-- Add images to support exercises *(planned)*
+- Add, replace and delete images to support exercises *(implemented in v0.2.1)*
 - Combine images to clarify exercises *(planned)*
 - Build personal exercise libraries *(planned)*
 - Reuse exercises across multiple training sessions *(planned)*
@@ -201,5 +201,5 @@ Future development should follow these principles:
 ### Component Information
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Version:** 0.2.0
+- **Version:** 0.2.1
 - **Author:** Frits van Leeuwen

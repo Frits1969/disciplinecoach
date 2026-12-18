@@ -8,12 +8,13 @@
  * File        : HtmlView.php
  * Path        : site/src/View/Exercise/HtmlView.php
  * Purpose     : Prepares and displays either the frontend exercise form
- *               or the exercise detail view for trainers.
+ *               or the exercise detail view for trainers and discipline
+ *               moderators.
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-12-06
- * Modified    : 2026-12-14
- * Version     : 0.2.0
+ * Modified    : 2026-12-17
+ * Version     : 0.2.1
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -40,8 +41,9 @@ use RuntimeException;
  * Frontend HTML view for creating, editing and viewing an exercise.
  *
  * The view verifies that the trainer is logged in, loads the requested
- * exercise and confirms that the trainer has access to the selected
- * discipline before displaying either the edit form or the detail view.
+ * exercise, checks owner/moderator permissions and confirms that the
+ * trainer has access to the selected discipline before displaying either
+ * the edit form or the detail view.
  */
 class HtmlView extends BaseHtmlView
 {
@@ -83,6 +85,20 @@ class HtmlView extends BaseHtmlView
     protected bool $isOwner = false;
 
     /**
+     * Indicates whether the current user may edit the exercise.
+     *
+     * @var bool
+     */
+    protected bool $canEdit = false;
+
+    /**
+     * Indicates whether the current user may delete the exercise.
+     *
+     * @var bool
+     */
+    protected bool $canDelete = false;
+
+    /**
      * URL of the exercises overview for the selected discipline.
      *
      * @var string
@@ -95,6 +111,13 @@ class HtmlView extends BaseHtmlView
      * @var string
      */
     protected string $editUrl = '';
+
+    /**
+     * Delete task URL for the current exercise.
+     *
+     * @var string
+     */
+    protected string $deleteUrl = '';
 
     /**
      * Available site content languages keyed by language tag.
@@ -165,10 +188,14 @@ class HtmlView extends BaseHtmlView
         $exerciseId = $input->getInt('id', 0);
         $layout     = $this->getLayout();
 
-        $this->isNew = $exerciseId === 0;
+        $this->isNew     = $exerciseId === 0;
+        $this->isOwner   = false;
+        $this->canEdit   = false;
+        $this->canDelete = false;
 
         if ($this->isNew) {
             $this->isOwner = true;
+            $this->canEdit = true;
         } else {
             $this->item = $model->getItem(
                 $exerciseId
@@ -197,6 +224,14 @@ class HtmlView extends BaseHtmlView
                     403
                 );
             }
+
+            $this->canEdit = method_exists($model, 'canEditExercise')
+                ? (bool) $model->canEditExercise($this->item, $userId)
+                : $this->isOwner;
+
+            $this->canDelete = method_exists($model, 'canDeleteExercise')
+                ? (bool) $model->canDeleteExercise($this->item, $userId)
+                : $this->isOwner;
         }
 
         $disciplineId = $this->isNew
@@ -227,7 +262,7 @@ class HtmlView extends BaseHtmlView
 
         if (
             !$this->isNew
-            && !$this->isOwner
+            && !$this->canEdit
             && $layout === 'edit'
         ) {
             $readOnlyUrl = Route::_(
@@ -269,7 +304,7 @@ class HtmlView extends BaseHtmlView
             false
         );
 
-        if (!$this->isNew && $this->isOwner) {
+        if (!$this->isNew && $this->canEdit) {
             $this->editUrl = Route::_(
                 'index.php?option=com_disciplinecoach'
                 . '&view=exercise'
@@ -280,6 +315,18 @@ class HtmlView extends BaseHtmlView
             );
         } else {
             $this->editUrl = '';
+        }
+
+        if (!$this->isNew && $this->canDelete) {
+            $this->deleteUrl = Route::_(
+                'index.php?option=com_disciplinecoach'
+                . '&task=exercise.delete'
+                . '&id=' . $exerciseId
+                . '&discipline_id=' . $disciplineId,
+                false
+            );
+        } else {
+            $this->deleteUrl = '';
         }
 
         $this->prepareDocument();
@@ -403,7 +450,7 @@ class HtmlView extends BaseHtmlView
                 (string) ($this->item->title ?? '')
             );
 
-            if (!$this->isOwner) {
+            if (!$this->canEdit) {
                 $title = $exerciseTitle !== ''
                     ? $exerciseTitle
                     : Text::_(

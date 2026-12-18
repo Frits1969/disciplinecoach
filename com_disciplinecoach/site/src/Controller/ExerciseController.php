@@ -7,13 +7,14 @@
  *
  * File        : ExerciseController.php
  * Path        : site/src/Controller/ExerciseController.php
- * Purpose     : Handles saving and cancelling exercises entered by
- *               trainers through the frontend exercise form.
+ * Purpose     : Handles saving, deleting and cancelling exercises entered by
+ *               trainers or discipline moderators through the frontend
+ *               exercise views.
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-12-06
- * Modified    : 2026-12-13
- * Version     : 0.2.0
+ * Modified    : 2026-12-17
+ * Version     : 0.2.1
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -33,11 +34,11 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Controller for creating and editing frontend exercises.
+ * Controller for creating, editing, deleting and cancelling frontend exercises.
  *
- * The controller processes submitted exercise forms, delegates
- * validation and saving to ExerciseModel and redirects the trainer
- * to either the form or the exercises overview.
+ * The controller processes submitted exercise forms and delete requests,
+ * delegates validation, persistence and deletion to ExerciseModel and
+ * redirects the user to the appropriate view.
  */
 class ExerciseController extends BaseController
 {
@@ -118,7 +119,7 @@ class ExerciseController extends BaseController
                 $savedExerciseId
             );
 
-            if ($savedExercise !== null) {
+            if ($savedExercise !== null && (int) ($savedExercise->discipline_id ?? 0) > 0) {
                 $disciplineId = (int) $savedExercise->discipline_id;
             }
 
@@ -184,6 +185,115 @@ class ExerciseController extends BaseController
     public function apply(): void
     {
         $this->save(true);
+    }
+
+    /**
+     * Deletes an exercise when permitted for the current user.
+     *
+     * @return void
+     */
+    public function delete(): void
+    {
+        $this->checkToken();
+
+        $application = Factory::getApplication();
+        $identity    = $application->getIdentity();
+
+        if ((int) ($identity->id ?? 0) === 0) {
+            throw new RuntimeException(
+                Text::_('COM_DISCIPLINECOACH_LOGIN_REQUIRED'),
+                403
+            );
+        }
+
+        $input = $application->getInput();
+
+        $submittedData = $input->post->get(
+            'jform',
+            [],
+            'array'
+        );
+
+        $cid = $input->post->get(
+            'cid',
+            [],
+            'array'
+        );
+
+        $cidExerciseId = 0;
+
+        if (!empty($cid)) {
+            $cidExerciseId = (int) reset($cid);
+        }
+
+        $exerciseId = (int) (
+            $submittedData['id']
+            ?? $input->getInt('id', 0)
+            ?: $cidExerciseId
+        );
+
+        $disciplineId = (int) (
+            $submittedData['discipline_id']
+            ?? $input->getInt('discipline_id', 0)
+        );
+
+        $model = $this->getModel(
+            'Exercise',
+            'Site'
+        );
+
+        if ($model === null) {
+            throw new RuntimeException(
+                Text::_('COM_DISCIPLINECOACH_MODEL_NOT_FOUND'),
+                500
+            );
+        }
+
+        if ($disciplineId <= 0 && $exerciseId > 0) {
+            $existingItem = $model->getItem($exerciseId);
+
+            if ($existingItem !== null) {
+                $disciplineId = (int) ($existingItem->discipline_id ?? 0);
+            }
+        }
+
+        try {
+            $model->delete($exerciseId);
+
+            $application->setUserState(
+                $this->formDataContext,
+                null
+            );
+
+            $this->setRedirect(
+                $this->getExercisesUrl($disciplineId),
+                Text::_('COM_DISCIPLINECOACH_EXERCISE_DELETED'),
+                'message'
+            );
+        } catch (Throwable $exception) {
+            $message = trim($exception->getMessage());
+
+            if ($message === '') {
+                $message = Text::_('COM_DISCIPLINECOACH_EXERCISE_DELETE_FAILED');
+            }
+
+            $application->enqueueMessage(
+                $message,
+                'error'
+            );
+
+            if ($exerciseId > 0) {
+                $this->setRedirect(
+                    $this->getDetailUrl($disciplineId, $exerciseId)
+                );
+
+                return;
+            }
+
+            $this->setRedirect(
+                $this->getExercisesUrl($disciplineId)
+            );
+        }
     }
 
     /**
@@ -268,6 +378,32 @@ class ExerciseController extends BaseController
         if ($exerciseId > 0) {
             $url .= '&id=' . $exerciseId;
         }
+
+        if ($disciplineId > 0) {
+            $url .= '&discipline_id=' . $disciplineId;
+        }
+
+        return Route::_(
+            $url,
+            false
+        );
+    }
+
+    /**
+     * Builds the URL for the read-only exercise detail view.
+     *
+     * @param int $disciplineId Discipline ID.
+     * @param int $exerciseId   Exercise ID.
+     *
+     * @return string
+     */
+    protected function getDetailUrl(
+        int $disciplineId,
+        int $exerciseId
+    ): string {
+        $url = 'index.php?option=com_disciplinecoach'
+            . '&view=exercise'
+            . '&id=' . $exerciseId;
 
         if ($disciplineId > 0) {
             $url .= '&discipline_id=' . $disciplineId;
