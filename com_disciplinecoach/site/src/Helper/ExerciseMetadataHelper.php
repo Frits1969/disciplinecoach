@@ -13,7 +13,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-12-18
- * Version     : 0.2.1
+ * Modified    : 2026-12-20
+ * Version     : 0.2.2
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -137,10 +138,19 @@ class ExerciseMetadataHelper
     {
         $materials = $this->db->setQuery(
             $this->db->createQuery()
-                ->select(['id', 'default_language', 'ordering'])
-                ->from($this->db->quoteName('#__dc_exercise_materials'))
-                ->where('exercise_id = :eid')
-                ->order('ordering ASC, id ASC')
+                ->select([
+                    $this->db->quoteName('m.id'),
+                    $this->db->quoteName('m.default_language'),
+                    $this->db->quoteName('material_map.ordering'),
+                ])
+                ->from($this->db->quoteName('#__dc_exercise_material_map', 'material_map'))
+                ->innerJoin(
+                    $this->db->quoteName('#__dc_exercise_materials', 'm')
+                    . ' ON ' . $this->db->quoteName('m.id')
+                    . ' = ' . $this->db->quoteName('material_map.material_id')
+                )
+                ->where($this->db->quoteName('material_map.exercise_id') . ' = :eid')
+                ->order($this->db->quoteName('material_map.ordering') . ' ASC, ' . $this->db->quoteName('m.id') . ' ASC')
                 ->bind(':eid', $exerciseId, ParameterType::INTEGER)
         )->loadObjectList() ?: [];
 
@@ -222,8 +232,8 @@ class ExerciseMetadataHelper
         return $result;
     }
 
-    /** Normalizes submitted material rows, with textarea fallback when empty. */
-    public function prepareMaterialItems(array $rawItems, string $activeLanguage, string $fallbackText = ''): array
+    /** Normalizes submitted material rows, with textarea fallback and reusable translations. */
+    public function prepareMaterialItems(array $rawItems, string $activeLanguage, string $fallbackText = '', int $disciplineId = 0): array
     {
         $items = [];
         foreach ($rawItems as $index => $row) {
@@ -234,6 +244,12 @@ class ExerciseMetadataHelper
             $flatTitle  = trim((string) ($row['title'] ?? ''));
             if ($flatTitle !== '' && !isset($cleanTrans[$activeLanguage])) {
                 $cleanTrans[$activeLanguage] = $flatTitle;
+            }
+            if ($cleanTrans !== [] && $disciplineId > 0) {
+                $cleanTrans = $this->mergeReusableMaterialTranslations(
+                    $cleanTrans,
+                    $disciplineId
+                );
             }
             if ($cleanTrans === []) {
                 continue;
@@ -257,12 +273,87 @@ class ExerciseMetadataHelper
             foreach (preg_split('/\r\n|\r|\n/', $fallbackText) ?: [] as $line) {
                 $clean = trim((string) $line);
                 if ($clean !== '') {
-                    $items[] = ['id' => 0, 'default_language' => $activeLanguage, 'ordering' => $ord++, 'translations' => [$activeLanguage => $clean]];
+                    $translations = [$activeLanguage => $clean];
+                    if ($disciplineId > 0) {
+                        $translations = $this->mergeReusableMaterialTranslations(
+                            $translations,
+                            $disciplineId
+                        );
+                    }
+                    $items[] = [
+                        'id'               => 0,
+                        'default_language' => $activeLanguage,
+                        'ordering'         => $ord++,
+                        'translations'     => $translations,
+                    ];
                 }
             }
         }
 
         return $items;
+    }
+
+    /**
+     * Adds every stored translation of a recognized reusable material.
+     *
+     * Recognition is exact and case-insensitive within the requested discipline.
+     * It prevents a selected existing material from losing translations in
+     * other language tabs because of incomplete browser-side hidden fields.
+     */
+    public function mergeReusableMaterialTranslations(array $submittedTranslations, int $disciplineId): array
+    {
+        $matchedMaterialId = 0;
+
+        foreach ($submittedTranslations as $lang => $title) {
+            $cleanLang = trim((string) $lang);
+            $cleanTitle = trim((string) $title);
+            if ($cleanLang === '' || $cleanTitle === '') {
+                continue;
+            }
+
+            $matchedMaterialId = (int) $this->db->setQuery(
+                $this->db->createQuery()
+                    ->select('m.id')
+                    ->from($this->db->quoteName('#__dc_exercise_materials', 'm'))
+                    ->innerJoin(
+                        $this->db->quoteName('#__dc_exercise_materials_lang', 'ml')
+                        . ' ON ' . $this->db->quoteName('ml.material_id')
+                        . ' = ' . $this->db->quoteName('m.id')
+                    )
+                    ->where($this->db->quoteName('m.discipline_id') . ' = :did')
+                    ->where($this->db->quoteName('ml.language') . ' = :lang')
+                    ->where('LOWER(' . $this->db->quoteName('ml.title') . ') = LOWER(:title)')
+                    ->bind(':did', $disciplineId, ParameterType::INTEGER)
+                    ->bind(':lang', $cleanLang, ParameterType::STRING)
+                    ->bind(':title', $cleanTitle, ParameterType::STRING)
+            )->loadResult();
+
+            if ($matchedMaterialId > 0) {
+                break;
+            }
+        }
+
+        if ($matchedMaterialId <= 0) {
+            return $submittedTranslations;
+        }
+
+        $rows = $this->db->setQuery(
+            $this->db->createQuery()
+                ->select([$this->db->quoteName('language'), $this->db->quoteName('title')])
+                ->from($this->db->quoteName('#__dc_exercise_materials_lang'))
+                ->where($this->db->quoteName('material_id') . ' = :mid')
+                ->bind(':mid', $matchedMaterialId, ParameterType::INTEGER)
+        )->loadObjectList() ?: [];
+
+        foreach ($rows as $row) {
+            $lang = trim((string) $row->language);
+            $title = trim((string) $row->title);
+            if ($lang !== '' && $title !== '' && !isset($submittedTranslations[$lang])) {
+                $submittedTranslations[$lang] = $title;
+            }
+        }
+
+        return $submittedTranslations;
     }
 
     /** Validates discipline tags and creates new 'new:<name>' tags strictly per language. */
@@ -284,11 +375,14 @@ class ExerciseMetadataHelper
                 if ($name === '') {
                     continue;
                 }
-                $lang                 = $entryTrans !== [] ? (string) array_key_first($entryTrans) : $activeLanguage;
-                $title                = $entryTrans[$lang] ?? $name;
-                $tagId                = $this->findOrCreateCustomTag($title, $disciplineId, $lang, $userId);
-                $tagIds[]             = $tagId;
-                $trans[$tagId][$lang] = $title;
+                $lang  = $entryTrans !== [] ? (string) array_key_first($entryTrans) : $activeLanguage;
+                $title = $entryTrans[$lang] ?? $name;
+                $tagId = $this->findOrCreateCustomTag($title, $disciplineId, $lang, $userId);
+                $tagIds[] = $tagId;
+
+                foreach ($entryTrans as $transLang => $transTitle) {
+                    $trans[$tagId][$transLang] = $transTitle;
+                }
                 continue;
             }
 

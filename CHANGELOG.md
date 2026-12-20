@@ -8,6 +8,42 @@ This changelog serves both Dutch-speaking and English-speaking users and contrib
 
 # Nederlands
 
+## [0.2.2] - 2026-12-19
+
+### Samenvatting
+
+Versie 0.2.2 verbetert het meertalige beheer van tags en benodigde materialen en geeft disciplinemoderators beheerfuncties voor hun eigen discipline.
+
+### Toegevoegd
+
+- **Moderatorbeheer vanuit de disciplinekeuze**: moderators zien kaarten om tags en materialen van hun discipline te beheren.
+- **Tagbeheer**: tags toevoegen, vertalingen wijzigen en tags verwijderen; verwijderen haalt de tag ook weg bij gekoppelde oefeningen.
+- **Overzicht tags en materialen**: bestaande items alfabetisch in tabellen tonen met de beschikbare talen naast elkaar.
+- **Actieknoppen**: opslaan en verwijderen gebruiken Joomla-iconen met toegankelijke labels.
+- **Materiaalbeheer**: materialen rechtstreeks aan de disciplinecatalogus toevoegen, vertalingen wijzigen en materialen verwijderen. Materialen die via een oefening worden ingevoerd, worden ook aan de catalogus toegevoegd.
+
+### Gewijzigd & Verbeterd
+
+- **Synchronisatie bij bestaande items**: bij selectie worden bestaande tags en materialen met hun beschikbare vertalingen automatisch toegevoegd aan de oefening.
+- **Vertaalvoorstellen**: nieuwe tags en materialen kunnen per andere beschikbare taal een vertaling krijgen.
+- **Server-side materiaalvertalingen**: bij opslaan worden ontbrekende vertalingen van herkende bestaande materialen aangevuld vanuit de materiaalvertaaltabel.
+- **Databasebindingen moderatorpagina's**: vaste waarden worden vooraf in variabelen gezet zodat de tag- en materiaalpagina's correct laden op PHP 8+.
+- **Joomla-controllercompatibiliteit**: de interne actiehelper heeft een eigen naam gekregen om conflicten met `BaseController::execute()` te voorkomen.
+- **Taalwissel op moderatorpagina's**: bij het wisselen van taal blijven de gekozen tag- of materiaalpagina en discipline behouden.
+- **Gedeelde materiaalcatalogus**: materialen zijn disciplinegebonden catalogusitems en worden via een koppeltabel aan oefeningen gekoppeld.
+- **Veiligheid**: beheerpagina's en acties vereisen een ingelogde moderator van de betreffende discipline en gebruiken Joomla-formuliertokens.
+- **Documentatie**: README, visie, roadmap, architectuur-, database- en beslissingsdocumentatie bijgewerkt.
+
+### Database & Upgrade
+
+- `install.sql` maakt de disciplinegebonden materiaalcatalogus en de oefeningkoppeltabel aan. De componentversie blijft 0.2.2; bestaande installaties moeten eenmalig de phpMyAdmin-SQL uitvoeren uit [`docs/sql/material-catalog-upgrade-moofe.sql`](docs/sql/material-catalog-upgrade-moofe.sql), na een databaseback-up.
+
+### Componentinformatie
+
+- **Component:** DisciplineCoach (`com_disciplinecoach`)
+- **Status:** Release 0.2.2
+- **Auteur:** Frits van Leeuwen
+
 ## [0.2.1] - 2026-12-18
 
 ### Samenvatting
@@ -137,6 +173,42 @@ Versie 0.2.0 markeert de overgang van puur disciplinebeheer naar daadwerkelijke 
 ---
 
 # English
+
+## [0.2.2] - 2026-12-19
+
+### Summary
+
+Version 0.2.2 improves multilingual management of tags and required materials and gives discipline moderators management tools for their own discipline.
+
+### Added
+
+- **Moderator tools in discipline selection**: moderators see cards to manage tags and materials for their discipline.
+- **Tag management**: add tags, edit translations and delete tags; deletion also removes the tag from linked exercises.
+- **Tag and material overview**: display existing items alphabetically in tables with available languages side by side.
+- **Action buttons**: save and delete use Joomla icons with accessible labels.
+- **Material management**: add materials directly to the discipline catalog, edit translations and delete materials. Materials entered through an exercise are also added to the catalog.
+
+### Changed & Improved
+
+- **Existing-item synchronization**: selecting an existing tag or material automatically adds its available translations to the exercise.
+- **Translation prompts**: new tags and materials can receive a translation for each other available language.
+- **Server-side material translations**: saving an exercise fills missing translations for recognized existing materials from the material translation table.
+- **Moderator page database bindings**: fixed values are assigned to variables before binding so the tag and material pages load correctly on PHP 8+.
+- **Joomla controller compatibility**: renamed the internal action helper to avoid conflicting with `BaseController::execute()`.
+- **Moderator page language switching**: preserve the selected tag or material page and discipline when changing languages.
+- **Shared material catalog**: materials are discipline-scoped catalog items linked to exercises through a mapping table.
+- **Security**: management pages and actions require an authenticated moderator of the relevant discipline and use Joomla form tokens.
+- **Documentation**: updated the README, vision, roadmap, architecture, database and decision documents.
+
+### Database & Upgrade
+
+- `install.sql` creates the discipline-scoped material catalog and exercise mapping table. The component remains at version 0.2.2; existing installations must run the phpMyAdmin SQL in [`docs/sql/material-catalog-upgrade-moofe.sql`](docs/sql/material-catalog-upgrade-moofe.sql) once, after backing up the database.
+
+### Component Information
+
+- **Component:** DisciplineCoach (`com_disciplinecoach`)
+- **Status:** Release 0.2.2
+- **Author:** Frits van Leeuwen
 
 ## [0.2.1] - 2026-12-18
 

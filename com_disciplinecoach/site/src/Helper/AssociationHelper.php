@@ -9,12 +9,12 @@
  * Path        : site/src/Helper/AssociationHelper.php
  * Purpose     : Provides language-switch association URLs and menu item
  *               resolution for frontend DisciplineCoach views, keeping
- *               exercises and translations intact across language changes.
+ *               exercise and moderator metadata context across languages.
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-12-16
- * Modified    : 2026-12-16
- * Version     : 0.2.0
+ * Modified    : 2026-12-20
+ * Version     : 0.2.2
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -93,6 +93,28 @@ abstract class AssociationHelper
             return self::buildSimpleViewAssociations(
                 'request',
                 [],
+                ['disciplines']
+            );
+        }
+
+        if ($activeView === 'metadata') {
+            $disciplineId   = $input->getInt('discipline_id', 0);
+            $metadataLayout = $layout !== '' ? $layout : 'tags';
+
+            if (
+                $disciplineId <= 0
+                || !in_array($metadataLayout, ['tags', 'materials'], true)
+                || !self::disciplineExists($disciplineId)
+            ) {
+                return [];
+            }
+
+            return self::buildSimpleViewAssociations(
+                'metadata',
+                [
+                    'layout' => $metadataLayout,
+                    'discipline_id' => $disciplineId,
+                ],
                 ['disciplines']
             );
         }

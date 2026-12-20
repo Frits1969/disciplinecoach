@@ -1,8 +1,8 @@
 # Architectural Decisions
 
-## Version 0.2.1
+## Version 0.2.2
 
-Release / Uitgave: 2026-12-18
+Release / Uitgave: 2026-12-19
 
 ---
 
@@ -47,6 +47,8 @@ Scheid taalonafhankelijke kernrecords (`#__dc_disciplines`, `#__dc_exercises`, `
 - Eenvoudig toevoegen van nieuwe talen
 - Duidelijke datastructuur
 - Extra joins bij queries, ondervangen met taalfallback in overzichten en detailweergave
+- Bestaande tags en materialen worden bij selectie in alle beschikbare talen van de oefening ingevuld
+- Nieuwe tags en materialen vragen per andere taal om een vertaalvoorstel
 
 ---
 
@@ -95,10 +97,10 @@ Geaccepteerd
 Oefeningen moeten meertalig zijn, doorzoekbaar op materialen en koppelbaar aan discipline-gebonden tags zonder vrije tekstduplicatie.
 
 ### Beslissing
-Splits de oefeningopslag in `#__dc_exercises`, `#__dc_exercises_lang`, `#__dc_tags`, `#__dc_tags_lang`, `#__dc_exercise_tag_map`, `#__dc_exercise_materials` en `#__dc_exercise_materials_lang`, en registreer `com_disciplinecoach.exercise` in `#__content_types`.
+Splits de oefeningopslag in `#__dc_exercises`, `#__dc_exercises_lang`, `#__dc_tags`, `#__dc_tags_lang`, `#__dc_exercise_tag_map`, de disciplinecatalogus `#__dc_exercise_materials`, `#__dc_exercise_materials_lang` en de oefeningkoppeltabel `#__dc_exercise_material_map`. Registreer ook `com_disciplinecoach.exercise` in `#__content_types`.
 
 ### Gevolgen
-- Herbruikbare tags en materialen per discipline
+- Herbruikbare tags en materialen per discipline; oefeningen bewaren alleen koppelingen naar de materiaalcatalogus
 - Strikte scheiding tussen taalgebonden velden bij het bewerken
 - Duidelijke uitbreidingsbasis voor bibliotheken en trainingsplannen
 
@@ -113,11 +115,12 @@ Geaccepteerd
 Bij het wisselen van websitetaal op de frontend viel de gebruiker soms terug op de verkeerde view of een verkeerd `Itemid`.
 
 ### Beslissing
-Implementeer `RouterServiceInterface` (`Site\Service\Router`) en `AssociationServiceInterface` (`Site\Helper\AssociationHelper`, `Administrator\Helper\AssociationsHelper`) zodat view, `discipline_id`, `id`, `layout` en het taalgebonden menu-item behouden blijven.
+Implementeer `RouterServiceInterface` (`Site\Service\Router`) en `AssociationServiceInterface` (`Site\Helper\AssociationHelper`, `Administrator\Helper\AssociationsHelper`) zodat view, `discipline_id`, `id`, `layout` en het taalgebonden menu-item behouden blijven. Voor `view=metadata` blijven ook `layout=tags|materials` en de geselecteerde discipline behouden; als er geen metadata-menu-item voor de doeltaal is, wordt het discipline-menu-item gebruikt.
 
 ### Gevolgen
 - Consistente meertalige navigatie
 - Behoud van hetzelfde oefening-ID over talen heen
+- Behoud van de moderatorpagina en discipline bij taalwisseling
 
 ---
 
@@ -159,7 +162,7 @@ Gebruik expliciete objectvariabelen bij `insertObject()` en `updateObject()` in 
 ### Componentinformatie
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Versie:** 0.2.1
+- **Versie:** 0.2.2
 - **Auteur:** Frits van Leeuwen
 
 ---
@@ -205,6 +208,7 @@ Separate language-neutral core records (`#__dc_disciplines`, `#__dc_exercises`, 
 - Easy addition of new languages
 - Clear data model
 - Additional joins in queries, mitigated by language fallback in overviews and detail views
+- Moderators can edit tags and materials only for their own discipline; the frontend model enforces moderator membership server-side.
 
 ---
 
@@ -253,10 +257,10 @@ Accepted
 Exercises must be multilingual, searchable by materials and linkable to discipline-scoped tags without free-text duplication.
 
 ### Decision
-Split exercise persistence across `#__dc_exercises`, `#__dc_exercises_lang`, `#__dc_tags`, `#__dc_tags_lang`, `#__dc_exercise_tag_map`, `#__dc_exercise_materials` and `#__dc_exercise_materials_lang`, and register `com_disciplinecoach.exercise` in `#__content_types`.
+Split exercise persistence across `#__dc_exercises`, `#__dc_exercises_lang`, `#__dc_tags`, `#__dc_tags_lang`, `#__dc_exercise_tag_map`, the discipline-scoped `#__dc_exercise_materials` catalog, `#__dc_exercise_materials_lang` and the `#__dc_exercise_material_map` exercise link table. Also register `com_disciplinecoach.exercise` in `#__content_types`.
 
 ### Consequences
-- Reusable tags and materials per discipline
+- Reusable tags and materials per discipline; exercises store links to catalog materials
 - Strict per-language separation when editing
 - Clear foundation for libraries and training plans
 
@@ -271,11 +275,12 @@ Accepted
 Switching site language on the frontend could drop the active view or resolve an unintended `Itemid`.
 
 ### Decision
-Implement `RouterServiceInterface` (`Site\Service\Router`) and `AssociationServiceInterface` (`Site\Helper\AssociationHelper`, `Administrator\Helper\AssociationsHelper`) so view, `discipline_id`, `id`, `layout` and the language-appropriate menu item are preserved.
+Implement `RouterServiceInterface` (`Site\Service\Router`) and `AssociationServiceInterface` (`Site\Helper\AssociationHelper`, `Administrator\Helper\AssociationsHelper`) so view, `discipline_id`, `id`, `layout` and the language-appropriate menu item are preserved. For `view=metadata`, preserve `layout=tags|materials` and the selected discipline; use the discipline menu item when the target language has no metadata menu item.
 
 ### Consequences
 - Consistent multilingual navigation
 - Shared exercise identity across languages
+- Preserve the moderator page and discipline when switching languages
 
 ---
 
@@ -317,5 +322,5 @@ Use explicit object variables for `insertObject()` and `updateObject()` in `Exer
 ### Component Information
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Version:** 0.2.1
+- **Version:** 0.2.2
 - **Author:** Frits van Leeuwen

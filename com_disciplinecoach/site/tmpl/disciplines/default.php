@@ -429,7 +429,8 @@ $getImageUrl = static function (string $storedImage): string {
                             ENT_QUOTES,
                             'UTF-8'
                         );
-                        ?>" aria-label="<?php
+                        ?>" data-discipline-moderator="<?php echo (int) ($item->is_moderator ?? 0) === 1 ? '1' : '0'; ?>"
+            aria-label="<?php
                         echo htmlspecialchars(
                             Text::sprintf(
                                 'COM_DISCIPLINECOACH_OPEN_DISCIPLINE',
@@ -674,6 +675,22 @@ $getImageUrl = static function (string $storedImage): string {
                             );
                             ?>
                     </button>
+                </article>
+                <article class="dc-activity-option dc-moderator-option" data-moderator-options hidden>
+                    <h3 class="dc-activity-option-title"><?php echo Text::_('COM_DISCIPLINECOACH_MANAGE_TAGS'); ?></h3>
+                    <p class="dc-activity-option-description"><?php echo Text::_('COM_DISCIPLINECOACH_MANAGE_TAGS_DESCRIPTION'); ?></p>
+                    <a class="btn btn-primary" data-manage-tags-action
+                        href="<?php echo htmlspecialchars(Route::_('index.php?option=com_disciplinecoach&view=metadata&layout=tags', false), ENT_QUOTES, 'UTF-8'); ?>">
+                        <?php echo Text::_('COM_DISCIPLINECOACH_MANAGE_TAGS'); ?>
+                    </a>
+                </article>
+                <article class="dc-activity-option dc-moderator-option" data-moderator-options hidden>
+                    <h3 class="dc-activity-option-title"><?php echo Text::_('COM_DISCIPLINECOACH_MANAGE_MATERIALS'); ?></h3>
+                    <p class="dc-activity-option-description"><?php echo Text::_('COM_DISCIPLINECOACH_MANAGE_MATERIALS_DESCRIPTION'); ?></p>
+                    <a class="btn btn-primary" data-manage-materials-action
+                        href="<?php echo htmlspecialchars(Route::_('index.php?option=com_disciplinecoach&view=metadata&layout=materials', false), ENT_QUOTES, 'UTF-8'); ?>">
+                        <?php echo Text::_('COM_DISCIPLINECOACH_MANAGE_MATERIALS'); ?>
+                    </a>
                 </article>
             </div>
 

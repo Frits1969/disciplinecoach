@@ -60,6 +60,15 @@ document.addEventListener('DOMContentLoaded', () => {
         '[data-exercise-action]'
     );
 
+    const moderatorOptions = dialog?.querySelectorAll(
+        '[data-moderator-options]'
+    ) ?? [];
+
+    const managerActions = [
+        dialog?.querySelector('[data-manage-tags-action]'),
+        dialog?.querySelector('[data-manage-materials-action]'),
+    ].filter(Boolean);
+
     let lastFocusedElement = null;
 
     /**
@@ -173,6 +182,16 @@ document.addEventListener('DOMContentLoaded', () => {
             exerciseAction.dataset.disciplineId = disciplineId;
         }
 
+        const isModerator = openButton.dataset.disciplineModerator === '1';
+        moderatorOptions.forEach((option) => {
+            option.hidden = !isModerator;
+        });
+        managerActions.forEach((action) => {
+            const target = new URL(action.href, window.location.origin);
+            target.searchParams.set('discipline_id', disciplineId);
+            action.href = target.toString();
+        });
+
         dialog.hidden = false;
         document.body.classList.add('dc-dialog-is-open');
 
@@ -210,6 +229,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (exerciseAction) {
             exerciseAction.dataset.disciplineId = '';
         }
+
+        moderatorOptions.forEach((option) => {
+            option.hidden = true;
+        });
 
         if (lastFocusedElement) {
             lastFocusedElement.focus();

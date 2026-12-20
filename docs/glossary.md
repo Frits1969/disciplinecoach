@@ -1,8 +1,8 @@
 # Glossary
 
-## Version 0.2.1
+## Version 0.2.2
 
-Release / Uitgave: 2026-12-18
+Release / Uitgave: 2026-12-19
 
 ---
 
@@ -37,6 +37,21 @@ De koppeling tussen een Joomla-gebruiker en een discipline (`#__dc_discipline_me
 ### Moderator
 Een trainer met aanvullende bevoegdheden binnen een discipline (`is_moderator = 1`), herkenbaar aan het kroontje (`👑`).
 
+### MetadataModel
+Frontendmodel dat tag- en materiaalbeheer voor moderators afhandelt en controleert of zij moderator zijn van de betreffende discipline.
+
+### Moderator metadataweergave (`view=metadata`)
+Frontendpagina voor disciplinemoderators om tags (`layout=tags`) of materialen (`layout=materials`) van de geselecteerde discipline te beheren. Bij taalwisseling blijven pagina en discipline behouden.
+
+### Taalwisselassociaties
+De associaties die Joomla's taalkeuzemodule gebruikt om naar dezelfde frontendcontext in een andere contenttaal te navigeren. Voor moderatorbeheer blijven `layout` en `discipline_id` behouden.
+
+### Materiaalcatalogus
+Meertalige, disciplinegebonden lijst met herbruikbare materialen. Een materiaal wordt pas aan een oefening gekoppeld wanneer het daar wordt geselecteerd.
+
+### Kruistalige synchronisatie
+Bij het selecteren van een bestaande tag of een bestaand materiaal worden de beschikbare vertalingen ingevuld bij de oefening. Nieuwe tags en materialen kunnen per beschikbare taal een vertaalvoorstel krijgen.
+
 ### Trainer Count (`trainer_count`)
 Het aantal unieke leden (`user_id`) gekoppeld aan een discipline in `#__dc_discipline_memberships`, zichtbaar en sorteerbaar in het backoffice-overzicht van disciplines.
 
@@ -48,7 +63,7 @@ Toekomstige functionaliteit waarmee oefeningen en trainingsblokken worden sameng
 ### Componentinformatie
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Versie:** 0.2.1
+- **Versie:** 0.2.2
 - **Auteur:** Frits van Leeuwen
 
 ---
@@ -84,6 +99,21 @@ The association linking a Joomla user to a discipline (`#__dc_discipline_members
 ### Moderator
 A trainer with additional responsibilities within a discipline (`is_moderator = 1`), indicated by a crown icon (`👑`).
 
+### MetadataModel
+Frontend model that handles moderator tag and material management and verifies moderator membership for the requested discipline.
+
+### Moderator metadata view (`view=metadata`)
+Frontend page for discipline moderators to manage tags (`layout=tags`) or materials (`layout=materials`) for the selected discipline. The page and discipline are retained when switching languages.
+
+### Language-switch associations
+Associations used by Joomla's language switcher to navigate to the same frontend context in another content language. Moderator management preserves `layout` and `discipline_id`.
+
+### Material catalog
+A multilingual, discipline-scoped list of reusable materials. A material is linked to an exercise only when selected there.
+
+### Cross-language synchronization
+When an existing tag or material is selected, its available translations are filled into the exercise. New tags and materials can receive a translation suggestion for each available language.
+
 ### Trainer Count (`trainer_count`)
 The count of unique members (`user_id`) assigned to a discipline in `#__dc_discipline_memberships`, displayed and sortable in the backoffice disciplines overview.
 
@@ -95,5 +125,5 @@ Planned functionality combining exercises and training blocks into a structured 
 ### Component Information
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Version:** 0.2.1
+- **Version:** 0.2.2
 - **Author:** Frits van Leeuwen

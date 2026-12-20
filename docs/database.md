@@ -1,8 +1,8 @@
 # DisciplineCoach Database Schema
 
-## Version 0.2.1
+## Version 0.2.2
 
-Release / Uitgave: 2026-12-18
+Release / Uitgave: 2026-12-19
 
 ---
 
@@ -29,8 +29,9 @@ Alle tabelnamen gebruiken de Joomla-prefix `#__dc_`.
 | `#__dc_tags` | Discipline-gebonden tags |
 | `#__dc_tags_lang` | Meertalige tagnamen en aliassen |
 | `#__dc_exercise_tag_map` | Koppeltabel tussen oefeningen en tags |
-| `#__dc_exercise_materials` | Gestructureerde materialen per oefening |
-| `#__dc_exercise_materials_lang` | Meertalige materiaalnamen per oefening |
+| `#__dc_exercise_materials` | Herbruikbare materiaalcatalogus per discipline |
+| `#__dc_exercise_materials_lang` | Meertalige materiaalnamen |
+| `#__dc_exercise_material_map` | Koppelt materialen aan oefeningen |
 
 Daarnaast wordt in `#__content_types` het contenttype `com_disciplinecoach.exercise` geregistreerd.
 
@@ -131,28 +132,37 @@ Koppelt oefeningen aan tags:
 - `exercise_id` (INT, FK)
 - `tag_id` (INT, FK)
 
-### `#__dc_exercise_materials` & `#__dc_exercise_materials_lang`
+Bij het bewaren van een oefening worden bestaande tags via hun vertaaltabel in alle beschikbare talen gekoppeld. Nieuwe tags ontvangen de ingevulde taalvarianten vanuit het formulier en worden eenmaal aangemaakt, waarna alle varianten in `#__dc_tags_lang` worden opgeslagen.
 
-Gestructureerde meertalige materialen per oefening:
+### Materialencatalogus en oefeningkoppelingen
 
-- `#__dc_exercise_materials`: `id`, `exercise_id`, `ordering`
+Materialen zijn herbruikbaar binnen een discipline en worden pas aan een oefening gekoppeld wanneer ze daar worden geselecteerd:
+
+- `#__dc_exercise_materials`: `id`, `discipline_id`, `default_language`
 - `#__dc_exercise_materials_lang`: `id`, `material_id`, `language`, `title`
+- `#__dc_exercise_material_map`: `exercise_id`, `material_id`, `ordering`
+
+Trainers kunnen nieuwe materialen via een oefening toevoegen; het materiaal wordt dan aan de catalogus van die discipline toegevoegd. Moderators kunnen materialen ook rechtstreeks vanuit het materiaalbeheer aan die catalogus toevoegen, zonder ze aan bestaande oefeningen te koppelen. Bij selectie in een oefening worden de bestaande vertalingen ingevuld en wordt alleen een koppeling met die oefening opgeslagen.
+
+Disciplinemoderators kunnen materiaalvertalingen wijzigen en materiaalrecords uit de catalogus van hun eigen discipline verwijderen. Een verwijderde catalogusvermelding wordt ook ontkoppeld van alle oefeningen in die discipline.
 
 ---
 
 ## Installatie & Updates
 
-- Schone installaties bouwen het volledige schema op via `administrator/sql/install.mysql.utf8.sql`.
-- Verwijderen ruimt alle `#__dc_`-tabellen op via `administrator/sql/uninstall.mysql.utf8.sql`.
+- Schone installaties bouwen het volledige schema op via `administrator/sql/install/mysql/install.sql`.
+- Verwijderen ruimt alle `#__dc_`-tabellen op via `administrator/sql/uninstall/mysql/uninstall.sql`.
 - Updatescript `0.2.0.sql` verzorgt de overgang van `0.1.x` naar de oefeningenstructuur.
 - Versie `0.2.1` voegt geen nieuwe tabellen of kolommen toe aan het schema van `0.2.0`, maar gebruikt `script.php` om de mediamappen (`images/disciplinecoach/` en `images/disciplinecoach/exercises/`) automatisch aan te maken.
+- Het 0.2.2-schema bevat de disciplinecatalogus en de koppeltabel `#__dc_exercise_material_map`. Schone installaties krijgen dit schema via `install.sql`.
+- Bestaande installaties moeten vóór gebruik van de bijgewerkte component eenmalig de phpMyAdmin-migratie uitvoeren: [`material-catalog-upgrade-moofe.sql`](./sql/material-catalog-upgrade-moofe.sql). Deze SQL is gemaakt voor prefix `moofe_`; maak eerst een databaseback-up.
 
 ---
 
 ### Componentinformatie
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Versie:** 0.2.1
+- **Versie:** 0.2.2
 - **Auteur:** Frits van Leeuwen
 
 ---
@@ -180,8 +190,9 @@ All table names use the Joomla prefix `#__dc_`.
 | `#__dc_tags` | Discipline-scoped tags |
 | `#__dc_tags_lang` | Multilingual tag titles and aliases |
 | `#__dc_exercise_tag_map` | Mapping table between exercises and tags |
-| `#__dc_exercise_materials` | Structured materials per exercise |
-| `#__dc_exercise_materials_lang` | Multilingual material names per exercise |
+| `#__dc_exercise_materials` | Reusable material catalog per discipline |
+| `#__dc_exercise_materials_lang` | Multilingual material names |
+| `#__dc_exercise_material_map` | Links materials to exercises |
 
 In addition, the content type `com_disciplinecoach.exercise` is registered in `#__content_types`.
 
@@ -282,26 +293,33 @@ Links exercises to tags:
 - `exercise_id` (INT, FK)
 - `tag_id` (INT, FK)
 
-### `#__dc_exercise_materials` & `#__dc_exercise_materials_lang`
+### Material Catalog and Exercise Links
 
-Structured multilingual materials per exercise:
+Materials are reusable within a discipline and are linked to an exercise only when selected there:
 
-- `#__dc_exercise_materials`: `id`, `exercise_id`, `ordering`
+- `#__dc_exercise_materials`: `id`, `discipline_id`, `default_language`
 - `#__dc_exercise_materials_lang`: `id`, `material_id`, `language`, `title`
+- `#__dc_exercise_material_map`: `exercise_id`, `material_id`, `ordering`
+
+Trainers can add materials from an exercise; the material is added to that discipline's catalog. Moderators can also add materials directly to the catalog without linking them to existing exercises. Selecting a material in an exercise fills its existing translations and stores only an exercise-to-material link.
+
+Discipline moderators can edit material translations and delete catalog entries within their own discipline. Deleting a catalog entry also removes its links to exercises in that discipline.
 
 ---
 
 ## Installation & Updates
 
-- Fresh installations create the full schema via `administrator/sql/install.mysql.utf8.sql`.
-- Uninstallation removes all `#__dc_` tables via `administrator/sql/uninstall.mysql.utf8.sql`.
+- Fresh installations create the full schema via `administrator/sql/install/mysql/install.sql`.
+- Uninstallation removes all `#__dc_` tables via `administrator/sql/uninstall/mysql/uninstall.sql`.
 - Update script `0.2.0.sql` migrates `0.1.x` installations to the exercise schema.
 - Version `0.2.1` introduces no new tables or columns beyond `0.2.0`, and uses `script.php` to automatically create the media directories (`images/disciplinecoach/` and `images/disciplinecoach/exercises/`).
+- The 0.2.2 schema includes the discipline catalog and the `#__dc_exercise_material_map` link table. Fresh installations receive it through `install.sql`.
+- Existing installations must run the phpMyAdmin migration once before using the updated component: [`material-catalog-upgrade-moofe.sql`](./sql/material-catalog-upgrade-moofe.sql). This SQL targets prefix `moofe_`; back up the database first.
 
 ---
 
 ### Component Information
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Version:** 0.2.1
+- **Version:** 0.2.2
 - **Author:** Frits van Leeuwen

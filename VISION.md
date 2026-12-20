@@ -1,6 +1,6 @@
 # Vision / Visie
 
-**Version / Versie:** 0.2.1
+**Version / Versie:** 0.2.2
 
 ---
 
@@ -12,17 +12,18 @@ DisciplineCoach is meer dan een component voor disciplinebeheer.
 
 Het doel is om uit te groeien tot een compleet platform voor trainingsvoorbereiding binnen Joomla.
 
-Trainers kunnen inloggen op de website en daar hun volledige trainingsvoorbereiding maken, beheren, delen en hergebruiken. Met versie 0.2.0 is de grote stap gezet met meertalige oefeningen, materialen en tags per discipline; versie 0.2.1 voegt daar afbeeldingen bij oefeningen en een sorteerbaar trainersoverzicht in de backoffice aan toe.
+Trainers kunnen inloggen op de website en daar hun volledige trainingsvoorbereiding maken, beheren, delen en hergebruiken. Versie 0.2.2 breidt het meertalige oefenbeheer uit met automatische synchronisatie van bestaande tag- en materiaalvertalingen, beheerfuncties voor disciplinemoderators en taalwisseling die de gekozen moderatorpagina en discipline behoudt.
 
 ---
 
 ## Oefeningen
 
-Trainers kunnen (deels gerealiseerd in v0.2.0/0.2.1, verder uit te breiden):
+Trainers kunnen (deels gerealiseerd in v0.2.0 t/m v0.2.2, verder uit te breiden):
 
 - Oefeningen aanmaken *(gerealiseerd in v0.2.0)*
 - Oefeningen meertalig beschrijven met doel, uitvoering, aanwijzingen en materialen *(gerealiseerd in v0.2.0)*
 - Afbeeldingen toevoegen, vervangen en verwijderen ter ondersteuning van oefeningen *(gerealiseerd in v0.2.1)*
+- Tags en materialen binnen een eigen discipline meertalig beheren *(gerealiseerd in v0.2.2)*
 - Afbeeldingen samenstellen om oefeningen te verduidelijken *(gepland)*
 - Persoonlijke oefenbibliotheken opbouwen *(gepland)*
 - Oefeningen hergebruiken in meerdere trainingen *(gepland)*
@@ -58,7 +59,12 @@ Trainers kunnen:
 
 Moderators bewaken de kwaliteit van het platform.
 
-Moderators kunnen straks:
+Gerealiseerd in v0.2.2:
+
+- Tags voor hun discipline toevoegen, wijzigen en verwijderen *(gerealiseerd in v0.2.2)*
+- Materialen toevoegen aan de disciplinecatalogus, vertalingen wijzigen en materialen verwijderen *(gerealiseerd in v0.2.2)*
+
+Toekomstige mogelijkheden:
 
 - Basisafbeeldingen uploaden
 - Oefeningen verbeteren
@@ -100,7 +106,7 @@ Bij verdere ontwikkeling gelden de volgende uitgangspunten:
 ### Componentinformatie
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Versie:** 0.2.1
+- **Versie:** 0.2.2
 - **Auteur:** Frits van Leeuwen
 
 ---
@@ -113,17 +119,18 @@ DisciplineCoach is more than a discipline management component.
 
 Its goal is to evolve into a complete training preparation platform within Joomla.
 
-Trainers can log into the website and create, manage, share and reuse their complete training preparations. Version 0.2.0 established multilingual exercises, materials and discipline-scoped tags, and version 0.2.1 adds exercise images as well as a sortable trainer count in the backoffice disciplines overview.
+Trainers can log into the website and create, manage, share and reuse their complete training preparations. Version 0.2.2 extends multilingual exercise management with automatic synchronization of existing tag and material translations, moderator tools for each discipline, and language switching that preserves the selected moderator page and discipline.
 
 ---
 
 ## Exercises
 
-Trainers can (partially implemented in v0.2.0/0.2.1, with further extensions planned):
+Trainers can (partially implemented in v0.2.0 through v0.2.2, with further extensions planned):
 
 - Create exercises *(implemented in v0.2.0)*
 - Describe exercises in multiple languages with goal, instructions, points of attention and materials *(implemented in v0.2.0)*
 - Add, replace and delete images to support exercises *(implemented in v0.2.1)*
+- Manage multilingual tags and materials within a discipline *(implemented in v0.2.2)*
 - Combine images to clarify exercises *(planned)*
 - Build personal exercise libraries *(planned)*
 - Reuse exercises across multiple training sessions *(planned)*
@@ -159,7 +166,12 @@ Trainers can:
 
 Moderators help maintain the quality of the platform.
 
-Moderators will be able to:
+Implemented in v0.2.2:
+
+- Add, edit and delete tags for their discipline *(implemented in v0.2.2)*
+- Add materials to the discipline catalog, edit translations and delete materials *(implemented in v0.2.2)*
+
+Future capabilities:
 
 - Upload base images
 - Improve exercises
@@ -201,5 +213,5 @@ Future development should follow these principles:
 ### Component Information
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Version:** 0.2.1
+- **Version:** 0.2.2
 - **Author:** Frits van Leeuwen

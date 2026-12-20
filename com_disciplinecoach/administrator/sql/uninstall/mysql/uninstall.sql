@@ -20,6 +20,7 @@
 -- ========================================================================
 --
 
+DROP TABLE IF EXISTS `#__dc_exercise_material_map`;
 DROP TABLE IF EXISTS `#__dc_exercise_materials_lang`;
 DROP TABLE IF EXISTS `#__dc_exercise_materials`;
 DROP TABLE IF EXISTS `#__dc_exercise_tag_map`;

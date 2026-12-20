@@ -15,8 +15,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-12-10
- * Modified    : 2026-12-18
- * Version     : 0.2.1
+ * Modified    : 2026-12-20
+ * Version     : 0.2.2
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -191,14 +191,18 @@ if ($materialItems !== []) {
                 $database->quoteName('ml.title'),
             ]
         )
-        ->from($database->quoteName('#__dc_exercise_materials', 'm'))
+        ->from($database->quoteName('#__dc_exercise_material_map', 'material_map'))
+        ->innerJoin(
+            $database->quoteName('#__dc_exercise_materials', 'm')
+            . ' ON ' . $database->quoteName('m.id') . ' = ' . $database->quoteName('material_map.material_id')
+        )
         ->innerJoin(
             $database->quoteName('#__dc_exercise_materials_lang', 'ml')
             . ' ON ' . $database->quoteName('ml.material_id') . ' = ' . $database->quoteName('m.id')
         )
-        ->where($database->quoteName('m.exercise_id') . ' = :exercise_id')
+        ->where($database->quoteName('material_map.exercise_id') . ' = :exercise_id')
         ->where($database->quoteName('ml.language') . ' = :language')
-        ->order($database->quoteName('m.ordering') . ' ASC, ' . $database->quoteName('m.id') . ' ASC')
+        ->order($database->quoteName('material_map.ordering') . ' ASC, ' . $database->quoteName('m.id') . ' ASC')
         ->bind(':exercise_id', $exerciseId, ParameterType::INTEGER)
         ->bind(':language', $effectiveLanguage, ParameterType::STRING);
 

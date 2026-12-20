@@ -1,8 +1,8 @@
 # DisciplineCoach Roadmap
 
-## Version 0.2.1
+## Version 0.2.2
 
-Release / Uitgave: 2026-12-18
+Release / Uitgave: 2026-12-19
 
 ---
 
@@ -18,7 +18,7 @@ Het uiteindelijke doel is om binnen Joomla een gedeeld kennisplatform te bieden 
 
 ---
 
-## Huidige Basis (t/m Versie 0.2.1)
+## Huidige Basis (t/m Versie 0.2.2)
 
 Beschikbaar:
 
@@ -33,14 +33,15 @@ Beschikbaar:
 - Frontend oefeningenoverzicht per discipline (`view=exercises`) met zoeken, tagfilter, statusfilter, sorteren en paginering
 - Frontend oefeningformulier (`view=exercise&layout=edit`) met taaltabbladen, titel, doel, uitvoering, aanwijzingen, afbeeldingen en status (*Concept* / *Gepubliceerd*)
 - Alleen-lezen detailweergave voor gepubliceerde oefeningen
-- Meertalige discipline-gebonden tags en herbruikbare meertalige materialen met strikte taalscheiding
-- Meertalige frontend routing en behoud van context bij taalwisseling
+- Meertalige discipline-gebonden tags en herbruikbare meertalige materialen met kruistalige synchronisatie en vertaalvoorstellen
+- Moderatorbeheer voor tags en materialen binnen de eigen discipline
+- Meertalige frontend routing; bij taalwisseling blijven ook moderatorweergave (`view=metadata`, `layout=tags|materials`) en `discipline_id` behouden
 
 Deze functionaliteit vormt de basis voor verdere uitbreiding van het trainingsplatform.
 
 ---
 
-# Gerealiseerd in Versie 0.2.0 & 0.2.1
+# Gerealiseerd in Versie 0.2.0 t/m 0.2.2
 
 ## Oefeningen & Media
 
@@ -59,8 +60,9 @@ Gerealiseerd:
 
 Gerealiseerd:
 
-- Gestructureerde meertalige materialen per oefening met suggesties binnen de discipline
-- Discipline-gebonden meertalige tags met aanmaakbevestiging en suggesties
+- Disciplinegebonden meertalige materiaalcatalogus met oefeningkoppelingen en suggesties
+- Discipline-gebonden meertalige tags met kruistalige synchronisatie en vertaalvoorstellen voor nieuwe tags
+- Moderatorpagina's voor het toevoegen, wijzigen en verwijderen van tags en disciplinegebonden materialen
 - Zoeken op woorden en filteren op tags en status in het oefeningenoverzicht
 
 ## Meertalige Navigatie & Backoffice
@@ -203,7 +205,7 @@ zonder dat trainers hun eigen coachingstijl verliezen.
 ### Componentinformatie
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Huidige Release:** 0.2.1
+- **Huidige Release:** 0.2.2
 - **Auteur:** Frits van Leeuwen
 
 ---
@@ -220,7 +222,7 @@ The long-term goal is to provide a shared knowledge platform within Joomla where
 
 ---
 
-## Current Foundation (up to Version 0.2.1)
+## Current Foundation (up to Version 0.2.2)
 
 Available:
 
@@ -235,14 +237,15 @@ Available:
 - Frontend exercises overview per discipline (`view=exercises`) with word search, tag filter, status filter, sorting and pagination
 - Frontend exercise form (`view=exercise&layout=edit`) with language tabs, title, goal, instructions, points of attention, images and status (*Draft* / *Published*)
 - Read-only detail view for published exercises
-- Multilingual discipline-scoped tags and reusable multilingual materials with strict per-language separation
-- Multilingual frontend routing and context preservation across language switches
+- Multilingual discipline-scoped tags and reusable materials with cross-language synchronization and translation prompts
+- Moderator management of tags and materials within the moderator's own discipline
+- Multilingual frontend routing; language switching also preserves the moderator view (`view=metadata`, `layout=tags|materials`) and `discipline_id`
 
 This functionality forms the foundation for expanding the training preparation platform.
 
 ---
 
-# Completed in Version 0.2.0 & 0.2.1
+# Completed in Versions 0.2.0 through 0.2.2
 
 ## Exercises & Media
 
@@ -261,8 +264,9 @@ Implemented:
 
 Implemented:
 
-- Structured multilingual materials per exercise with discipline-level suggestions
-- Discipline-scoped multilingual tags with creation confirmation and suggestions
+- Multilingual discipline-scoped material catalog with exercise links and suggestions
+- Discipline-scoped multilingual tags with cross-language synchronization and translation proposals for new tags
+- Moderator pages to add, edit and delete tags and to edit/delete material entries
 - Word search, tag filtering and status filtering in the exercises overview
 
 ## Multilingual Navigation & Backoffice
@@ -405,5 +409,5 @@ while allowing every trainer to keep their own coaching style.
 ### Component Information
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Current Release:** 0.2.1
+- **Current Release:** 0.2.2
 - **Author:** Frits van Leeuwen

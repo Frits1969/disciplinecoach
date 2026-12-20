@@ -10,8 +10,8 @@
 --
 -- Author      : Frits van Leeuwen
 -- Created     : 2026-09-16
--- Modified    : 2026-12-12
--- Version     : 0.2.0
+-- Modified    : 2026-12-20
+-- Version     : 0.2.2
 --
 -- Copyright   : Copyright (C) 2026 Frits van Leeuwen
 -- License     : GNU General Public License version 2 or later
@@ -356,16 +356,14 @@ DEFAULT COLLATE=utf8mb4_unicode_ci;
 CREATE TABLE IF NOT EXISTS `#__dc_exercise_materials`
 (
     `id`               INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    `exercise_id`      INT UNSIGNED NOT NULL,
+    `discipline_id`    INT UNSIGNED NOT NULL,
     `default_language` VARCHAR(10) NOT NULL DEFAULT 'nl-NL',
-    `ordering`         INT UNSIGNED NOT NULL DEFAULT 0,
 
     PRIMARY KEY (`id`),
-    KEY `idx_dc_exercise_materials_exercise_id` (`exercise_id`),
-    KEY `idx_dc_exercise_materials_ordering` (`ordering`),
-    CONSTRAINT `fk_dc_exercise_materials_exercise`
-        FOREIGN KEY (`exercise_id`)
-        REFERENCES `#__dc_exercises` (`id`)
+    KEY `idx_dc_exercise_materials_discipline_id` (`discipline_id`),
+    CONSTRAINT `fk_dc_exercise_materials_discipline`
+        FOREIGN KEY (`discipline_id`)
+        REFERENCES `#__dc_disciplines` (`id`)
         ON DELETE CASCADE
 )
 ENGINE=InnoDB
@@ -384,6 +382,28 @@ CREATE TABLE IF NOT EXISTS `#__dc_exercise_materials_lang`
     KEY `idx_dc_exercise_materials_lang_material_id` (`material_id`),
     KEY `idx_dc_exercise_materials_lang_language` (`language`),
     CONSTRAINT `fk_dc_exercise_materials_lang_material`
+        FOREIGN KEY (`material_id`)
+        REFERENCES `#__dc_exercise_materials` (`id`)
+        ON DELETE CASCADE
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+DEFAULT COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `#__dc_exercise_material_map`
+(
+    `exercise_id` INT UNSIGNED NOT NULL,
+    `material_id` INT UNSIGNED NOT NULL,
+    `ordering`    INT UNSIGNED NOT NULL DEFAULT 0,
+
+    PRIMARY KEY (`exercise_id`, `material_id`),
+    KEY `idx_dc_exercise_material_map_material_id` (`material_id`),
+    KEY `idx_dc_exercise_material_map_ordering` (`exercise_id`, `ordering`),
+    CONSTRAINT `fk_dc_exercise_material_map_exercise`
+        FOREIGN KEY (`exercise_id`)
+        REFERENCES `#__dc_exercises` (`id`)
+        ON DELETE CASCADE,
+    CONSTRAINT `fk_dc_exercise_material_map_material`
         FOREIGN KEY (`material_id`)
         REFERENCES `#__dc_exercise_materials` (`id`)
         ON DELETE CASCADE

@@ -17,8 +17,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-12-06
- * Modified    : 2026-12-17
- * Version     : 0.2.1
+ * Modified    : 2026-12-19
+ * Version     : 0.2.2
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -356,44 +356,36 @@ if ($isNewExercise) {
 
                     $langMaterials = [];
 
-                    foreach ($alignedMaterialRows as $rowByLang) {
+                    foreach ($alignedMaterialRows as $rowIdx => $rowByLang) {
                         $matVal = trim((string) ($rowByLang[$langTag] ?? ''));
                         if ($matVal !== '') {
-                            $langMaterials[] = $matVal;
+                            $langMaterials[] = [
+                                'key'   => 'exercise-row-' . $rowIdx,
+                                'title' => $matVal,
+                            ];
                         }
                     }
 
-                    // Strict per taal: alleen beschikbare materialen voor exact $langTag als platte string-lijst
                     $langAvailableMaterialsList = [];
-
                     foreach ($availableMaterials as $avMat) {
-                        if (is_string($avMat)) {
-                            $cleanTitle = trim($avMat);
-                            if ($cleanTitle !== '' && !in_array($cleanTitle, $langAvailableMaterialsList, true)) {
-                                $langAvailableMaterialsList[] = $cleanTitle;
-                            }
-                            continue;
-                        }
-
                         if (is_array($avMat)) {
-                            $matLang  = trim((string) ($avMat['language'] ?? ''));
-                            $matTitle = trim((string) ($avMat['title'] ?? ''));
-
-                            if ($matLang === $langTag && $matTitle !== '' && !in_array($matTitle, $langAvailableMaterialsList, true)) {
-                                $langAvailableMaterialsList[] = $matTitle;
-                            }
-                        } elseif (is_object($avMat)) {
-                            $matLang  = trim((string) ($avMat->language ?? ''));
-                            $matTitle = trim((string) ($avMat->title ?? ''));
-
-                            if ($matLang === $langTag && $matTitle !== '' && !in_array($matTitle, $langAvailableMaterialsList, true)) {
-                                $langAvailableMaterialsList[] = $matTitle;
+                            $matId = (int) ($avMat['id'] ?? 0);
+                            $translations = is_array($avMat['translations'] ?? null)
+                                ? $avMat['translations']
+                                : [];
+                            $titleInLang = trim((string) ($translations[$langTag] ?? ''));
+                            if ($titleInLang !== '') {
+                                $langAvailableMaterialsList[] = [
+                                    'id'           => $matId,
+                                    'translations' => $translations,
+                                    'title'        => $titleInLang,
+                                ];
                             }
                         }
                     }
-
-                    natcasesort($langAvailableMaterialsList);
-                    $langAvailableMaterialsList = array_values($langAvailableMaterialsList);
+                    usort($langAvailableMaterialsList, static fn (array $a, array $b): int =>
+                        strnatcasecmp($a['title'], $b['title'])
+                    );
 
                     // Strict per taal: alleen tags tonen die een titel hebben in exact $langTag
                     $langSelectedTagIds     = [];
@@ -407,8 +399,9 @@ if ($isNewExercise) {
 
                         if ($tId !== '' && $titleInLang !== '') {
                             $langAvailableTagsList[] = [
-                                'id'    => $tId,
-                                'title' => $titleInLang,
+                                'id'           => $tId,
+                                'title'        => $titleInLang,
+                                'translations' => $byLangMap,
                             ];
                         }
                     }
@@ -504,6 +497,8 @@ if ($isNewExercise) {
 
                     <div class="control-group" data-lang-materials
                         data-lang="<?php echo htmlspecialchars($langTag, ENT_QUOTES, 'UTF-8'); ?>"
+                        data-language-label="<?php echo htmlspecialchars($langLabel, ENT_QUOTES, 'UTF-8'); ?>"
+                        data-new-material-proposal="<?php echo htmlspecialchars(Text::_('COM_DISCIPLINECOACH_EXERCISE_NEW_MATERIAL_TRANSLATION_PROMPT'), ENT_QUOTES, 'UTF-8'); ?>"
                         data-initial-items="<?php echo htmlspecialchars((string) $langMaterialsJson, ENT_QUOTES, 'UTF-8'); ?>"
                         data-available-materials="<?php echo htmlspecialchars((string) $langAvailableMaterialsJson, ENT_QUOTES, 'UTF-8'); ?>">
                         <div class="control-label">
@@ -540,6 +535,8 @@ if ($isNewExercise) {
                         <div class="controls">
                             <div class="dc-discipline-tags" data-discipline-tags
                                 data-lang="<?php echo htmlspecialchars($langTag, ENT_QUOTES, 'UTF-8'); ?>"
+                                data-language-label="<?php echo htmlspecialchars($langLabel, ENT_QUOTES, 'UTF-8'); ?>"
+                                data-new-tag-proposal="<?php echo htmlspecialchars(Text::_('COM_DISCIPLINECOACH_EXERCISE_NEW_TAG_TRANSLATION_PROMPT'), ENT_QUOTES, 'UTF-8'); ?>"
                                 data-field-name="jform[tags]" data-lang-label-field-name="jform[tag_translations]"
                                 data-available-tags="<?php echo htmlspecialchars((string) $langAvailableTagsJson, ENT_QUOTES, 'UTF-8'); ?>"
                                 data-selected-values="<?php echo htmlspecialchars((string) $langSelectedValuesJson, ENT_QUOTES, 'UTF-8'); ?>"

@@ -2,7 +2,7 @@
 
 ## Discipline Management and Training Preparation Platform for Joomla
 
-**Version / Versie:** 0.2.1
+**Version / Versie:** 0.2.2
 
 ---
 
@@ -14,11 +14,11 @@ DisciplineCoach is een Joomla-component voor het beheren van disciplines, member
 
 Het platform ondersteunt trainers bij het organiseren, voorbereiden en delen van kennis, oefeningen en trainingen.
 
-Met versie 0.2.1 is de basis uit 0.2.0 verder verstevigd met afbeeldingen bij oefeningen (uploaden, vervangen en verwijderen), automatische aanmaak van mediamappen via het installatiescript, PHP 8+ referentieveiligheid en een sorteerbare trainerskolom in het backoffice-overzicht van disciplines.
+Versie 0.2.2 bouwt voort op de meertalige oefeningen en media uit versie 0.2.1. Bestaande tags en materialen worden bij selectie in alle talen ingevuld; nieuwe invoer krijgt vertaalvoorstellen. Moderators kunnen tags en materialen van hun discipline beheren.
 
 ---
 
-## Huidige Functionaliteit (v0.2.1)
+## Huidige Functionaliteit (v0.2.2)
 
 ### Disciplinebeheer
 
@@ -126,16 +126,18 @@ Trainers kunnen oefeningen aanmaken, bewerken en bekijken (`view=exercise`):
 - **Taaltabbladen**: per actieve Joomla Content Language, standaard geopend op de actieve taal van de gebruiker
 - **Velden per taal**: titel, doel, uitvoering en aanwijzingen
 - **Afbeeldingen**: uploaden, vervangen en verwijderen van oefeningafbeeldingen (max. 5 MB, MIME-check via `getimagesize()`, opgeslagen onder `images/disciplinecoach/exercises/<discipline_id>/`)
-- **Benodigde materialen**: per taal invoeren met automatische suggesties vanuit bestaande materialen in dezelfde discipline, met strikte taalscheiding
-- **Discipline-gebonden tags**: bestaande tags kiezen of nieuwe tags aanmaken (na bevestiging) met strikte taalscheiding per taal
+- **Benodigde materialen**: per taal invoeren met automatische suggesties vanuit bestaande materialen in dezelfde discipline; bestaande materialen worden direct in alle beschikbare talen ingevuld en nieuwe materialen krijgen een vertaalvoorstel per andere taal
+- **Discipline-gebonden tags**: bestaande tags direct in alle beschikbare talen selecteren of nieuwe tags aanmaken met een vertaalvoorstel per andere taal
 - **Statusbeheer**: opslaan als *Concept* (`0`) of *Gepubliceerd* (`1`), met knoppen voor *Opslaan*, *Opslaan en sluiten* en *Annuleren*
+- **Moderatorbeheer**: tags en materialen per discipline toevoegen, wijzigen en verwijderen; nieuwe materialen zijn beschikbaar als suggestie bij volgende oefeningen
+- **Vertaalbeheer**: bestaande tags en materialen worden bij selectie in alle beschikbare talen ingevuld; voor nieuwe tags en materialen worden vertaalvelden voorgesteld
 - **Alleen-lezen detailweergave**: gepubliceerde oefeningen van andere trainers worden alleen-lezen getoond; de eigenaar ziet ook een knop *Oefening wijzigen*
 
 ---
 
 ### Meertalige Routing en Taalwisseling
 
-Via `Router` en `AssociationHelper` (`AssociationServiceInterface` en `RouterServiceInterface`) behoudt DisciplineCoach bij het wisselen van taal op de frontend automatisch de actieve view (`disciplines`, `exercises`, `exercise`, `request`), `discipline_id`, `id`, `layout` en het juiste taalgebonden menu-item (`Itemid`).
+Via `Router` en `AssociationHelper` (`AssociationServiceInterface` en `RouterServiceInterface`) behoudt DisciplineCoach bij het wisselen van taal op de frontend automatisch de actieve view (`disciplines`, `exercises`, `exercise`, `request`, `metadata`), `discipline_id`, `id`, `layout` en het juiste taalgebonden menu-item (`Itemid`). Op de moderatorpagina's blijven ook de gekozen beheerpagina (`tags` of `materials`) en discipline behouden.
 
 ---
 
@@ -249,9 +251,14 @@ com_disciplinecoach
 #__dc_exercise_tag_map
 #__dc_exercise_materials
 #__dc_exercise_materials_lang
+#__dc_exercise_material_map
 ```
 
 Daarnaast wordt het contenttype `com_disciplinecoach.exercise` geregistreerd in `#__content_types` en maakt `script.php` automatisch `images/disciplinecoach/exercises/` aan.
+
+### Database-upgrade voor bestaande installaties
+
+Schone installaties krijgen het volledige 0.2.2-schema via de installer. Een bestaande installatie moet vóór gebruik van de bijgewerkte component eenmalig de phpMyAdmin-migratie uitvoeren uit [`docs/sql/material-catalog-upgrade-moofe.sql`](docs/sql/material-catalog-upgrade-moofe.sql). Deze SQL gebruikt prefix `moofe_`; maak eerst een databaseback-up. Pas bij een andere databaseprefix de tabelnamen in de SQL aan.
 
 ---
 
@@ -283,7 +290,7 @@ com_disciplinecoach/
 Huidige release:
 
 ```text
-0.2.1
+0.2.2
 ```
 
 Huidige focus:
@@ -311,11 +318,11 @@ DisciplineCoach is a Joomla component for managing disciplines, memberships, mod
 
 The platform supports trainers in organizing, preparing and sharing knowledge, exercises and training plans.
 
-With version 0.2.1, the 0.2.0 foundation is strengthened with exercise image support (upload, replace and delete), automatic media folder creation via the installer script, PHP 8+ reference safety and a sortable trainer count column in the backoffice disciplines overview.
+Version 0.2.2 builds on the multilingual exercises and media introduced in version 0.2.1. Existing tags and materials are filled in across all available languages when selected; new entries receive translation prompts. Moderators can add, edit and delete discipline tags and catalog materials; catalog materials are available as suggestions in future exercises.
 
 ---
 
-## Current Functionality (v0.2.1)
+## Current Functionality (v0.2.2)
 
 ### Discipline Management
 
@@ -423,16 +430,18 @@ Trainers can create, edit and view exercises (`view=exercise`):
 - **Language tabs**: one tab per active Joomla Content Language, defaulting to the user's active language
 - **Per-language fields**: title, goal, instructions and points of attention
 - **Images**: upload, replace and delete exercise images (max 5 MB, MIME check via `getimagesize()`, stored under `images/disciplinecoach/exercises/<discipline_id>/`)
-- **Required materials**: entered per language with autocomplete suggestions from existing materials in the same discipline, keeping languages strictly separated
-- **Discipline-scoped tags**: select existing tags or create new tags (with confirmation) with strict per-language separation
+- **Required materials**: entered per language with autocomplete suggestions from existing materials in the same discipline; existing materials are filled directly in all available languages, while new materials receive a translation proposal for each other language
+- **Discipline-scoped tags**: existing tags are selected in all available languages directly, while new tags receive a translation proposal for each other language
 - **Status management**: save as *Draft* (`0`) or *Published* (`1`), with *Save*, *Save and close* and *Cancel* actions
+- **Moderator management**: add, edit and delete tags; add materials to the discipline catalog, edit their translations and remove material entries
+- **Translation management**: selecting existing tags and materials fills all available languages; new entries provide translation fields
 - **Read-only detail view**: published exercises created by other trainers are displayed read-only; the owner also sees an *Edit exercise* button
 
 ---
 
 ### Multilingual Routing and Language Switching
 
-Through `Router` and `AssociationHelper` (`AssociationServiceInterface` and `RouterServiceInterface`), DisciplineCoach preserves the active frontend view (`disciplines`, `exercises`, `exercise`, `request`), `discipline_id`, `id`, `layout` and the appropriate language menu `Itemid` across language switches.
+Through `Router` and `AssociationHelper` (`AssociationServiceInterface` and `RouterServiceInterface`), DisciplineCoach preserves the active frontend view (`disciplines`, `exercises`, `exercise`, `request`, `metadata`), `discipline_id`, `id`, `layout` and the appropriate language menu `Itemid` across language switches. Moderator pages also retain the selected management page (`tags` or `materials`) and discipline.
 
 ---
 
@@ -546,9 +555,14 @@ com_disciplinecoach
 #__dc_exercise_tag_map
 #__dc_exercise_materials
 #__dc_exercise_materials_lang
+#__dc_exercise_material_map
 ```
 
 In addition, the content type `com_disciplinecoach.exercise` is registered in `#__content_types` and `script.php` automatically creates `images/disciplinecoach/exercises/`.
+
+### Database upgrade for existing installations
+
+Fresh installations receive the complete 0.2.2 schema through the installer. Existing installations must run the phpMyAdmin migration in [`docs/sql/material-catalog-upgrade-moofe.sql`](docs/sql/material-catalog-upgrade-moofe.sql) once before using the updated component. This SQL uses the `moofe_` prefix; back up the database first. For another database prefix, update the table names in the SQL.
 
 ---
 
@@ -580,7 +594,7 @@ com_disciplinecoach/
 Current Release:
 
 ```text
-0.2.1
+0.2.2
 ```
 
 Current Focus:

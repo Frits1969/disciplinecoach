@@ -12,8 +12,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-11-14
- * Modified    : 2026-12-06
- * Version     : 0.2.0
+ * Modified    : 2026-12-19
+ * Version     : 0.2.2
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -530,6 +530,64 @@ a.dc-request-card {
 .dc-activity-option-disabled .btn:disabled {
     cursor: not-allowed;
     opacity: 0.65;
+}
+
+.dc-activity-option[hidden] {
+    display: none;
+}
+
+.dc-moderator-option {
+    border-color: #2563eb;
+    background: #eff6ff;
+}
+
+.dc-metadata-page {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.dc-metadata-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 1rem;
+    margin: 1rem 0;
+    padding: 1.25rem;
+    border: 1px solid #d5dbe1;
+    border-radius: 0.65rem;
+    background: #fff;
+}
+
+.dc-metadata-item form:first-child {
+    min-width: 0;
+}
+
+.dc-metadata-item h2 {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.dc-metadata-table {
+    min-width: 760px;
+}
+
+.dc-metadata-table .form-control {
+    min-width: 10rem;
+}
+
+.dc-metadata-table-actions {
+    min-width: 13rem;
+    white-space: nowrap;
+}
+
+.dc-metadata-table-actions form {
+    display: inline;
+}
+
+@media (max-width: 767.98px) {
+    .dc-metadata-item {
+        grid-template-columns: 1fr;
+    }
 }
 
 /*

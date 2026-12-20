@@ -13,8 +13,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-12-16
- * Modified    : 2026-12-16
- * Version     : 0.2.0
+ * Modified    : 2026-12-20
+ * Version     : 0.2.2
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -106,6 +106,7 @@ class Router extends RouterBase
             'exercise'  => ['exercises', 'disciplines'],
             'exercises' => ['disciplines'],
             'request'   => ['disciplines'],
+            'metadata'  => ['disciplines'],
             default     => [],
         };
 

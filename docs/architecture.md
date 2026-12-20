@@ -1,6 +1,6 @@
 # DisciplineCoach Architecture
 
-## Version 0.2.1
+## Version 0.2.2
 
 A multilingual Joomla platform for discipline management, training preparation, exercise libraries and knowledge sharing.
 
@@ -60,6 +60,8 @@ Daarbij hanteert DisciplineCoach twee vaste patronen:
 
 1. **Overzichten en detailweergave**: tonen de actieve websitetaal met fallback naar `nl-NL` of de eerst beschikbare vertaling, zodat inhoud nooit verdwijnt bij wisselen van taal.
 2. **Bewerken op het formulier**: gebruikt taaltabbladen met strikte scheiding per taal voor zowel oefenvelden als tags en materialen, zonder automatische kruis-taal fallbacks bij opslag.
+3. **Nieuwe of bestaande tags en materialen**: een bestaande tag of bestaand materiaal wordt direct in alle beschikbare taalvelden gekoppeld; bij een nieuwe tag of nieuw materiaal krijgt de gebruiker per andere taal een invulvoorstel.
+4. **Server-side materiaalkoppeling**: bij het opslaan worden de vertalingen van een herkend bestaand materiaal vanuit `#__dc_exercise_materials_lang` samengevoegd met de oefening, zodat ontbrekende browser-velden niet tot verlies van vertalingen leiden.
 
 ---
 
@@ -78,7 +80,7 @@ Inhoud wordt zoveel mogelijk hergebruikt.
 
 Het platform stimuleert kennisdeling tussen trainers.
 
-In versie 0.2.1 kunnen trainers:
+In versie 0.2.2 kunnen trainers:
 
 - Eigen oefeningen als concept (`0`) opslaan of publiceren (`1`)
 - Gepubliceerde oefeningen van andere trainers binnen dezelfde discipline inzien (alleen-lezen)
@@ -99,7 +101,7 @@ Functionaliteit wordt alleen toegevoegd wanneer deze daadwerkelijk waarde toevoe
 
 ### Trainer
 
-Een trainer kan (in v0.2.1):
+Een trainer kan (in v0.2.2):
 
 - Disciplines kiezen en verlaten
 - Nieuwe disciplines aanvragen
@@ -124,6 +126,8 @@ Moderatorstatus wordt opgeslagen in:
 ```
 
 Op de frontend wordt moderatorstatus zichtbaar gemaakt met een kroontje (`👑`) op de disciplinekaart.
+
+Moderators kunnen tags en materialen beheren voor disciplines waar zij moderator zijn. Tagbeheer ondersteunt toevoegen, wijzigen en verwijderen. Moderators kunnen materialen toevoegen aan de disciplinecatalogus, vertalingen wijzigen en materialen verwijderen; materialen uit een oefening worden ook toegevoegd aan de catalogus.
 
 Toekomstige moderatorfunctionaliteit:
 
@@ -192,14 +196,14 @@ Requests blijven bewaard voor historie en rapportage.
 
 ---
 
-### Activiteitenkeuze & Oefeningen (v0.2.1)
+### Activiteitenkeuze & Oefeningen (v0.2.2)
 
 Op de frontend opent een klik op een geselecteerde disciplinekaart de activiteitenkeuze-dialoog (`disciplines/default.php` + `disciplines-selection.js`):
 
 - **Oefening uitwerken** opent `view=exercises&discipline_id=...`
 - **Trainingsvoorbereiding maken** staat voorbereid als *Binnenkort beschikbaar*
 
-Een oefening (`#__dc_exercises` + `#__dc_exercises_lang`) bevat in v0.2.1:
+Een oefening (`#__dc_exercises` + `#__dc_exercises_lang`) bevat in v0.2.2:
 
 - Disciplinekoppeling (`discipline_id`) en auteur (`created_by`)
 - Publicatiestatus (`0` = Concept, `1` = Gepubliceerd, `-2` = Verwijderd/Prullenbak)
@@ -208,6 +212,8 @@ Een oefening (`#__dc_exercises` + `#__dc_exercises_lang`) bevat in v0.2.1:
 - Gekoppelde meertalige tags (`#__dc_tags`, `#__dc_tags_lang`, `#__dc_exercise_tag_map`)
 - Gekoppelde meertalige materialen (`#__dc_exercise_materials`, `#__dc_exercise_materials_lang`)
 - Databaseruimte voor `duration`, `checked_out` en `checked_out_time`
+
+Disciplinemoderators krijgen vanuit de disciplinekeuzedialoog toegang tot tag- en materiaalbeheer voor hun eigen disciplines. Tagvertalingen kunnen worden aangepast en tags verwijderd; verwijderen haalt de tag ook weg bij gekoppelde oefeningen. Moderators kunnen materialen toevoegen aan de disciplinecatalogus, vertalingen wijzigen en materialen verwijderen. Materialen die via het oefenformulier worden toegevoegd, komen eveneens in de disciplinecatalogus en zijn beschikbaar als suggestie bij volgende oefeningen.
 
 ---
 
@@ -227,12 +233,13 @@ In volgende versies worden persoonlijke oefenbibliotheken, favorieten en trainin
 
 Bestemd voor trainers.
 
-Beschikbare views in v0.2.1:
+Beschikbare views in v0.2.2:
 
 - `disciplines`: disciplinekeuze, lopende aanvragen en activiteitenkeuze-dialoog
 - `request`: aanvragen van een nieuwe discipline
 - `exercises`: oefeningenoverzicht per discipline met woordzoekfunctie, tagfilter, statusfilter, sortering en paginering
 - `exercise`: formulier voor aanmaken/bewerken (`layout=edit`, inclusief afbeeldingsbeheer) met taaltabbladen en alleen-lezen detailweergave (`default`)
+- `metadata`: moderatorbeheer van discipline-tags en materialen
 
 Ondersteunende frontend-assets (`media/com_disciplinecoach/`):
 
@@ -307,7 +314,7 @@ Verantwoordelijk voor:
 ### Router & Associations
 
 - `Site\Service\Router` behoudt een geldig taalgebonden `Itemid` zonder standaard query-parameters te breken.
-- `Site\Helper\AssociationHelper` en `Administrator\Helper\AssociationsHelper` leveren taalwissellinks voor `exercise`, `exercises` en `request`, waardoor één oefening-ID over alle talen heen behouden blijft.
+- `Site\Helper\AssociationHelper` en `Administrator\Helper\AssociationsHelper` leveren taalwissellinks voor `exercise`, `exercises`, `request` en `metadata`. De moderatorpagina's behouden `layout` (`tags` of `materials`) en `discipline_id` bij het wisselen van taal.
 
 ### Templates
 
@@ -332,6 +339,8 @@ Oefeningen, Tags & Materialen (0.2.0 — gerealiseerd)
 ↓
 Media & Backoffice-inzicht (0.2.1 — gerealiseerd)
 ↓
+Meertalige metadata & moderatorbeheer (0.2.2 — gerealiseerd)
+↓
 Bibliotheken & Kennisdeling (0.2.x)
 ↓
 Trainingsvoorbereiding & Planning (0.3.0+)
@@ -344,7 +353,7 @@ Compleet Trainingsplatform
 ### Componentinformatie
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Status:** Release 0.2.1
+- **Status:** Release 0.2.2
 - **Auteur:** Frits van Leeuwen
 
 ---
@@ -421,10 +430,12 @@ Content is reused whenever possible.
 
 The platform encourages collaboration between trainers.
 
-In version 0.2.1, trainers can:
+In the current release (0.2.2), trainers can:
 
 - Save their own exercises as drafts (`0`) or publish them (`1`)
 - View published exercises created by other trainers in the same discipline (read-only)
+- Select existing tags and materials with available translations automatically filled across exercise languages
+- Receive translation prompts when adding new tags or materials
 
 In future versions, trainers will also be able to copy, improve and assemble exercises into training plans.
 
@@ -442,7 +453,7 @@ Complexity should only be introduced when it provides clear value.
 
 ### Trainer
 
-A trainer can (in v0.2.1):
+A trainer can (in v0.2.2):
 
 - Select and leave disciplines
 - Request new disciplines
@@ -467,6 +478,8 @@ Moderator status is stored in:
 ```
 
 On the frontend, moderator status is displayed with a crown indicator (`👑`) on the discipline card.
+
+Moderators can manage tags and materials for disciplines where they are moderators. Tag management supports adding, editing and deleting tags. Moderators can add materials to the discipline catalog, edit translations and delete materials; materials added through an exercise are also reused as suggestions in later exercises.
 
 Future moderator capabilities:
 
@@ -535,14 +548,14 @@ Requests remain stored for audit and reporting purposes.
 
 ---
 
-### Activity Choice & Exercises (v0.2.1)
+### Activity Choice & Exercises (v0.2.2)
 
 On the frontend, clicking a selected discipline card opens the activity choice dialog (`disciplines/default.php` + `disciplines-selection.js`):
 
 - **Create an exercise** opens `view=exercises&discipline_id=...`
 - **Create a training plan** is prepared as *Coming soon*
 
-An exercise (`#__dc_exercises` + `#__dc_exercises_lang`) includes in v0.2.1:
+An exercise (`#__dc_exercises` + `#__dc_exercises_lang`) includes in v0.2.2:
 
 - Discipline link (`discipline_id`) and author (`created_by`)
 - Publication state (`0` = Draft, `1` = Published, `-2` = Trashed)
@@ -570,12 +583,13 @@ Upcoming versions will introduce personal exercise libraries, favorites and trai
 
 Intended for trainers.
 
-Available views in v0.2.1:
+Available views in v0.2.2:
 
 - `disciplines`: discipline selection, pending requests and activity choice dialog
 - `request`: new discipline request form
 - `exercises`: per-discipline exercises overview with word search, tag filter, status filter, sorting and pagination
 - `exercise`: create/edit form (`layout=edit`, including image management) with language tabs and read-only detail view (`default`)
+- `metadata`: moderator management for discipline tags and materials
 
 Supporting frontend assets (`media/com_disciplinecoach/`):
 
@@ -650,7 +664,7 @@ Responsible for:
 ### Router & Associations
 
 - `Site\Service\Router` preserves a valid language-appropriate `Itemid` without altering query-parameter routing.
-- `Site\Helper\AssociationHelper` and `Administrator\Helper\AssociationsHelper` generate language-switch links for `exercise`, `exercises` and `request`, keeping one shared exercise ID across languages.
+- `Site\Helper\AssociationHelper` and `Administrator\Helper\AssociationsHelper` generate language-switch links for `exercise`, `exercises`, `request` and `metadata`. Moderator pages preserve `layout` (`tags` or `materials`) and `discipline_id` when switching languages.
 
 ### Templates
 
@@ -675,6 +689,8 @@ Exercises, Tags & Materials (0.2.0 — completed)
 ↓
 Media & Backoffice Insights (0.2.1 — completed)
 ↓
+Multilingual Metadata & Moderator Management (0.2.2 — completed)
+↓
 Libraries & Knowledge Sharing (0.2.x)
 ↓
 Training Preparation & Planning (0.3.0+)
@@ -687,5 +703,5 @@ Complete Training Platform
 ### Component Information
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Status:** Release 0.2.1
+- **Status:** Release 0.2.2
 - **Author:** Frits van Leeuwen

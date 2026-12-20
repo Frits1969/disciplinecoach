@@ -13,8 +13,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-12-06
- * Modified    : 2026-12-18
- * Version     : 0.2.1
+ * Modified    : 2026-12-20
+ * Version     : 0.2.2
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -126,7 +126,7 @@ class ExerciseModel extends FormModel
         return $tags;
     }
 
-    /** Returns deduplicated materials for a discipline grouped by language and title. */
+    /** Returns reusable materials for a discipline with their per-language translations. */
     public function getAvailableMaterials(int $disciplineId = 0): array
     {
         $disciplineId = $disciplineId > 0 ? $disciplineId : (int) ($this->getDiscipline()->id ?? 0);
@@ -137,25 +137,50 @@ class ExerciseModel extends FormModel
         $db   = $this->getDatabase();
         $rows = $db->setQuery(
             $db->createQuery()
-                ->select([$db->quoteName('ml.language'), $db->quoteName('ml.title')])
+                ->select([
+                    $db->quoteName('m.id'),
+                    $db->quoteName('ml.language'),
+                    $db->quoteName('ml.title'),
+                ])
                 ->from($db->quoteName('#__dc_exercise_materials', 'm'))
-                ->innerJoin($db->quoteName('#__dc_exercises', 'e') . ' ON ' . $db->quoteName('e.id') . ' = ' . $db->quoteName('m.exercise_id'))
                 ->innerJoin($db->quoteName('#__dc_exercise_materials_lang', 'ml') . ' ON ' . $db->quoteName('ml.material_id') . ' = ' . $db->quoteName('m.id'))
-                ->where($db->quoteName('e.discipline_id') . ' = :did')
+                ->where($db->quoteName('m.discipline_id') . ' = :did')
                 ->bind(':did', $disciplineId, ParameterType::INTEGER)
         )->loadObjectList() ?: [];
 
-        $grouped = [];
+        $byMaterial = [];
         foreach ($rows as $row) {
             $lang  = trim((string) $row->language);
             $title = trim((string) $row->title);
             if ($lang !== '' && $title !== '') {
-                $grouped[$lang . '||' . mb_strtolower($title)] = ['language' => $lang, 'title' => $title];
+                $byMaterial[(int) $row->id][$lang] = $title;
             }
         }
 
-        $result = array_values($grouped);
-        usort($result, static fn (array $a, array $b): int => strnatcasecmp($a['title'], $b['title']));
+        $result = [];
+        $seen = [];
+        foreach ($byMaterial as $materialId => $translations) {
+            $normalized = $translations;
+            ksort($normalized);
+            $signature = json_encode(array_map('mb_strtolower', $normalized), JSON_UNESCAPED_UNICODE);
+            if (isset($seen[$signature])) {
+                continue;
+            }
+            $seen[$signature] = true;
+            $result[] = [
+                'id'           => $materialId,
+                'translations' => $translations,
+            ];
+        }
+
+        usort(
+            $result,
+            static function (array $a, array $b): int {
+                $titleA = (string) reset($a['translations']);
+                $titleB = (string) reset($b['translations']);
+                return strnatcasecmp($titleA, $titleB);
+            }
+        );
 
         return $result;
     }
@@ -441,7 +466,8 @@ class ExerciseModel extends FormModel
         $materialItems = $meta->prepareMaterialItems(
             is_array($data['material_items'] ?? null) ? $data['material_items'] : [],
             $activeLang,
-            trim((string) ($data['materials'] ?? ''))
+            trim((string) ($data['materials'] ?? '')),
+            $disciplineId
         );
 
         foreach ($translations as $langKey => &$entry) {
@@ -558,30 +584,7 @@ class ExerciseModel extends FormModel
         $db->transactionStart();
 
         try {
-            $matIds = array_values(array_filter(array_map('intval', (array) ($db->setQuery(
-                $db->createQuery()->select('id')->from($db->quoteName('#__dc_exercise_materials'))->where('exercise_id = :eid')->bind(':eid', $exerciseId, ParameterType::INTEGER)
-            )->loadColumn() ?: []))));
-
-            if ($matIds !== []) {
-                $placeholders = [];
-                $boundIds     = [];
-                foreach ($matIds as $idx => $matId) {
-                    $key            = ':mid' . $idx;
-                    $placeholders[] = $key;
-                    $boundIds[$key] = $matId;
-                }
-
-                $matLangQuery = $db->createQuery()
-                    ->delete($db->quoteName('#__dc_exercise_materials_lang'))
-                    ->where($db->quoteName('material_id') . ' IN (' . implode(',', $placeholders) . ')');
-
-                foreach ($boundIds as $key => $matId) {
-                    $matLangQuery->bind($key, $matId, ParameterType::INTEGER);
-                }
-
-                $db->setQuery($matLangQuery)->execute();
-            }
-            foreach (['#__dc_exercise_materials', '#__dc_exercise_tag_map', '#__dc_exercises_lang'] as $table) {
+            foreach (['#__dc_exercise_material_map', '#__dc_exercise_tag_map', '#__dc_exercises_lang'] as $table) {
                 $db->setQuery($db->createQuery()->delete($db->quoteName($table))->where('exercise_id = :eid')->bind(':eid', $exerciseId, ParameterType::INTEGER))->execute();
             }
             $db->setQuery($db->createQuery()->delete($db->quoteName('#__dc_exercises'))->where('id = :eid')->bind(':eid', $exerciseId, ParameterType::INTEGER))->execute();
@@ -682,12 +685,18 @@ class ExerciseModel extends FormModel
         }
     }
 
-    /** Replaces only this exercise's material rows and their language entries. */
+    /** Replaces this exercise's links to discipline-scoped material records. */
     protected function saveExerciseMaterials(int $exerciseId, array $data): void
     {
         $db   = $this->getDatabase();
         $meta = $this->metadata();
-        $db->setQuery($db->createQuery()->delete($db->quoteName('#__dc_exercise_materials'))->where('exercise_id = :eid')->bind(':eid', $exerciseId, ParameterType::INTEGER))->execute();
+        $disciplineId = (int) ($data['discipline_id'] ?? 0);
+        $db->setQuery(
+            $db->createQuery()
+                ->delete($db->quoteName('#__dc_exercise_material_map'))
+                ->where('exercise_id = :eid')
+                ->bind(':eid', $exerciseId, ParameterType::INTEGER)
+        )->execute();
 
         $ordering = 0;
         foreach ((array) ($data['material_items'] ?? []) as $item) {
@@ -702,24 +711,56 @@ class ExerciseModel extends FormModel
             if ($defaultLang === '' || !isset($cleanTrans[$defaultLang])) {
                 $defaultLang = (string) array_key_first($cleanTrans);
             }
-            $materialRow = (object) [
-                'exercise_id'      => $exerciseId,
-                'default_language' => $defaultLang,
-                'ordering'         => $ordering++,
-            ];
-            $db->insertObject('#__dc_exercise_materials', $materialRow);
-            $materialId = (int) $db->insertid();
+
+            $materialId = 0;
+            foreach ($cleanTrans as $language => $title) {
+                $materialId = (int) $db->setQuery(
+                    $db->createQuery()
+                        ->select('m.id')
+                        ->from($db->quoteName('#__dc_exercise_materials', 'm'))
+                        ->innerJoin(
+                            $db->quoteName('#__dc_exercise_materials_lang', 'ml')
+                            . ' ON ml.material_id = m.id'
+                        )
+                        ->where('m.discipline_id = :discipline_id')
+                        ->where('ml.language = :language')
+                        ->where('LOWER(ml.title) = LOWER(:title)')
+                        ->order('m.id ASC')
+                        ->bind(':discipline_id', $disciplineId, ParameterType::INTEGER)
+                        ->bind(':language', $language, ParameterType::STRING)
+                        ->bind(':title', $title, ParameterType::STRING)
+                )->loadResult();
+                if ($materialId > 0) {
+                    break;
+                }
+            }
+
             if ($materialId <= 0) {
-                continue;
-            }
-            foreach ($cleanTrans as $lang => $title) {
-                $langRow = (object) [
-                    'material_id' => $materialId,
-                    'language'    => $lang,
-                    'title'       => $title,
+                $materialRow = (object) [
+                    'discipline_id'    => $disciplineId,
+                    'default_language' => $defaultLang,
                 ];
-                $db->insertObject('#__dc_exercise_materials_lang', $langRow);
+                $db->insertObject('#__dc_exercise_materials', $materialRow);
+                $materialId = (int) $db->insertid();
+                if ($materialId <= 0) {
+                    throw new RuntimeException(Text::_('COM_DISCIPLINECOACH_EXERCISE_SAVE_FAILED'), 500);
+                }
+                foreach ($cleanTrans as $language => $title) {
+                    $langRow = (object) [
+                        'material_id' => $materialId,
+                        'language'    => $language,
+                        'title'       => $title,
+                    ];
+                    $db->insertObject('#__dc_exercise_materials_lang', $langRow);
+                }
             }
+
+            $mapRow = (object) [
+                'exercise_id' => $exerciseId,
+                'material_id' => $materialId,
+                'ordering'    => $ordering++,
+            ];
+            $db->insertObject('#__dc_exercise_material_map', $mapRow);
         }
     }
 

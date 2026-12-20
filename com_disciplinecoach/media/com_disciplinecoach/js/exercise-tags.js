@@ -23,6 +23,8 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+    window.dcMaterialContainers = [];
+    window.dcTagContainers = [];
     injectDropdownAndChipStyles();
     initLanguageTabs();
     document.querySelectorAll('[data-lang-materials]').forEach(initLanguageMaterials);
@@ -259,6 +261,51 @@ function createTrashIcon() {
     return svg;
 }
 
+function syncExistingMaterial(entry) {
+    const translations = entry.translations || {};
+    const key = `material-${entry.id || 0}-${Object.values(translations).join('|')}`.replace(/\s+/g, '-');
+
+    (window.dcMaterialContainers || []).forEach((container) => {
+        const lang = container.getAttribute('data-lang') || '';
+        const title = String(translations[lang] || '').trim();
+        if (title !== '' && container.dcMaterialController) {
+            container.dcMaterialController.addSyncedMaterial(key, title);
+        }
+    });
+}
+
+function syncNewMaterial(sourceTitle, sourceContainer) {
+    const key = `new-material-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const translations = {};
+    const sourceLang = sourceContainer.getAttribute('data-lang') || '';
+    translations[sourceLang] = sourceTitle;
+
+    (window.dcMaterialContainers || []).forEach((container) => {
+        if (container === sourceContainer) {
+            return;
+        }
+        const lang = container.getAttribute('data-lang') || '';
+        const label = container.getAttribute('data-language-label') || lang;
+        const proposal = container.getAttribute('data-new-material-proposal')
+            || 'Enter the translation for this material.';
+        const answer = window.prompt(`${proposal}\n${label} (${lang})`, sourceTitle);
+        if (answer !== null) {
+            const clean = String(answer).trim().replace(/\s+/g, ' ');
+            if (clean !== '') {
+                translations[lang] = clean;
+            }
+        }
+    });
+
+    (window.dcMaterialContainers || []).forEach((container) => {
+        const lang = container.getAttribute('data-lang') || '';
+        const title = translations[lang] || '';
+        if (title !== '' && container.dcMaterialController) {
+            container.dcMaterialController.addSyncedMaterial(key, title);
+        }
+    });
+}
+
 /**
  * Initializes material input with focus pulldown, live typing filter,
  * confirm-on-blur, stacked list below input, and exercise-link-only removal.
@@ -275,21 +322,36 @@ function initLanguageMaterials(container) {
     }
 
     const availableMaterials = parseJsonArray(container.getAttribute('data-available-materials'))
-        .map((item) => String(item || '').trim().replace(/\s+/g, ' '))
-        .filter((item, idx, arr) => item !== '' && arr.indexOf(item) === idx);
+        .map((item) => ({
+            id: String(item.id || '').trim(),
+            title: String(item.title || '').trim().replace(/\s+/g, ' '),
+            translations: parseJsonObject(JSON.stringify(item.translations || {})),
+        }))
+        .filter((item) => item.title !== '');
 
     let selectedMaterials = parseJsonArray(container.getAttribute('data-initial-items'))
-        .map((item) => String(item || '').trim().replace(/\s+/g, ' '))
-        .filter((item, idx, arr) => item !== '' && arr.indexOf(item) === idx);
+        .map((item, index) => {
+            if (typeof item === 'object' && item !== null) {
+                return {
+                    key: String(item.key || `exercise-row-${index}`),
+                    title: String(item.title || '').trim().replace(/\s+/g, ' '),
+                };
+            }
+            return {
+                key: `exercise-row-${index}`,
+                title: String(item || '').trim().replace(/\s+/g, ' '),
+            };
+        })
+        .filter((item) => item.title !== '');
 
     const syncHiddenInputs = () => {
         hiddenInputsEl.innerHTML = '';
 
-        selectedMaterials.forEach((title, index) => {
+        selectedMaterials.forEach((item) => {
             const hidden = document.createElement('input');
             hidden.type = 'hidden';
-            hidden.name = `jform[material_items][${index}][translations][${lang}]`;
-            hidden.value = title;
+            hidden.name = `jform[material_items][${item.key}][translations][${lang}]`;
+            hidden.value = item.title;
             hiddenInputsEl.appendChild(hidden);
         });
     };
@@ -302,13 +364,13 @@ function initLanguageMaterials(container) {
             return;
         }
 
-        selectedMaterials.forEach((title) => {
+        selectedMaterials.forEach((item) => {
             const li = document.createElement('li');
             li.className = 'dc-lang-material-item';
 
             const span = document.createElement('span');
             span.className = 'dc-lang-material-title';
-            span.textContent = title;
+            span.textContent = item.title;
 
             const removeBtn = document.createElement('button');
             removeBtn.type = 'button';
@@ -318,7 +380,7 @@ function initLanguageMaterials(container) {
             removeBtn.appendChild(createTrashIcon());
 
             removeBtn.addEventListener('click', () => {
-                selectedMaterials = selectedMaterials.filter((item) => item !== title);
+                selectedMaterials = selectedMaterials.filter((candidate) => candidate.key !== item.key);
                 syncHiddenInputs();
                 renderList();
                 if (!dropdown.hidden) {
@@ -342,25 +404,44 @@ function initLanguageMaterials(container) {
             return;
         }
 
-        const alreadyPresent = selectedMaterials.some(
-            (item) => item.toLowerCase() === cleanTitle.toLowerCase()
+        const existingMatch = availableMaterials.find(
+            (item) => item.title.toLowerCase() === cleanTitle.toLowerCase()
         );
 
-        if (!alreadyPresent) {
-            selectedMaterials.push(cleanTitle);
-            syncHiddenInputs();
-            renderList();
+        if (existingMatch) {
+            syncExistingMaterial(existingMatch);
+        } else {
+            syncNewMaterial(cleanTitle, container);
         }
 
         input.value = '';
         dropdown.hidden = true;
     };
 
+    const addSyncedMaterial = (key, title) => {
+        const cleanTitle = String(title || '').trim().replace(/\s+/g, ' ');
+        if (cleanTitle === '') {
+            return;
+        }
+        const alreadyPresent = selectedMaterials.some(
+            (item) => item.key === key
+                || item.title.toLowerCase() === cleanTitle.toLowerCase()
+        );
+        if (!alreadyPresent) {
+            selectedMaterials.push({ key, title: cleanTitle });
+            syncHiddenInputs();
+            renderList();
+        }
+    };
+
+    container.dcMaterialController = { addSyncedMaterial };
+    window.dcMaterialContainers.push(container);
+
     const renderSuggestions = () => {
         const query = input.value.trim().toLowerCase();
-        const matches = availableMaterials.filter((title) => {
+        const matches = availableMaterials.filter((item) => {
             const alreadySelected = selectedMaterials.some(
-                (item) => item.toLowerCase() === title.toLowerCase()
+                (selected) => selected.title.toLowerCase() === item.title.toLowerCase()
             );
             if (alreadySelected) {
                 return false;
@@ -368,7 +449,7 @@ function initLanguageMaterials(container) {
             if (query === '') {
                 return true;
             }
-            return title.toLowerCase().includes(query);
+            return item.title.toLowerCase().includes(query);
         });
 
         dropdown.innerHTML = '';
@@ -378,15 +459,15 @@ function initLanguageMaterials(container) {
             return;
         }
 
-        matches.forEach((title) => {
+        matches.forEach((item) => {
             const optionBtn = document.createElement('button');
             optionBtn.type = 'button';
             optionBtn.className = 'dc-suggestion-item';
-            optionBtn.textContent = title;
+            optionBtn.textContent = item.title;
 
             optionBtn.addEventListener('mousedown', (event) => {
                 event.preventDefault();
-                addMaterial(title);
+                syncExistingMaterial(item);
                 input.focus();
             });
 
@@ -418,6 +499,58 @@ function initLanguageMaterials(container) {
     renderList();
 }
 
+function syncExistingTag(tagId) {
+    (window.dcTagContainers || []).forEach((container) => {
+        const lang = container.getAttribute('data-lang') || '';
+        const availableTags = parseJsonArray(container.getAttribute('data-available-tags'))
+            .map((item) => ({
+                id: String(item.id || '').trim(),
+                title: String(item.title || '').trim(),
+                translations: parseJsonObject(JSON.stringify(item.translations || {})),
+            }));
+        const found = availableTags.find((tag) => tag.id === String(tagId));
+        if (!found) {
+            return;
+        }
+        const label = String(found.translations[lang] || found.title || '').trim();
+        if (container.dcTagController) {
+            container.dcTagController.addSyncedTag(String(tagId), label);
+        }
+    });
+}
+
+function syncNewTag(sourceTitle, sourceContainer) {
+    const key = `new:${sourceTitle}`;
+    const translations = {};
+    const sourceLang = sourceContainer.getAttribute('data-lang') || '';
+    translations[sourceLang] = sourceTitle;
+
+    (window.dcTagContainers || []).forEach((container) => {
+        if (container === sourceContainer) {
+            return;
+        }
+        const lang = container.getAttribute('data-lang') || '';
+        const label = container.getAttribute('data-language-label') || lang;
+        const proposal = container.getAttribute('data-new-tag-proposal')
+            || 'Enter the translation for this tag.';
+        const answer = window.prompt(`${proposal}\n${label} (${lang})`, sourceTitle);
+        if (answer !== null) {
+            const clean = String(answer).trim().replace(/\s+/g, ' ');
+            if (clean !== '') {
+                translations[lang] = clean;
+            }
+        }
+    });
+
+    (window.dcTagContainers || []).forEach((container) => {
+        const lang = container.getAttribute('data-lang') || '';
+        const title = translations[lang] || '';
+        if (title !== '' && container.dcTagController) {
+            container.dcTagController.addSyncedTag(key, title);
+        }
+    });
+}
+
 /**
  * Initializes discipline tags per language with focus pulldown, live typing
  * filter, confirm-on-blur, light-green pill chips, and hidden inputs.
@@ -440,6 +573,7 @@ function initDisciplineTags(container) {
         .map((item) => ({
             id: String(item.id || '').trim(),
             title: String(item.title || '').trim(),
+            translations: parseJsonObject(JSON.stringify(item.translations || {})),
         }))
         .filter((item) => item.id !== '' && item.title !== '');
 
@@ -449,16 +583,35 @@ function initDisciplineTags(container) {
         .filter((v, idx, arr) => v !== '' && arr.indexOf(v) === idx);
 
     let selectedEntries = [...initialSelected];
+    container.dcTagController = {
+        addSyncedTag: (key, label) => {
+            if (label !== '') {
+                langTagLabels[key] = label;
+            }
+            if (!selectedEntries.includes(key)) {
+                selectedEntries.push(key);
+                syncHiddenInputs();
+                renderSelectedChips();
+            }
+        },
+    };
+    window.dcTagContainers.push(container);
 
     const getTagLabel = (key) => {
         if (key.startsWith('new:')) {
+            if (langTagLabels[key] && String(langTagLabels[key]).trim() !== '') {
+                return String(langTagLabels[key]).trim();
+            }
             return key.slice(4).trim();
         }
         if (langTagLabels[key] && String(langTagLabels[key]).trim() !== '') {
             return String(langTagLabels[key]).trim();
         }
         const found = availableTags.find((t) => t.id === key);
-        return found ? found.title : key;
+        if (found) {
+            return String(found.translations[lang] || found.title || '').trim();
+        }
+        return key;
     };
 
     const syncHiddenInputs = () => {
@@ -521,11 +674,7 @@ function initDisciplineTags(container) {
     };
 
     const addExistingTag = (tagId) => {
-        if (!selectedEntries.includes(tagId)) {
-            selectedEntries.push(tagId);
-            syncHiddenInputs();
-            renderSelectedChips();
-        }
+        syncExistingTag(tagId);
         input.value = '';
         suggestionsEl.hidden = true;
     };
@@ -545,13 +694,7 @@ function initDisciplineTags(container) {
             return;
         }
 
-        const newKey = `new:${rawText}`;
-        if (!selectedEntries.some((entry) => entry.toLowerCase() === newKey.toLowerCase())) {
-            langTagLabels[newKey] = rawText;
-            selectedEntries.push(newKey);
-            syncHiddenInputs();
-            renderSelectedChips();
-        }
+        syncNewTag(rawText, container);
 
         input.value = '';
         suggestionsEl.hidden = true;
