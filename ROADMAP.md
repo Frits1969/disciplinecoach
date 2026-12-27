@@ -1,8 +1,8 @@
 # DisciplineCoach Roadmap
 
-## Version 0.2.2
+## Version 0.2.3
 
-Release / Uitgave: 2026-12-19
+Release / Uitgave: 2026-12-27
 
 ---
 
@@ -18,7 +18,7 @@ Het uiteindelijke doel is om binnen Joomla een gedeeld kennisplatform te bieden 
 
 ---
 
-## Huidige Basis (t/m Versie 0.2.2)
+## Huidige Basis (t/m Versie 0.2.3)
 
 Beschikbaar:
 
@@ -31,9 +31,15 @@ Beschikbaar:
 - Meertalige disciplines
 - Activiteitenkeuze op geselecteerde disciplinekaarten
 - Frontend oefeningenoverzicht per discipline (`view=exercises`) met zoeken, tagfilter, statusfilter, sorteren en paginering
+- Oefeningsafbeeldingen in het overzicht (max. 150 × 150 pixels) en in de detail- en mutatieweergave (max. 500 × 500 pixels)
 - Frontend oefeningformulier (`view=exercise&layout=edit`) met taaltabbladen, titel, doel, uitvoering, aanwijzingen, afbeeldingen en status (*Concept* / *Gepubliceerd*)
 - Alleen-lezen detailweergave voor gepubliceerde oefeningen
 - Meertalige discipline-gebonden tags en herbruikbare meertalige materialen met kruistalige synchronisatie en vertaalvoorstellen
+- Verplicht positief geheel aantal per benodigd materiaal en per oefening; bestaande koppelingen vereisen invoer van het aantal
+- Tagvertalingen vanuit het frontend-oefeningformulier toevoegen en verbeteren
+- Vertalingen van geselecteerde materialen vanuit het frontend-oefeningformulier toevoegen en verbeteren
+- Materiaalafbeeldingen koppelen vanuit het oefeningformulier of moderatorbeheer (uploadlimiet 512 KB en 400 × 400 pixels; weergave 100 × 100 pixels in de oefening)
+- Tags in de oefeningdetailweergave kommagescheiden tonen
 - Moderatorbeheer voor tags en materialen binnen de eigen discipline
 - Meertalige frontend routing; bij taalwisseling blijven ook moderatorweergave (`view=metadata`, `layout=tags|materials`) en `discipline_id` behouden
 
@@ -41,7 +47,7 @@ Deze functionaliteit vormt de basis voor verdere uitbreiding van het trainingspl
 
 ---
 
-# Gerealiseerd in Versie 0.2.0 t/m 0.2.2
+# Gerealiseerd in Versie 0.2.0 t/m 0.2.3
 
 ## Oefeningen & Media
 
@@ -55,6 +61,7 @@ Gerealiseerd:
 - Automatische aanmaak van mediamappen (`images/disciplinecoach/exercises/`) via `script.php`
 - Oefening koppelen aan een discipline
 - Oefeningen bekijken in detailweergave (alleen-lezen voor overige leden)
+- Oefeningsafbeeldingen begrensd weergeven: 150 × 150 pixels in de lijst en 500 × 500 pixels in detail- en mutatiescherm
 
 ## Oefenmaterialen & Tags
 
@@ -205,7 +212,7 @@ zonder dat trainers hun eigen coachingstijl verliezen.
 ### Componentinformatie
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Huidige Release:** 0.2.2
+- **Huidige Release:** 0.2.3
 - **Auteur:** Frits van Leeuwen
 
 ---
@@ -222,7 +229,7 @@ The long-term goal is to provide a shared knowledge platform within Joomla where
 
 ---
 
-## Current Foundation (up to Version 0.2.2)
+## Current Foundation (up to Version 0.2.3)
 
 Available:
 
@@ -238,6 +245,7 @@ Available:
 - Frontend exercise form (`view=exercise&layout=edit`) with language tabs, title, goal, instructions, points of attention, images and status (*Draft* / *Published*)
 - Read-only detail view for published exercises
 - Multilingual discipline-scoped tags and reusable materials with cross-language synchronization and translation prompts
+- Small images for required materials uploaded in the exercise form or moderator management (up to 512 KB and 400 × 400 pixels)
 - Moderator management of tags and materials within the moderator's own discipline
 - Multilingual frontend routing; language switching also preserves the moderator view (`view=metadata`, `layout=tags|materials`) and `discipline_id`
 
@@ -245,7 +253,7 @@ This functionality forms the foundation for expanding the training preparation p
 
 ---
 
-# Completed in Versions 0.2.0 through 0.2.2
+# Completed in Versions 0.2.0 through 0.2.3
 
 ## Exercises & Media
 
@@ -266,6 +274,12 @@ Implemented:
 
 - Multilingual discipline-scoped material catalog with exercise links and suggestions
 - Discipline-scoped multilingual tags with cross-language synchronization and translation proposals for new tags
+- Add and improve tag translations directly from the frontend exercise form
+- Add and improve translations for selected materials directly from the frontend exercise form
+- Require a positive whole-number quantity for each material linked to an exercise
+- Upload shared material images from the exercise form and moderator material management; display them at 100 × 100 pixels in exercise views
+- Display exercise images at up to 150 × 150 pixels in the list and 500 × 500 pixels in detail and edit views
+- Show detail-view tags separated by commas
 - Moderator pages to add, edit and delete tags and to edit/delete material entries
 - Word search, tag filtering and status filtering in the exercises overview
 
@@ -409,5 +423,5 @@ while allowing every trainer to keep their own coaching style.
 ### Component Information
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Current Release:** 0.2.2
+- **Current Release:** 0.2.3
 - **Author:** Frits van Leeuwen

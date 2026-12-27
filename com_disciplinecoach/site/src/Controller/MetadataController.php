@@ -2,8 +2,8 @@
 /**
  * DisciplineCoach — frontend moderator metadata actions.
  *
- * @version 0.2.2
- * @modified 2026-12-20
+ * @version 0.2.3
+ * @modified 2026-12-26
  * @copyright Copyright (C) 2026 Frits van Leeuwen
  * @license GNU General Public License version 2 or later
  */
@@ -62,12 +62,13 @@ class MetadataController extends BaseController
         $disciplineId = $input->post->getInt('discipline_id');
         $materialIds = $input->post->get('material_ids', [], 'array');
         $translations = $input->post->get('translations', [], 'array');
+        $imageFile = $input->files->get('material_image', [], 'array');
 
         $this->runMetadataAction(
             'materials',
             $disciplineId,
-            function ($model) use ($disciplineId, $materialIds, $translations): void {
-                $model->saveMaterial($disciplineId, $materialIds, $translations);
+            function ($model) use ($disciplineId, $materialIds, $translations, $imageFile): void {
+                $model->saveMaterial($disciplineId, $materialIds, $translations, $imageFile);
             },
             Text::_('COM_DISCIPLINECOACH_METADATA_SAVED')
         );
@@ -79,12 +80,13 @@ class MetadataController extends BaseController
         $input = Factory::getApplication()->getInput();
         $disciplineId = $input->post->getInt('discipline_id');
         $translations = $input->post->get('translations', [], 'array');
+        $imageFile = $input->files->get('material_image', [], 'array');
 
         $this->runMetadataAction(
             'materials',
             $disciplineId,
-            function ($model) use ($disciplineId, $translations): void {
-                $model->createMaterial($disciplineId, $translations);
+            function ($model) use ($disciplineId, $translations, $imageFile): void {
+                $model->createMaterial($disciplineId, $translations, $imageFile);
             },
             Text::_('COM_DISCIPLINECOACH_METADATA_SAVED')
         );

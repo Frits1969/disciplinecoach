@@ -1,8 +1,8 @@
 # Glossary
 
-## Version 0.2.2
+## Version 0.2.3
 
-Release / Uitgave: 2026-12-19
+Release / Uitgave: 2026-12-27
 
 ---
 
@@ -49,6 +49,9 @@ De associaties die Joomla's taalkeuzemodule gebruikt om naar dezelfde frontendco
 ### Materiaalcatalogus
 Meertalige, disciplinegebonden lijst met herbruikbare materialen. Een materiaal wordt pas aan een oefening gekoppeld wanneer het daar wordt geselecteerd.
 
+### Materiaalaantal (`quantity`)
+Het positieve gehele aantal van een materiaal dat voor één oefening nodig is. Dit aantal wordt per oefening-materiaalkoppeling opgeslagen in `#__dc_exercise_material_map.quantity`, is gedeeld over de talen en moet bij bestaande koppelingen nog worden ingevuld als het `NULL` is.
+
 ### Kruistalige synchronisatie
 Bij het selecteren van een bestaande tag of een bestaand materiaal worden de beschikbare vertalingen ingevuld bij de oefening. Nieuwe tags en materialen kunnen per beschikbare taal een vertaalvoorstel krijgen.
 
@@ -63,7 +66,7 @@ Toekomstige functionaliteit waarmee oefeningen en trainingsblokken worden sameng
 ### Componentinformatie
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Versie:** 0.2.2
+- **Versie:** 0.2.3
 - **Auteur:** Frits van Leeuwen
 
 ---
@@ -111,6 +114,9 @@ Associations used by Joomla's language switcher to navigate to the same frontend
 ### Material catalog
 A multilingual, discipline-scoped list of reusable materials. A material is linked to an exercise only when selected there.
 
+### Material quantity (`quantity`)
+The positive whole-number amount of a material required for one exercise. It is stored per exercise-material link in `#__dc_exercise_material_map.quantity`, shared across languages, and must still be filled in for existing links where it is `NULL`.
+
 ### Cross-language synchronization
 When an existing tag or material is selected, its available translations are filled into the exercise. New tags and materials can receive a translation suggestion for each available language.
 
@@ -125,5 +131,5 @@ Planned functionality combining exercises and training blocks into a structured 
 ### Component Information
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Version:** 0.2.2
+- **Version:** 0.2.3
 - **Author:** Frits van Leeuwen

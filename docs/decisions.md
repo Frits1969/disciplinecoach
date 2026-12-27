@@ -1,8 +1,8 @@
 # Architectural Decisions
 
-## Version 0.2.2
+## Version 0.2.3
 
-Release / Uitgave: 2026-12-19
+Release / Uitgave: 2026-12-27
 
 ---
 
@@ -97,10 +97,11 @@ Geaccepteerd
 Oefeningen moeten meertalig zijn, doorzoekbaar op materialen en koppelbaar aan discipline-gebonden tags zonder vrije tekstduplicatie.
 
 ### Beslissing
-Splits de oefeningopslag in `#__dc_exercises`, `#__dc_exercises_lang`, `#__dc_tags`, `#__dc_tags_lang`, `#__dc_exercise_tag_map`, de disciplinecatalogus `#__dc_exercise_materials`, `#__dc_exercise_materials_lang` en de oefeningkoppeltabel `#__dc_exercise_material_map`. Registreer ook `com_disciplinecoach.exercise` in `#__content_types`.
+Splits de oefeningopslag in `#__dc_exercises`, `#__dc_exercises_lang`, `#__dc_tags`, `#__dc_tags_lang`, `#__dc_exercise_tag_map`, de disciplinecatalogus `#__dc_exercise_materials`, `#__dc_exercise_materials_lang` en de oefeningkoppeltabel `#__dc_exercise_material_map`. Sla de benodigde hoeveelheid op als `quantity` in de oefening-materiaalkoppeling, omdat een hoeveelheid per oefening verschilt en niet bij het gedeelde materiaal hoort. Registreer ook `com_disciplinecoach.exercise` in `#__content_types`.
 
 ### Gevolgen
 - Herbruikbare tags en materialen per discipline; oefeningen bewaren alleen koppelingen naar de materiaalcatalogus
+- De materiaalaantallen staan op de oefening-materiaalkoppeling en worden niet per taal gedupliceerd; nieuwe invoer vereist een positief geheel getal
 - Strikte scheiding tussen taalgebonden velden bij het bewerken
 - Duidelijke uitbreidingsbasis voor bibliotheken en trainingsplannen
 
@@ -162,7 +163,7 @@ Gebruik expliciete objectvariabelen bij `insertObject()` en `updateObject()` in 
 ### Componentinformatie
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Versie:** 0.2.2
+- **Versie:** 0.2.3
 - **Auteur:** Frits van Leeuwen
 
 ---
@@ -257,10 +258,11 @@ Accepted
 Exercises must be multilingual, searchable by materials and linkable to discipline-scoped tags without free-text duplication.
 
 ### Decision
-Split exercise persistence across `#__dc_exercises`, `#__dc_exercises_lang`, `#__dc_tags`, `#__dc_tags_lang`, `#__dc_exercise_tag_map`, the discipline-scoped `#__dc_exercise_materials` catalog, `#__dc_exercise_materials_lang` and the `#__dc_exercise_material_map` exercise link table. Also register `com_disciplinecoach.exercise` in `#__content_types`.
+Split exercise persistence across `#__dc_exercises`, `#__dc_exercises_lang`, `#__dc_tags`, `#__dc_tags_lang`, `#__dc_exercise_tag_map`, the discipline-scoped `#__dc_exercise_materials` catalog, `#__dc_exercise_materials_lang` and the `#__dc_exercise_material_map` exercise link table. Store each required amount as `quantity` on the exercise-material link because an amount varies by exercise and does not belong to the shared material. Also register `com_disciplinecoach.exercise` in `#__content_types`.
 
 ### Consequences
 - Reusable tags and materials per discipline; exercises store links to catalog materials
+- Material quantities belong to the exercise-material link and are not duplicated by language; new input requires a positive whole number
 - Strict per-language separation when editing
 - Clear foundation for libraries and training plans
 
@@ -322,5 +324,5 @@ Use explicit object variables for `insertObject()` and `updateObject()` in `Exer
 ### Component Information
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Version:** 0.2.2
+- **Version:** 0.2.3
 - **Author:** Frits van Leeuwen

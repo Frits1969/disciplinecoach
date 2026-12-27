@@ -8,6 +8,31 @@ This changelog serves both Dutch-speaking and English-speaking users and contrib
 
 # Nederlands
 
+## [0.2.3] - 2026-12-27
+
+### Samenvatting
+
+Versie 0.2.3 breidt het frontend-oefeningformulier en de oefeningweergave uit met beheer van vertalingen, materiaalafbeeldingen en materiaalaantallen.
+
+### Toegevoegd
+
+- **Oefeningsafbeeldingen in de weergave**: afbeeldingen worden in het oefeningenoverzicht op maximaal 150 × 150 pixels en in de detail- en mutatieweergave op maximaal 500 × 500 pixels getoond.
+- **Materiaalafbeeldingen**: trainers en moderators kunnen JPG-, PNG- en WebP-afbeeldingen uploaden (maximaal 512 KB en 400 × 400 pixels); ze worden bij benodigde materialen in de detail- en mutatieweergave op 100 × 100 pixels getoond.
+- **Materiaalaantallen**: trainers geven per geselecteerd materiaal een verplicht geheel aantal vanaf 1 op. Dit aantal is per oefening opgeslagen, niet per taal. Bestaande koppelingen blijven leeg en vereisen invoer bij het opslaan.
+- **Database-upgrade**: `script.php` voegt ontbrekende kolommen bij installatie of update toe. De handmatige phpMyAdmin-SQL voor `quantity` staat in [`docs/sql/material-quantity-upgrade-0.2.3.sql`](docs/sql/material-quantity-upgrade-0.2.3.sql); vervang `#__` door de databaseprefix.
+
+### Gewijzigd & Verbeterd
+
+- **Tagvertalingen bewerken**: klik op een geselecteerde tag om de vertaling per beschikbare taal in te voeren of aan te passen. De wijzigingen worden bij het opslaan van de oefening bewaard.
+- **Materiaalvertalingen bewerken**: klik op een geselecteerd materiaal om de vertalingen per beschikbare taal in te voeren of aan te passen. De wijzigingen worden bij het opslaan van de oefening in de gedeelde materiaalcatalogus bewaard.
+- **Detailweergave**: materiaalaantallen worden naast de materialen getoond en tags worden met komma's gescheiden.
+
+### Componentinformatie
+
+- **Component:** DisciplineCoach (`com_disciplinecoach`)
+- **Status:** Release 0.2.3
+- **Auteur:** Frits van Leeuwen
+
 ## [0.2.2] - 2026-12-19
 
 ### Samenvatting
@@ -173,6 +198,31 @@ Versie 0.2.0 markeert de overgang van puur disciplinebeheer naar daadwerkelijke 
 ---
 
 # English
+
+## [0.2.3] - 2026-12-27
+
+### Summary
+
+Version 0.2.3 extends the frontend exercise form and detail view with translation management, material images and material quantities.
+
+### Added
+
+- **Exercise image display**: images are limited to 150 × 150 pixels in the exercises overview and 500 × 500 pixels in detail and edit views.
+- **Material images**: trainers and moderators can upload JPG, PNG and WebP images (up to 512 KB and 400 × 400 pixels); images appear beside required materials at 100 × 100 pixels in detail and edit views.
+- **Material quantities**: trainers enter a required whole number of at least 1 for each selected material. The quantity belongs to the exercise link, not a translation. Existing links remain empty and require input before saving.
+- **Database upgrade**: `script.php` adds missing columns during install or update. Manual phpMyAdmin SQL for `quantity` is in [`docs/sql/material-quantity-upgrade-0.2.3.sql`](docs/sql/material-quantity-upgrade-0.2.3.sql); replace `#__` with the database prefix.
+
+### Changed & Improved
+
+- **Edit tag translations**: click a selected tag to enter or update its translation in each available language. Changes are saved when the exercise is saved.
+- **Edit material translations**: click a selected material to enter or update translations in each available language. Changes are saved to the shared material catalog when the exercise is saved.
+- **Detail view**: material quantities are shown beside materials and tags are separated by commas.
+
+### Component Information
+
+- **Component:** DisciplineCoach (`com_disciplinecoach`)
+- **Status:** Release 0.2.3
+- **Author:** Frits van Leeuwen
 
 ## [0.2.2] - 2026-12-19
 

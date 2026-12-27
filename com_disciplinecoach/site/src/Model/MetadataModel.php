@@ -2,8 +2,8 @@
 /**
  * DisciplineCoach — moderator metadata management model.
  *
- * @version 0.2.2
- * @modified 2026-12-20
+ * @version 0.2.3
+ * @modified 2026-12-26
  * @copyright Copyright (C) 2026 Frits van Leeuwen
  * @license GNU General Public License version 2 or later
  */
@@ -17,6 +17,7 @@ use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\ParameterType;
+use Fvl\Component\DisciplineCoach\Site\Service\MaterialImageService;
 use RuntimeException;
 
 class MetadataModel extends BaseDatabaseModel
@@ -140,7 +141,7 @@ class MetadataModel extends BaseDatabaseModel
         $db = $this->getDatabase();
         $rows = $db->setQuery(
             $db->createQuery()
-                ->select(['m.id', 'ml.language', 'ml.title'])
+                ->select(['m.id', 'm.image', 'ml.language', 'ml.title'])
                 ->from($db->quoteName('#__dc_exercise_materials', 'm'))
                 ->innerJoin($db->quoteName('#__dc_exercise_materials_lang', 'ml') . ' ON ml.material_id = m.id')
                 ->where('m.discipline_id = :discipline_id')
@@ -151,18 +152,25 @@ class MetadataModel extends BaseDatabaseModel
         $groups = [];
         foreach ($rows as $row) {
             $id = (int) $row->id;
-            $groups[$id][(string) $row->language] = (string) $row->title;
+            $groups[$id]['image'] = trim((string) ($row->image ?? ''));
+            $groups[$id]['translations'][(string) $row->language] = (string) $row->title;
         }
 
         $materialGroups = [];
-        foreach ($groups as $id => $translations) {
+        foreach ($groups as $id => $material) {
+            $translations = $material['translations'] ?? [];
+            $image = (string) ($material['image'] ?? '');
             $normalized = $translations;
             ksort($normalized);
-            $signature = json_encode(array_map('mb_strtolower', $normalized), JSON_UNESCAPED_UNICODE);
+            $signature = json_encode(
+                ['translations' => array_map('mb_strtolower', $normalized), 'image' => $image],
+                JSON_UNESCAPED_UNICODE
+            );
             if (!isset($materialGroups[$signature])) {
                 $materialGroups[$signature] = [
                     'ids' => [],
                     'translations' => $translations,
+                    'image' => $image,
                 ];
             }
             $materialGroups[$signature]['ids'][] = $id;
@@ -296,7 +304,7 @@ class MetadataModel extends BaseDatabaseModel
         }
     }
 
-    public function createMaterial(int $disciplineId, array $rawTranslations): void
+    public function createMaterial(int $disciplineId, array $rawTranslations, array $imageFile = []): void
     {
         $this->getDiscipline($disciplineId);
         $translations = $this->cleanTranslations($rawTranslations, 255);
@@ -305,6 +313,9 @@ class MetadataModel extends BaseDatabaseModel
         }
 
         $db = $this->getDatabase();
+        $images = $this->materialImages();
+        $uploadedPath = $images->upload($imageFile, $disciplineId);
+        $oldImage = '';
         $db->transactionStart();
         try {
             $materialId = 0;
@@ -334,12 +345,21 @@ class MetadataModel extends BaseDatabaseModel
                 $material = (object) [
                     'discipline_id' => $disciplineId,
                     'default_language' => (string) array_key_first($translations),
+                    'image' => $uploadedPath,
                 ];
                 $db->insertObject('#__dc_exercise_materials', $material);
                 $materialId = (int) $db->insertid();
                 if ($materialId <= 0) {
                     throw new RuntimeException(Text::_('COM_DISCIPLINECOACH_METADATA_SAVE_FAILED'), 500);
                 }
+            } elseif ($uploadedPath !== '') {
+                $oldImage = $images->getStoredPath($db, $materialId);
+                $imageRow = (object) ['id' => $materialId, 'image' => $uploadedPath];
+                $db->updateObject(
+                    '#__dc_exercise_materials',
+                    $imageRow,
+                    'id'
+                );
             }
 
             foreach ($translations as $language => $title) {
@@ -372,11 +392,21 @@ class MetadataModel extends BaseDatabaseModel
             $db->transactionCommit();
         } catch (\Throwable $exception) {
             $db->transactionRollback();
+            $images->deleteIfUnreferenced($db, $uploadedPath);
             throw $exception;
+        }
+
+        if ($oldImage !== '' && $oldImage !== $uploadedPath) {
+            $images->deleteIfUnreferenced($db, $oldImage);
         }
     }
 
-    public function saveMaterial(int $disciplineId, array $materialIds, array $rawTranslations): void
+    public function saveMaterial(
+        int $disciplineId,
+        array $materialIds,
+        array $rawTranslations,
+        array $imageFile = []
+    ): void
     {
         $this->getDiscipline($disciplineId);
         $allowedLanguages = $this->getLanguages();
@@ -387,6 +417,7 @@ class MetadataModel extends BaseDatabaseModel
         }
 
         $db = $this->getDatabase();
+        $images = $this->materialImages();
         $exerciseIds = [];
         foreach ($ids as $materialId) {
             $valid = (int) $db->setQuery(
@@ -413,9 +444,24 @@ class MetadataModel extends BaseDatabaseModel
             );
         }
 
+        $uploadedPath = $images->upload($imageFile, $disciplineId);
+        $oldImages = [];
         $db->transactionStart();
         try {
             foreach ($ids as $materialId) {
+                if ($uploadedPath !== '') {
+                    $oldImage = $images->getStoredPath($db, $materialId);
+                    if ($oldImage !== '' && $oldImage !== $uploadedPath) {
+                        $oldImages[] = $oldImage;
+                    }
+                    $imageRow = (object) ['id' => $materialId, 'image' => $uploadedPath];
+                    $db->updateObject(
+                        '#__dc_exercise_materials',
+                        $imageRow,
+                        'id'
+                    );
+                }
+
                 foreach ($translations as $language => $title) {
                     $translationId = (int) $db->setQuery(
                         $db->createQuery()
@@ -452,7 +498,12 @@ class MetadataModel extends BaseDatabaseModel
             $db->transactionCommit();
         } catch (\Throwable $exception) {
             $db->transactionRollback();
+            $images->deleteIfUnreferenced($db, $uploadedPath);
             throw $exception;
+        }
+
+        foreach (array_unique($oldImages) as $oldImage) {
+            $images->deleteIfUnreferenced($db, $oldImage);
         }
     }
 
@@ -465,7 +516,9 @@ class MetadataModel extends BaseDatabaseModel
         }
 
         $db = $this->getDatabase();
+        $images = $this->materialImages();
         $exerciseIds = [];
+        $oldImages = [];
         foreach ($ids as $materialId) {
             $query = $db->createQuery()
                 ->select('COUNT(*)')
@@ -477,6 +530,7 @@ class MetadataModel extends BaseDatabaseModel
             if ((int) $db->setQuery($query)->loadResult() === 0) {
                 throw new RuntimeException(Text::_('COM_DISCIPLINECOACH_METADATA_ITEM_NOT_FOUND'), 404);
             }
+            $oldImages[] = $images->getStoredPath($db, $materialId);
             $exerciseIds = array_merge(
                 $exerciseIds,
                 array_map('intval', $db->setQuery(
@@ -506,6 +560,10 @@ class MetadataModel extends BaseDatabaseModel
         } catch (\Throwable $exception) {
             $db->transactionRollback();
             throw $exception;
+        }
+
+        foreach (array_unique($oldImages) as $oldImage) {
+            $images->deleteIfUnreferenced($db, $oldImage);
         }
     }
 
@@ -565,5 +623,10 @@ class MetadataModel extends BaseDatabaseModel
         }
 
         return $translations;
+    }
+
+    private function materialImages(): MaterialImageService
+    {
+        return new MaterialImageService();
     }
 }

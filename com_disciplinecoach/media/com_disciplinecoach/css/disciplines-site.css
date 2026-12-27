@@ -568,20 +568,42 @@ a.dc-request-card {
 }
 
 .dc-metadata-table {
-    min-width: 760px;
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
 }
 
 .dc-metadata-table .form-control {
-    min-width: 10rem;
+    width: 100%;
+    min-width: 0;
+}
+
+.dc-metadata-table th:nth-last-child(2),
+.dc-metadata-table td:nth-last-child(2) {
+    width: 28%;
 }
 
 .dc-metadata-table-actions {
-    min-width: 13rem;
-    white-space: nowrap;
+    width: 6rem;
+    min-width: 0;
+    white-space: normal;
 }
 
 .dc-metadata-table-actions form {
     display: inline;
+}
+
+.dc-metadata-table input[type="file"] {
+    font-size: 0.8rem;
+}
+
+.dc-metadata-table .dc-material-image-preview {
+    display: block;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 0.5rem;
+    object-fit: cover;
+    border-radius: 4px;
 }
 
 @media (max-width: 767.98px) {

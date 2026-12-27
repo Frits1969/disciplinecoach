@@ -13,8 +13,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-12-18
- * Modified    : 2026-12-20
- * Version     : 0.2.2
+ * Modified    : 2026-12-26
+ * Version     : 0.2.3
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -141,6 +141,8 @@ class ExerciseMetadataHelper
                 ->select([
                     $this->db->quoteName('m.id'),
                     $this->db->quoteName('m.default_language'),
+                    $this->db->quoteName('m.image'),
+                    $this->db->quoteName('material_map.quantity'),
                     $this->db->quoteName('material_map.ordering'),
                 ])
                 ->from($this->db->quoteName('#__dc_exercise_material_map', 'material_map'))
@@ -169,6 +171,8 @@ class ExerciseMetadataHelper
                 'id'               => (int) $m->id,
                 'default_language' => (string) ($m->default_language ?: 'nl-NL'),
                 'ordering'         => (int) $m->ordering,
+                'image'            => (string) ($m->image ?? ''),
+                'quantity'         => $m->quantity === null ? null : (int) $m->quantity,
                 'translations'     => $byMat[(int) $m->id] ?? [],
             ],
             $materials
@@ -245,7 +249,7 @@ class ExerciseMetadataHelper
             if ($flatTitle !== '' && !isset($cleanTrans[$activeLanguage])) {
                 $cleanTrans[$activeLanguage] = $flatTitle;
             }
-            if ($cleanTrans !== [] && $disciplineId > 0) {
+            if ($cleanTrans !== [] && $disciplineId > 0 && (int) ($row['id'] ?? 0) <= 0) {
                 $cleanTrans = $this->mergeReusableMaterialTranslations(
                     $cleanTrans,
                     $disciplineId
@@ -262,6 +266,8 @@ class ExerciseMetadataHelper
             }
             $items[] = [
                 'id'               => (int) ($row['id'] ?? 0),
+                'quantity'         => $row['quantity'] ?? null,
+                'form_key'         => (string) $index,
                 'default_language' => $defaultLang,
                 'ordering'         => (int) ($row['ordering'] ?? $index),
                 'translations'     => $cleanTrans,
@@ -282,6 +288,7 @@ class ExerciseMetadataHelper
                     }
                     $items[] = [
                         'id'               => 0,
+                        'quantity'         => null,
                         'default_language' => $activeLanguage,
                         'ordering'         => $ord++,
                         'translations'     => $translations,
@@ -289,6 +296,24 @@ class ExerciseMetadataHelper
                 }
             }
         }
+
+        foreach ($items as &$item) {
+            $quantity = filter_var(
+                $item['quantity'] ?? null,
+                FILTER_VALIDATE_INT,
+                ['options' => ['min_range' => 1, 'max_range' => 4294967295]]
+            );
+
+            if ($quantity === false) {
+                throw new RuntimeException(
+                    Text::_('COM_DISCIPLINECOACH_EXERCISE_MATERIAL_QUANTITY_REQUIRED'),
+                    400
+                );
+            }
+
+            $item['quantity'] = $quantity;
+        }
+        unset($item);
 
         return $items;
     }

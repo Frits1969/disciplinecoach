@@ -1,0 +1,1 @@
+-- The 0.2.3 quantity column is added idempotently by script.php.

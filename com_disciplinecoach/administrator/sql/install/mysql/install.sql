@@ -295,6 +295,7 @@ CREATE TABLE IF NOT EXISTS `#__dc_tags`
     `discipline_id`    INT UNSIGNED NOT NULL,
     `alias`            VARCHAR(255) NOT NULL,
     `default_language` VARCHAR(10) NOT NULL DEFAULT 'nl-NL',
+    `image`            VARCHAR(255) NOT NULL DEFAULT '',
     `published`        TINYINT(1) NOT NULL DEFAULT 1,
     `created`          DATETIME NOT NULL,
     `created_by`       INT UNSIGNED NOT NULL DEFAULT 0,
@@ -358,6 +359,7 @@ CREATE TABLE IF NOT EXISTS `#__dc_exercise_materials`
     `id`               INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `discipline_id`    INT UNSIGNED NOT NULL,
     `default_language` VARCHAR(10) NOT NULL DEFAULT 'nl-NL',
+    `image`            VARCHAR(255) NOT NULL DEFAULT '',
 
     PRIMARY KEY (`id`),
     KEY `idx_dc_exercise_materials_discipline_id` (`discipline_id`),
@@ -395,6 +397,7 @@ CREATE TABLE IF NOT EXISTS `#__dc_exercise_material_map`
     `exercise_id` INT UNSIGNED NOT NULL,
     `material_id` INT UNSIGNED NOT NULL,
     `ordering`    INT UNSIGNED NOT NULL DEFAULT 0,
+    `quantity`    INT UNSIGNED NULL DEFAULT NULL,
 
     PRIMARY KEY (`exercise_id`, `material_id`),
     KEY `idx_dc_exercise_material_map_material_id` (`material_id`),

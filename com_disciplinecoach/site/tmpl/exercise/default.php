@@ -15,8 +15,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-12-10
- * Modified    : 2026-12-20
- * Version     : 0.2.2
+ * Modified    : 2026-12-26
+ * Version     : 0.2.3
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -179,7 +179,11 @@ if ($materialItems !== []) {
         );
 
         if ($resolvedTitle !== '') {
-            $materialList[] = $resolvedTitle;
+            $materialList[] = [
+                'title'    => $resolvedTitle,
+                'image'    => trim((string) ($matItem['image'] ?? '')),
+                'quantity' => $matItem['quantity'] ?? null,
+            ];
         }
     }
 } elseif ($exerciseId > 0) {
@@ -189,6 +193,8 @@ if ($materialItems !== []) {
             [
                 $database->quoteName('m.id'),
                 $database->quoteName('ml.title'),
+                $database->quoteName('m.image'),
+                $database->quoteName('material_map.quantity'),
             ]
         )
         ->from($database->quoteName('#__dc_exercise_material_map', 'material_map'))
@@ -213,7 +219,11 @@ if ($materialItems !== []) {
         $mTit = trim((string) ($mRow->title ?? ''));
 
         if ($mTit !== '') {
-            $materialList[] = $mTit;
+            $materialList[] = [
+                'title'    => $mTit,
+                'image'    => trim((string) ($mRow->image ?? '')),
+                'quantity' => $mRow->quantity === null ? null : (int) $mRow->quantity,
+            ];
         }
     }
 }
@@ -394,8 +404,19 @@ $pageTitle = $exerciseTitle !== ''
             <div class="dc-exercise-readonly-content">
                 <?php if (!empty($materialList)) : ?>
                 <ul class="dc-exercise-materials-list">
-                    <?php foreach ($materialList as $materialLabel) : ?>
-                    <li><?php echo htmlspecialchars($materialLabel, ENT_QUOTES, 'UTF-8'); ?></li>
+                    <?php foreach ($materialList as $material) : ?>
+                    <li>
+                        <?php $materialImageUrl = $getImageUrl((string) ($material['image'] ?? '')); ?>
+                        <?php $materialQuantity = (int) ($material['quantity'] ?? 0); ?>
+                        <?php if ($materialImageUrl !== '') : ?>
+                        <img src="<?php echo htmlspecialchars($materialImageUrl, ENT_QUOTES, 'UTF-8'); ?>"
+                            alt="" class="dc-exercise-material-image" loading="lazy">
+                        <?php endif; ?>
+                        <?php if ($materialQuantity > 0) : ?>
+                        <span><?php echo $materialQuantity; ?> ×</span>
+                        <?php endif; ?>
+                        <?php echo htmlspecialchars((string) ($material['title'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
+                    </li>
                     <?php endforeach; ?>
                 </ul>
                 <?php elseif ($materialsText !== '') : ?>
@@ -427,11 +448,7 @@ $pageTitle = $exerciseTitle !== ''
         <section class="dc-exercise-readonly-section">
             <h2><?php echo Text::_('COM_DISCIPLINECOACH_EXERCISE_TAGS_LABEL'); ?></h2>
             <div class="dc-exercise-readonly-tags">
-                <?php foreach ($tags as $tagTitle) : ?>
-                <span class="dc-tag-pill">
-                    <?php echo htmlspecialchars($tagTitle, ENT_QUOTES, 'UTF-8'); ?>
-                </span>
-                <?php endforeach; ?>
+                <?php echo htmlspecialchars(implode(', ', $tags), ENT_QUOTES, 'UTF-8'); ?>
             </div>
         </section>
         <?php endif; ?>

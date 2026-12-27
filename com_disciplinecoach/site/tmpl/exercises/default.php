@@ -286,6 +286,9 @@ if ($i18nJson === '') {
                             aria-label="<?php echo htmlspecialchars(Text::_('COM_DISCIPLINECOACH_EXERCISES_SELECT_ALL_ARIA'), ENT_QUOTES, 'UTF-8'); ?>"
                             data-select-all>
                     </th>
+                    <th scope="col" class="dc-col-image">
+                        <?php echo Text::_('COM_DISCIPLINECOACH_EXERCISE_IMAGE_LABEL'); ?>
+                    </th>
                     <th scope="col" class="dc-col-sortable" aria-sort="ascending">
                         <button type="button" class="dc-sort-header-btn" data-sort-col="title" data-sort-dir="asc">
                             <span><?php echo Text::_('COM_DISCIPLINECOACH_EXERCISES_COL_EXERCISE'); ?></span>
@@ -309,6 +312,7 @@ if ($i18nJson === '') {
                         $createdBy      = (int) ($item->created_by ?? 0);
                         $isOwner        = ($userId > 0 && $createdBy === $userId);
                         $openInEdit     = ($isOwner && $exerciseStatus !== 1);
+                        $exerciseImageUrl = $getImageUrl((string) ($item->image ?? ''));
 
                         $openUrl = Route::_(
                             'index.php?option=com_disciplinecoach'
@@ -325,6 +329,13 @@ if ($i18nJson === '') {
                         <input type="checkbox" class="form-check-input" name="cid[]" value="<?php echo $exerciseId; ?>"
                             aria-label="<?php echo htmlspecialchars($exerciseTitle, ENT_QUOTES, 'UTF-8'); ?>"
                             data-row-checkbox>
+                    </td>
+                    <td class="dc-col-image">
+                        <?php if ($exerciseImageUrl !== '') : ?>
+                        <img class="dc-exercise-image"
+                            src="<?php echo htmlspecialchars($exerciseImageUrl, ENT_QUOTES, 'UTF-8'); ?>"
+                            alt="<?php echo htmlspecialchars($exerciseTitle, ENT_QUOTES, 'UTF-8'); ?>" loading="lazy">
+                        <?php endif; ?>
                     </td>
                     <td class="dc-col-title">
                         <a class="dc-exercise-title-link"

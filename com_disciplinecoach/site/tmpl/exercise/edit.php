@@ -17,8 +17,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-12-06
- * Modified    : 2026-12-19
- * Version     : 0.2.2
+ * Modified    : 2026-12-26
+ * Version     : 0.2.3
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -38,15 +38,19 @@ HTMLHelper::_('behavior.keepalive');
 
 $application = Factory::getApplication();
 $document    = $application->getDocument();
+$exerciseFormCssPath = JPATH_ROOT . '/media/com_disciplinecoach/css/exercise-form.css';
+$exerciseTagsScriptPath = JPATH_ROOT . '/media/com_disciplinecoach/js/exercise-tags.js';
 
 $document->addStyleSheet(
     Uri::root(true)
-    . '/media/com_disciplinecoach/css/exercise-form.css'
+    . '/media/com_disciplinecoach/css/exercise-form.css?v='
+    . filemtime($exerciseFormCssPath)
 );
 
 $document->addScript(
     Uri::root(true)
-    . '/media/com_disciplinecoach/js/exercise-tags.js',
+    . '/media/com_disciplinecoach/js/exercise-tags.js?v='
+    . filemtime($exerciseTagsScriptPath),
     [],
     ['defer' => true]
 );
@@ -174,6 +178,35 @@ $availableMaterials = is_array($this->availableMaterials ?? null)
 $materialItems = $isNewExercise
     ? []
     : (is_array($this->item->material_items ?? null) ? $this->item->material_items : []);
+
+if (!$isNewExercise && $materialItems === []) {
+    $legacyMaterialsByRow = [];
+
+    foreach ($storedTranslations as $language => $translation) {
+        if (!is_array($translation)) {
+            continue;
+        }
+
+        $lines = preg_split('/\r\n|\r|\n/', (string) ($translation['materials'] ?? '')) ?: [];
+
+        foreach ($lines as $rowIdx => $line) {
+            $title = trim((string) $line);
+            if ($title !== '') {
+                $legacyMaterialsByRow[$rowIdx]['translations'][$language] = $title;
+            }
+        }
+    }
+
+    foreach ($legacyMaterialsByRow as $rowIdx => $legacyMaterial) {
+        $materialItems[] = [
+            'id'           => 0,
+            'quantity'     => null,
+            'image'        => '',
+            'ordering'     => $rowIdx,
+            'translations' => $legacyMaterial['translations'],
+        ];
+    }
+}
 
 $totalMaterialRows   = count($materialItems);
 $alignedMaterialRows = [];
@@ -311,6 +344,7 @@ if ($isNewExercise) {
             value="<?php echo htmlspecialchars($activeLanguage, ENT_QUOTES, 'UTF-8'); ?>" data-active-language-input>
         <input type="hidden" name="jform[image]"
             value="<?php echo htmlspecialchars($currentImageValue, ENT_QUOTES, 'UTF-8'); ?>">
+        <div data-material-image-inputs hidden></div>
 
         <div class="dc-exercise-form-section" data-exercise-lang-tabs
             data-default-tab="<?php echo htmlspecialchars($defaultTabLanguage, ENT_QUOTES, 'UTF-8'); ?>">
@@ -360,8 +394,11 @@ if ($isNewExercise) {
                         $matVal = trim((string) ($rowByLang[$langTag] ?? ''));
                         if ($matVal !== '') {
                             $langMaterials[] = [
-                                'key'   => 'exercise-row-' . $rowIdx,
-                                'title' => $matVal,
+                                'key'      => 'exercise-row-' . $rowIdx,
+                                'title'    => $matVal,
+                                'id'       => (int) ($materialItems[$rowIdx]['id'] ?? 0),
+                                'image'    => (string) ($materialItems[$rowIdx]['image'] ?? ''),
+                                'quantity' => $materialItems[$rowIdx]['quantity'] ?? null,
                             ];
                         }
                     }
@@ -379,6 +416,7 @@ if ($isNewExercise) {
                                     'id'           => $matId,
                                     'translations' => $translations,
                                     'title'        => $titleInLang,
+                                    'image'        => (string) ($avMat['image'] ?? ''),
                                 ];
                             }
                         }
@@ -499,6 +537,8 @@ if ($isNewExercise) {
                         data-lang="<?php echo htmlspecialchars($langTag, ENT_QUOTES, 'UTF-8'); ?>"
                         data-language-label="<?php echo htmlspecialchars($langLabel, ENT_QUOTES, 'UTF-8'); ?>"
                         data-new-material-proposal="<?php echo htmlspecialchars(Text::_('COM_DISCIPLINECOACH_EXERCISE_NEW_MATERIAL_TRANSLATION_PROMPT'), ENT_QUOTES, 'UTF-8'); ?>"
+                        data-edit-material-label="<?php echo htmlspecialchars(Text::_('COM_DISCIPLINECOACH_EXERCISE_EDIT_MATERIAL_TRANSLATIONS'), ENT_QUOTES, 'UTF-8'); ?>"
+                        data-material-quantity-label="<?php echo htmlspecialchars(Text::_('COM_DISCIPLINECOACH_EXERCISE_MATERIAL_QUANTITY_LABEL'), ENT_QUOTES, 'UTF-8'); ?>"
                         data-initial-items="<?php echo htmlspecialchars((string) $langMaterialsJson, ENT_QUOTES, 'UTF-8'); ?>"
                         data-available-materials="<?php echo htmlspecialchars((string) $langAvailableMaterialsJson, ENT_QUOTES, 'UTF-8'); ?>">
                         <div class="control-label">
@@ -537,6 +577,7 @@ if ($isNewExercise) {
                                 data-lang="<?php echo htmlspecialchars($langTag, ENT_QUOTES, 'UTF-8'); ?>"
                                 data-language-label="<?php echo htmlspecialchars($langLabel, ENT_QUOTES, 'UTF-8'); ?>"
                                 data-new-tag-proposal="<?php echo htmlspecialchars(Text::_('COM_DISCIPLINECOACH_EXERCISE_NEW_TAG_TRANSLATION_PROMPT'), ENT_QUOTES, 'UTF-8'); ?>"
+                                data-edit-tag-label="<?php echo htmlspecialchars(Text::_('COM_DISCIPLINECOACH_EXERCISE_EDIT_TAG_TRANSLATIONS'), ENT_QUOTES, 'UTF-8'); ?>"
                                 data-field-name="jform[tags]" data-lang-label-field-name="jform[tag_translations]"
                                 data-available-tags="<?php echo htmlspecialchars((string) $langAvailableTagsJson, ENT_QUOTES, 'UTF-8'); ?>"
                                 data-selected-values="<?php echo htmlspecialchars((string) $langSelectedValuesJson, ENT_QUOTES, 'UTF-8'); ?>"
@@ -637,4 +678,60 @@ if ($isNewExercise) {
 
         <?php echo HTMLHelper::_('form.token'); ?>
     </form>
+
+    <dialog class="dc-metadata-translation-dialog" data-tag-translation-dialog
+        aria-labelledby="dc-tag-translation-dialog-title"
+        aria-describedby="dc-tag-translation-name dc-tag-translation-instructions">
+        <div class="dc-metadata-translation-dialog-content">
+            <h2 id="dc-tag-translation-dialog-title">
+                <?php echo Text::_('COM_DISCIPLINECOACH_EXERCISE_EDIT_TAG_TRANSLATIONS'); ?>
+            </h2>
+            <p class="dc-metadata-translation-dialog-name" id="dc-tag-translation-name" data-tag-translation-name></p>
+            <p class="form-text" id="dc-tag-translation-instructions">
+                <?php echo Text::_('COM_DISCIPLINECOACH_EXERCISE_EDIT_TAG_TRANSLATION_PROMPT'); ?>
+            </p>
+            <div class="dc-metadata-translation-fields" data-tag-translation-fields></div>
+            <div class="dc-metadata-translation-dialog-actions">
+                <button class="btn btn-secondary" type="button" data-tag-translation-cancel>
+                    <?php echo Text::_('JCANCEL'); ?>
+                </button>
+                <button class="btn btn-primary" type="button" data-tag-translation-save>
+                    <?php echo Text::_('JSAVE'); ?>
+                </button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog class="dc-metadata-translation-dialog" data-material-translation-dialog
+        aria-labelledby="dc-material-translation-dialog-title"
+        aria-describedby="dc-material-translation-name dc-material-translation-instructions"
+        data-image-root="<?php echo htmlspecialchars(Uri::root(true), ENT_QUOTES, 'UTF-8'); ?>">
+        <div class="dc-metadata-translation-dialog-content">
+            <h2 id="dc-material-translation-dialog-title">
+                <?php echo Text::_('COM_DISCIPLINECOACH_EXERCISE_EDIT_MATERIAL_TRANSLATIONS'); ?>
+            </h2>
+            <p class="dc-metadata-translation-dialog-name" id="dc-material-translation-name"
+                data-material-translation-name></p>
+            <p class="form-text" id="dc-material-translation-instructions">
+                <?php echo Text::_('COM_DISCIPLINECOACH_EXERCISE_EDIT_MATERIAL_TRANSLATION_PROMPT'); ?>
+            </p>
+            <div class="dc-metadata-translation-fields" data-material-translation-fields></div>
+            <div class="dc-material-image-editor">
+                <label class="form-label" data-material-image-label>
+                    <?php echo Text::_('COM_DISCIPLINECOACH_MATERIAL_IMAGE_UPLOAD'); ?>
+                </label>
+                <img class="dc-material-image-preview" data-material-image-preview hidden alt="">
+                <div data-material-image-input-container></div>
+                <p class="form-text"><?php echo Text::_('COM_DISCIPLINECOACH_MATERIAL_IMAGE_DESCRIPTION'); ?></p>
+            </div>
+            <div class="dc-metadata-translation-dialog-actions">
+                <button class="btn btn-secondary" type="button" data-material-translation-cancel>
+                    <?php echo Text::_('JCANCEL'); ?>
+                </button>
+                <button class="btn btn-primary" type="button" data-material-translation-save>
+                    <?php echo Text::_('JSAVE'); ?>
+                </button>
+            </div>
+        </div>
+    </dialog>
 </div>

@@ -13,8 +13,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-11-07
- * Modified    : 2026-12-19
- * Version     : 0.2.2
+ * Modified    : 2026-12-26
+ * Version     : 0.2.3
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -60,6 +60,9 @@ return new class () implements InstallerScriptInterface
         if ($type !== 'uninstall') {
             $this->setupDisciplineMedia();
             $this->setupExerciseMedia();
+            $this->setupMaterialMedia();
+            $this->ensureMaterialImageColumn();
+            $this->ensureMaterialQuantityColumn();
             $this->ensureExerciseContentType();
         }
 
@@ -206,6 +209,49 @@ return new class () implements InstallerScriptInterface
     {
         $this->ensureMediaDirectory(JPATH_ROOT . '/images/disciplinecoach');
         $this->ensureMediaDirectory(JPATH_ROOT . '/images/disciplinecoach/exercises');
+    }
+
+    protected function setupMaterialMedia(): void
+    {
+        $this->ensureMediaDirectory(JPATH_ROOT . '/images/disciplinecoach/materials');
+    }
+
+    protected function ensureMaterialImageColumn(): void
+    {
+        /** @var DatabaseInterface $database */
+        $database = Factory::getContainer()->get(DatabaseInterface::class);
+        $table = $database->replacePrefix('#__dc_exercise_materials');
+        $columns = $database->getTableColumns($table, false);
+
+        if (isset($columns['image'])) {
+            return;
+        }
+
+        $database->setQuery(
+            'ALTER TABLE ' . $database->quoteName('#__dc_exercise_materials')
+            . ' ADD COLUMN ' . $database->quoteName('image')
+            . ' VARCHAR(255) NOT NULL DEFAULT \'\' AFTER '
+            . $database->quoteName('default_language')
+        )->execute();
+    }
+
+    protected function ensureMaterialQuantityColumn(): void
+    {
+        /** @var DatabaseInterface $database */
+        $database = Factory::getContainer()->get(DatabaseInterface::class);
+        $table = $database->replacePrefix('#__dc_exercise_material_map');
+        $columns = $database->getTableColumns($table, false);
+
+        if (isset($columns['quantity'])) {
+            return;
+        }
+
+        $database->setQuery(
+            'ALTER TABLE ' . $database->quoteName('#__dc_exercise_material_map')
+            . ' ADD COLUMN ' . $database->quoteName('quantity')
+            . ' INT UNSIGNED NULL DEFAULT NULL AFTER '
+            . $database->quoteName('ordering')
+        )->execute();
     }
 
     private function ensureMediaDirectory(string $targetDir): void

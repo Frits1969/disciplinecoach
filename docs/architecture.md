@@ -1,6 +1,8 @@
 # DisciplineCoach Architecture
 
-## Version 0.2.2
+## Version 0.2.3
+
+Release / Uitgave: 2026-12-27
 
 A multilingual Joomla platform for discipline management, training preparation, exercise libraries and knowledge sharing.
 
@@ -80,10 +82,12 @@ Inhoud wordt zoveel mogelijk hergebruikt.
 
 Het platform stimuleert kennisdeling tussen trainers.
 
-In versie 0.2.2 kunnen trainers:
+In versie 0.2.3 kunnen trainers:
 
 - Eigen oefeningen als concept (`0`) opslaan of publiceren (`1`)
 - Gepubliceerde oefeningen van andere trainers binnen dezelfde discipline inzien (alleen-lezen)
+- Per benodigd materiaal een verplicht geheel aantal opgeven; dit aantal hoort bij de oefeningkoppeling en is gedeeld over talen
+- Oefeningsafbeeldingen in de lijst, detailweergave en het mutatiescherm bekijken; materiaalafbeeldingen in de detailweergave en het mutatiescherm bekijken
 
 In toekomstige versies kunnen trainers ook inhoud verbeteren, kopiëren en samenbrengen in trainingsplannen.
 
@@ -101,13 +105,14 @@ Functionaliteit wordt alleen toegevoegd wanneer deze daadwerkelijk waarde toevoe
 
 ### Trainer
 
-Een trainer kan (in v0.2.2):
+Een trainer kan (in v0.2.3):
 
 - Disciplines kiezen en verlaten
 - Nieuwe disciplines aanvragen
 - Per geselecteerde discipline het oefeningenoverzicht openen
 - Oefeningen aanmaken, bewerken (eigen oefeningen), afbeeldingen beheren, opslaan als concept of publiceren
 - Gepubliceerde oefeningen van andere trainers binnen de discipline bekijken
+- Per benodigd materiaal een verplicht geheel aantal vanaf 1 invullen
 
 Toekomstig:
 
@@ -196,21 +201,22 @@ Requests blijven bewaard voor historie en rapportage.
 
 ---
 
-### Activiteitenkeuze & Oefeningen (v0.2.2)
+### Activiteitenkeuze & Oefeningen (v0.2.3)
 
 Op de frontend opent een klik op een geselecteerde disciplinekaart de activiteitenkeuze-dialoog (`disciplines/default.php` + `disciplines-selection.js`):
 
 - **Oefening uitwerken** opent `view=exercises&discipline_id=...`
 - **Trainingsvoorbereiding maken** staat voorbereid als *Binnenkort beschikbaar*
 
-Een oefening (`#__dc_exercises` + `#__dc_exercises_lang`) bevat in v0.2.2:
+Een oefening (`#__dc_exercises` + `#__dc_exercises_lang`) bevat in v0.2.3:
 
 - Disciplinekoppeling (`discipline_id`) en auteur (`created_by`)
 - Publicatiestatus (`0` = Concept, `1` = Gepubliceerd, `-2` = Verwijderd/Prullenbak)
 - Afbeelding (`image`), opgeslagen onder `images/disciplinecoach/exercises/<discipline_id>/` via `ExerciseImageService`
 - Per taal: Titel, Alias, Samenvatting, Doel, Materialen, Uitvoering en Aanwijzingen
 - Gekoppelde meertalige tags (`#__dc_tags`, `#__dc_tags_lang`, `#__dc_exercise_tag_map`)
-- Gekoppelde meertalige materialen (`#__dc_exercise_materials`, `#__dc_exercise_materials_lang`)
+- Gekoppelde meertalige materialen (`#__dc_exercise_materials`, `#__dc_exercise_materials_lang`) met een verplicht positief geheel aantal in `#__dc_exercise_material_map.quantity`
+- Oefeningsafbeeldingen worden maximaal 150 × 150 pixels in de lijst en 500 × 500 pixels in de detail- en mutatieweergave getoond; materiaalafbeeldingen maximaal 100 × 100 pixels in de detail- en mutatieweergave
 - Databaseruimte voor `duration`, `checked_out` en `checked_out_time`
 
 Disciplinemoderators krijgen vanuit de disciplinekeuzedialoog toegang tot tag- en materiaalbeheer voor hun eigen disciplines. Tagvertalingen kunnen worden aangepast en tags verwijderd; verwijderen haalt de tag ook weg bij gekoppelde oefeningen. Moderators kunnen materialen toevoegen aan de disciplinecatalogus, vertalingen wijzigen en materialen verwijderen. Materialen die via het oefenformulier worden toegevoegd, komen eveneens in de disciplinecatalogus en zijn beschikbaar als suggestie bij volgende oefeningen.
@@ -233,12 +239,12 @@ In volgende versies worden persoonlijke oefenbibliotheken, favorieten en trainin
 
 Bestemd voor trainers.
 
-Beschikbare views in v0.2.2:
+Beschikbare views in v0.2.3:
 
 - `disciplines`: disciplinekeuze, lopende aanvragen en activiteitenkeuze-dialoog
 - `request`: aanvragen van een nieuwe discipline
-- `exercises`: oefeningenoverzicht per discipline met woordzoekfunctie, tagfilter, statusfilter, sortering en paginering
-- `exercise`: formulier voor aanmaken/bewerken (`layout=edit`, inclusief afbeeldingsbeheer) met taaltabbladen en alleen-lezen detailweergave (`default`)
+- `exercises`: oefeningenoverzicht per discipline met woordzoekfunctie, tagfilter, statusfilter, sortering, paginering en oefeningsafbeeldingen tot 150 × 150 pixels
+- `exercise`: formulier voor aanmaken/bewerken (`layout=edit`, inclusief aantallen en afbeeldingsbeheer) met taaltabbladen en alleen-lezen detailweergave (`default`); oefeningsafbeeldingen tot 500 × 500 en materiaalafbeeldingen tot 100 × 100 pixels
 - `metadata`: moderatorbeheer van discipline-tags en materialen
 
 Ondersteunende frontend-assets (`media/com_disciplinecoach/`):
@@ -353,7 +359,7 @@ Compleet Trainingsplatform
 ### Componentinformatie
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Status:** Release 0.2.2
+- **Status:** Release 0.2.3
 - **Auteur:** Frits van Leeuwen
 
 ---
@@ -430,12 +436,14 @@ Content is reused whenever possible.
 
 The platform encourages collaboration between trainers.
 
-In the current release (0.2.2), trainers can:
+In the current release (0.2.3), trainers can:
 
 - Save their own exercises as drafts (`0`) or publish them (`1`)
 - View published exercises created by other trainers in the same discipline (read-only)
 - Select existing tags and materials with available translations automatically filled across exercise languages
 - Receive translation prompts when adding new tags or materials
+- Enter a required whole-number quantity for each material; quantities belong to the exercise link and are shared across languages
+- View exercise images in the overview, detail view and edit form, and material images in the detail view and edit form
 
 In future versions, trainers will also be able to copy, improve and assemble exercises into training plans.
 
@@ -453,13 +461,14 @@ Complexity should only be introduced when it provides clear value.
 
 ### Trainer
 
-A trainer can (in v0.2.2):
+A trainer can (in v0.2.3):
 
 - Select and leave disciplines
 - Request new disciplines
 - Open the exercises overview for a selected discipline
 - Create and edit own exercises, manage exercise images, save as draft or publish
 - View published exercises created by peers within the same discipline
+- Enter a required whole-number quantity of at least 1 for each selected material
 
 Future capabilities:
 
@@ -548,21 +557,22 @@ Requests remain stored for audit and reporting purposes.
 
 ---
 
-### Activity Choice & Exercises (v0.2.2)
+### Activity Choice & Exercises (v0.2.3)
 
 On the frontend, clicking a selected discipline card opens the activity choice dialog (`disciplines/default.php` + `disciplines-selection.js`):
 
 - **Create an exercise** opens `view=exercises&discipline_id=...`
 - **Create a training plan** is prepared as *Coming soon*
 
-An exercise (`#__dc_exercises` + `#__dc_exercises_lang`) includes in v0.2.2:
+An exercise (`#__dc_exercises` + `#__dc_exercises_lang`) includes in v0.2.3:
 
 - Discipline link (`discipline_id`) and author (`created_by`)
 - Publication state (`0` = Draft, `1` = Published, `-2` = Trashed)
 - Image (`image`), stored under `images/disciplinecoach/exercises/<discipline_id>/` via `ExerciseImageService`
 - Per language: Title, Alias, Summary, Goal, Materials, Execution/Instructions and Points of Attention
 - Linked multilingual tags (`#__dc_tags`, `#__dc_tags_lang`, `#__dc_exercise_tag_map`)
-- Linked multilingual materials (`#__dc_exercise_materials`, `#__dc_exercise_materials_lang`)
+- Linked multilingual materials (`#__dc_exercise_materials`, `#__dc_exercise_materials_lang`) with a required positive whole-number quantity in `#__dc_exercise_material_map.quantity`
+- Exercise images are displayed up to 150 × 150 pixels in the list and 500 × 500 pixels in detail and edit views; material images are displayed up to 100 × 100 pixels in detail and edit views
 - Schema support for `duration`, `checked_out` and `checked_out_time`
 
 ---
@@ -583,12 +593,12 @@ Upcoming versions will introduce personal exercise libraries, favorites and trai
 
 Intended for trainers.
 
-Available views in v0.2.2:
+Available views in v0.2.3:
 
 - `disciplines`: discipline selection, pending requests and activity choice dialog
 - `request`: new discipline request form
-- `exercises`: per-discipline exercises overview with word search, tag filter, status filter, sorting and pagination
-- `exercise`: create/edit form (`layout=edit`, including image management) with language tabs and read-only detail view (`default`)
+- `exercises`: per-discipline exercises overview with word search, tag filter, status filter, sorting, pagination and exercise thumbnails up to 150 × 150 pixels
+- `exercise`: create/edit form (`layout=edit`, including quantities and image management) with language tabs and read-only detail view (`default`); exercise images up to 500 × 500 and material images up to 100 × 100 pixels
 - `metadata`: moderator management for discipline tags and materials
 
 Supporting frontend assets (`media/com_disciplinecoach/`):
@@ -703,5 +713,5 @@ Complete Training Platform
 ### Component Information
 
 - **Component:** DisciplineCoach (`com_disciplinecoach`)
-- **Status:** Release 0.2.2
+- **Status:** Release 0.2.3
 - **Author:** Frits van Leeuwen

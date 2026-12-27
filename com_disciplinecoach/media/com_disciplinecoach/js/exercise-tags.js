@@ -9,12 +9,12 @@
  * Purpose     : Handles language tabs, focus dropdown lists with live
  *               typing filter, confirm-on-blur for tags and materials,
  *               stacked list of materials, light-green pill chips for tags,
- *               and exercise-scoped material removal.
+ *               exercise-scoped material removal, and material image uploads.
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-12-06
- * Modified    : 2026-12-14
- * Version     : 0.2.0
+ * Modified    : 2026-12-26
+ * Version     : 0.2.3
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -25,8 +25,16 @@
 document.addEventListener('DOMContentLoaded', () => {
     window.dcMaterialContainers = [];
     window.dcTagContainers = [];
+    window.dcMaterialTranslations = Object.create(null);
+    window.dcMaterialIds = Object.create(null);
+    window.dcMaterialImages = Object.create(null);
+    window.dcMaterialFileInputs = Object.create(null);
+    window.dcMaterialFilePreviews = Object.create(null);
+    window.dcTagTranslations = Object.create(null);
     injectDropdownAndChipStyles();
     initLanguageTabs();
+    initMaterialTranslationDialog();
+    initTagTranslationDialog();
     document.querySelectorAll('[data-lang-materials]').forEach(initLanguageMaterials);
     document.querySelectorAll('[data-discipline-tags]').forEach(initDisciplineTags);
 });
@@ -100,6 +108,7 @@ function injectDropdownAndChipStyles() {
         }
         .dc-lang-material-item {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 0.75rem;
@@ -108,9 +117,44 @@ function injectDropdownAndChipStyles() {
             border-radius: 6px;
             background: #f8fafc;
         }
+        .dc-material-list-image {
+            flex: 0 0 100px;
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            border-radius: 4px;
+        }
+        .dc-material-quantity-field {
+            flex: 0 0 8rem;
+        }
+        .dc-material-quantity-label {
+            display: block;
+            margin-bottom: 0.25rem;
+            font-size: 0.8rem;
+        }
+        .dc-material-quantity-input {
+            max-width: 6rem;
+        }
         .dc-lang-material-title {
             font-size: 0.95rem;
             color: #0f172a;
+        }
+        .dc-material-translation-edit {
+            flex: 1 1 auto;
+            min-width: 0;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            font: inherit;
+            text-align: left;
+            overflow-wrap: anywhere;
+            cursor: pointer;
+            text-decoration: underline dotted;
+            text-underline-offset: 2px;
+        }
+        .dc-material-translation-edit:focus-visible {
+            outline: 2px solid #0d6efd;
+            outline-offset: 2px;
         }
         .dc-discipline-tags-selected {
             display: flex;
@@ -133,6 +177,20 @@ function injectDropdownAndChipStyles() {
             font-size: 0.9rem;
             font-weight: 500;
             line-height: 1.3;
+        }
+        .dc-tag-chip-label {
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+            text-decoration: underline dotted;
+            text-underline-offset: 2px;
+        }
+        .dc-tag-chip-label:focus-visible {
+            outline: 2px solid #0d6efd;
+            outline-offset: 2px;
         }
         .dc-tag-chip-remove {
             display: inline-flex;
@@ -181,6 +239,9 @@ function initLanguageTabs() {
                 const isMatch = panel.getAttribute('data-lang-panel') === langTag;
                 panel.classList.toggle('is-active', isMatch);
                 panel.hidden = !isMatch;
+                panel.querySelectorAll('[data-material-quantity-input]').forEach((input) => {
+                    input.required = isMatch;
+                });
             });
 
             if (activeLangInput) {
@@ -263,15 +324,28 @@ function createTrashIcon() {
 
 function syncExistingMaterial(entry) {
     const translations = entry.translations || {};
-    const key = `material-${entry.id || 0}-${Object.values(translations).join('|')}`.replace(/\s+/g, '-');
+    const key = getMaterialSelectionKey(entry);
+    window.dcMaterialTranslations[key] = { ...translations };
+    window.dcMaterialIds[key] = Number(entry.id) || 0;
+    window.dcMaterialImages[key] = String(entry.image || '');
 
     (window.dcMaterialContainers || []).forEach((container) => {
         const lang = container.getAttribute('data-lang') || '';
         const title = String(translations[lang] || '').trim();
         if (title !== '' && container.dcMaterialController) {
-            container.dcMaterialController.addSyncedMaterial(key, title);
+            container.dcMaterialController.addSyncedMaterial(
+                key,
+                title,
+                Number(entry.id) || 0,
+                String(entry.image || '')
+            );
         }
     });
+}
+
+function getMaterialSelectionKey(entry) {
+    const materialId = Number(entry.id) || 0;
+    return materialId > 0 ? `material-${materialId}` : `material-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
 function syncNewMaterial(sourceTitle, sourceContainer) {
@@ -301,9 +375,204 @@ function syncNewMaterial(sourceTitle, sourceContainer) {
         const lang = container.getAttribute('data-lang') || '';
         const title = translations[lang] || '';
         if (title !== '' && container.dcMaterialController) {
-            container.dcMaterialController.addSyncedMaterial(key, title);
+            container.dcMaterialController.addSyncedMaterial(key, title, 0);
         }
     });
+    window.dcMaterialTranslations[key] = translations;
+    window.dcMaterialIds[key] = 0;
+    window.dcMaterialImages[key] = '';
+}
+
+function initMaterialTranslationDialog() {
+    const dialog = document.querySelector('[data-material-translation-dialog]');
+    const fields = dialog.querySelector('[data-material-translation-fields]');
+    const imagePreview = dialog.querySelector('[data-material-image-preview]');
+    const hiddenInputContainer = document.querySelector('[data-material-image-inputs]');
+
+    dialog.querySelector('[data-material-translation-cancel]').addEventListener('click', () => {
+        dialog.setAttribute('data-committed', '0');
+        dialog.close();
+    });
+
+    dialog.querySelector('[data-material-translation-save]').addEventListener('click', () => {
+        const key = dialog.getAttribute('data-material-key') || '';
+        const translations = collectTranslationFields(
+            fields,
+            window.dcMaterialTranslations[key] || {}
+        );
+
+        window.dcMaterialTranslations[key] = translations;
+        (window.dcMaterialContainers || []).forEach((container) => {
+            const lang = container.getAttribute('data-lang') || '';
+            const title = translations[lang] || '';
+            if (title !== '' && container.dcMaterialController) {
+                container.dcMaterialController.updateMaterialTranslation(key, title);
+            }
+        });
+        dialog.setAttribute('data-committed', '1');
+        dialog.close();
+    });
+
+    dialog.addEventListener('close', () => {
+        const key = dialog.getAttribute('data-material-key') || '';
+        const imageInput = window.dcMaterialFileInputs[key];
+        if (imageInput) {
+            if (dialog.getAttribute('data-committed') !== '1') {
+                imageInput.value = '';
+                clearMaterialFilePreview(key);
+                setMaterialImagePreview(imagePreview, window.dcMaterialImages[key] || '', '', dialog, '');
+            }
+            imageInput.hidden = true;
+            hiddenInputContainer.appendChild(imageInput);
+        }
+    });
+}
+
+function editMaterialTranslations(key, materialTitle) {
+    const dialog = document.querySelector('[data-material-translation-dialog]');
+    const fields = dialog.querySelector('[data-material-translation-fields]');
+    const imageInputContainer = dialog.querySelector('[data-material-image-input-container]');
+    const imageInputLabel = dialog.querySelector('[data-material-image-label]');
+    const imagePreview = dialog.querySelector('[data-material-image-preview]');
+
+    dialog.setAttribute('data-material-key', key);
+    dialog.setAttribute('data-committed', '0');
+    dialog.querySelector('[data-material-translation-name]').textContent = materialTitle;
+    renderTranslationFields(
+        fields,
+        window.dcMaterialContainers || [],
+        window.dcMaterialTranslations[key] || {},
+        'material'
+    );
+
+    const imageInput = ensureMaterialImageInput(key);
+    imageInputLabel.htmlFor = imageInput.id;
+    imageInput.hidden = false;
+    imageInputContainer.appendChild(imageInput);
+    setMaterialImagePreview(
+        imagePreview,
+        window.dcMaterialImages[key] || '',
+        window.dcMaterialFilePreviews[key] || '',
+        dialog,
+        materialTitle
+    );
+    dialog.showModal();
+}
+
+function ensureMaterialImageInput(key) {
+    if (window.dcMaterialFileInputs[key]) {
+        return window.dcMaterialFileInputs[key];
+    }
+
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.id = `dc-material-image-${key.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+    input.name = `jform[material_images][${key}]`;
+    input.accept = 'image/jpeg,image/png,image/webp';
+    input.className = 'form-control';
+    input.hidden = true;
+    input.setAttribute('form', 'dc-exercise-form');
+    input.setAttribute('data-material-image-key', key);
+    input.addEventListener('change', () => {
+        const file = input.files && input.files[0];
+        if (!file) {
+            clearMaterialFilePreview(key);
+            const dialog = document.querySelector('[data-material-translation-dialog]');
+            setMaterialImagePreview(
+                dialog.querySelector('[data-material-image-preview]'),
+                window.dcMaterialImages[key] || '',
+                '',
+                dialog,
+                dialog.querySelector('[data-material-translation-name]').textContent
+            );
+            return;
+        }
+
+        clearMaterialFilePreview(key);
+        const previewUrl = URL.createObjectURL(file);
+        window.dcMaterialFilePreviews[key] = previewUrl;
+        const dialog = document.querySelector('[data-material-translation-dialog]');
+        setMaterialImagePreview(
+            dialog.querySelector('[data-material-image-preview]'),
+            window.dcMaterialImages[key] || '',
+            previewUrl,
+            dialog,
+            dialog.querySelector('[data-material-translation-name]').textContent
+        );
+    });
+
+    window.dcMaterialFileInputs[key] = input;
+    return input;
+}
+
+function clearMaterialFilePreview(key) {
+    const previewUrl = window.dcMaterialFilePreviews[key];
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        delete window.dcMaterialFilePreviews[key];
+    }
+}
+
+function setMaterialImagePreview(preview, storedPath, localPreviewUrl, dialog, altText) {
+    const imageUrl = localPreviewUrl || getMaterialImageUrl(storedPath, dialog);
+    preview.hidden = imageUrl === '';
+    preview.alt = imageUrl === '' ? '' : altText;
+    if (imageUrl !== '') {
+        preview.src = imageUrl;
+    } else {
+        preview.removeAttribute('src');
+    }
+}
+
+function getMaterialImageUrl(storedPath, dialog) {
+    const path = String(storedPath || '').replace(/\\/g, '/').replace(/^\/+/, '');
+    if (!path.startsWith('images/disciplinecoach/materials/') || path.includes('..')) {
+        return '';
+    }
+
+    const root = String(dialog.getAttribute('data-image-root') || '').replace(/\/+$/, '');
+    return `${root}/${path.split('/').map(encodeURIComponent).join('/')}`;
+}
+
+function renderTranslationFields(fields, containers, translations, type) {
+    fields.innerHTML = '';
+
+    containers.forEach((container) => {
+        const lang = container.getAttribute('data-lang') || '';
+        const labelText = container.getAttribute('data-language-label') || lang;
+        const id = `dc-${type}-translation-${lang.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+        const group = document.createElement('div');
+        const label = document.createElement('label');
+        const input = document.createElement('input');
+
+        group.className = 'dc-translation-field';
+        label.className = 'form-label';
+        label.htmlFor = id;
+        label.textContent = `${labelText} (${lang})`;
+        input.type = 'text';
+        input.id = id;
+        input.className = 'form-control';
+        input.maxLength = 255;
+        input.value = translations[lang] || '';
+        input.setAttribute('data-translation-language', lang);
+
+        group.append(label, input);
+        fields.appendChild(group);
+    });
+}
+
+function collectTranslationFields(fields, currentTranslations) {
+    const translations = { ...currentTranslations };
+
+    fields.querySelectorAll('[data-translation-language]').forEach((input) => {
+        const lang = input.getAttribute('data-translation-language') || '';
+        const value = input.value.trim().replace(/\s+/g, ' ');
+        if (lang !== '' && value !== '') {
+            translations[lang] = value;
+        }
+    });
+
+    return translations;
 }
 
 /**
@@ -326,8 +595,19 @@ function initLanguageMaterials(container) {
             id: String(item.id || '').trim(),
             title: String(item.title || '').trim().replace(/\s+/g, ' '),
             translations: parseJsonObject(JSON.stringify(item.translations || {})),
+            image: String(item.image || ''),
         }))
         .filter((item) => item.title !== '');
+
+    availableMaterials.forEach((item) => {
+        const key = getMaterialSelectionKey(item);
+        window.dcMaterialTranslations[key] = {
+            ...(window.dcMaterialTranslations[key] || {}),
+            ...item.translations,
+        };
+        window.dcMaterialIds[key] = Number(item.id) || 0;
+        window.dcMaterialImages[key] = item.image;
+    });
 
     let selectedMaterials = parseJsonArray(container.getAttribute('data-initial-items'))
         .map((item, index) => {
@@ -335,19 +615,46 @@ function initLanguageMaterials(container) {
                 return {
                     key: String(item.key || `exercise-row-${index}`),
                     title: String(item.title || '').trim().replace(/\s+/g, ' '),
+                    id: Number(item.id) || 0,
+                    image: String(item.image || ''),
+                    quantity: item.quantity == null ? '' : String(item.quantity),
                 };
             }
             return {
                 key: `exercise-row-${index}`,
                 title: String(item || '').trim().replace(/\s+/g, ' '),
+                id: 0,
+                image: '',
+                quantity: '',
             };
         })
         .filter((item) => item.title !== '');
+
+    selectedMaterials.forEach((item) => {
+        window.dcMaterialTranslations[item.key] = {
+            ...(window.dcMaterialTranslations[item.key] || {}),
+            [lang]: item.title,
+        };
+        window.dcMaterialIds[item.key] = item.id || window.dcMaterialIds[item.key] || 0;
+        window.dcMaterialImages[item.key] = item.image || window.dcMaterialImages[item.key] || '';
+    });
 
     const syncHiddenInputs = () => {
         hiddenInputsEl.innerHTML = '';
 
         selectedMaterials.forEach((item) => {
+            const idInput = document.createElement('input');
+            idInput.type = 'hidden';
+            idInput.name = `jform[material_items][${item.key}][id]`;
+            idInput.value = String(item.id || 0);
+            hiddenInputsEl.appendChild(idInput);
+
+            const quantityInput = document.createElement('input');
+            quantityInput.type = 'hidden';
+            quantityInput.name = `jform[material_items][${item.key}][quantity]`;
+            quantityInput.value = String(item.quantity || '');
+            hiddenInputsEl.appendChild(quantityInput);
+
             const hidden = document.createElement('input');
             hidden.type = 'hidden';
             hidden.name = `jform[material_items][${item.key}][translations][${lang}]`;
@@ -368,9 +675,64 @@ function initLanguageMaterials(container) {
             const li = document.createElement('li');
             li.className = 'dc-lang-material-item';
 
-            const span = document.createElement('span');
-            span.className = 'dc-lang-material-title';
-            span.textContent = item.title;
+            const titleButton = document.createElement('button');
+            titleButton.type = 'button';
+            titleButton.className = 'dc-lang-material-title dc-material-translation-edit';
+            titleButton.textContent = item.title;
+            titleButton.setAttribute(
+                'aria-label',
+                `${container.getAttribute('data-edit-material-label') || 'Edit material translations'}: ${item.title}`
+            );
+            titleButton.addEventListener('click', () => editMaterialTranslations(item.key, item.title));
+
+            const imageUrl = getMaterialImageUrl(
+                item.image || window.dcMaterialImages[item.key] || '',
+                document.querySelector('[data-material-translation-dialog]')
+            );
+            if (imageUrl !== '') {
+                const image = document.createElement('img');
+                image.className = 'dc-material-list-image';
+                image.src = imageUrl;
+                image.alt = '';
+                image.loading = 'lazy';
+                li.appendChild(image);
+            }
+            li.appendChild(titleButton);
+
+            const quantityField = document.createElement('div');
+            quantityField.className = 'dc-material-quantity-field';
+
+            const quantityInput = document.createElement('input');
+            quantityInput.type = 'number';
+            quantityInput.className = 'form-control form-control-sm dc-material-quantity-input';
+            quantityInput.min = '1';
+            quantityInput.step = '1';
+            quantityInput.value = String(item.quantity || '');
+            quantityInput.setAttribute('data-material-quantity-input', '');
+            quantityInput.setAttribute('data-material-quantity-key', item.key);
+
+            const languagePanel = container.closest('[data-lang-panel]');
+            quantityInput.required = !languagePanel || !languagePanel.hidden;
+            quantityInput.id = `dc-material-quantity-${lang}-${item.key.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+
+            const quantityLabel = document.createElement('label');
+            quantityLabel.className = 'dc-material-quantity-label';
+            quantityLabel.htmlFor = quantityInput.id;
+            quantityLabel.textContent = container.getAttribute('data-material-quantity-label') || 'Quantity (required)';
+
+            quantityInput.addEventListener('input', () => {
+                (window.dcMaterialContainers || []).forEach((materialContainer) => {
+                    if (materialContainer.dcMaterialController) {
+                        materialContainer.dcMaterialController.updateMaterialQuantity(
+                            item.key,
+                            quantityInput.value
+                        );
+                    }
+                });
+            });
+
+            quantityField.append(quantityLabel, quantityInput);
+            li.appendChild(quantityField);
 
             const removeBtn = document.createElement('button');
             removeBtn.type = 'button';
@@ -388,7 +750,6 @@ function initLanguageMaterials(container) {
                 }
             });
 
-            li.appendChild(span);
             li.appendChild(removeBtn);
             listEl.appendChild(li);
         });
@@ -418,7 +779,7 @@ function initLanguageMaterials(container) {
         dropdown.hidden = true;
     };
 
-    const addSyncedMaterial = (key, title) => {
+    const addSyncedMaterial = (key, title, id = 0, image = '', quantity = '') => {
         const cleanTitle = String(title || '').trim().replace(/\s+/g, ' ');
         if (cleanTitle === '') {
             return;
@@ -428,13 +789,60 @@ function initLanguageMaterials(container) {
                 || item.title.toLowerCase() === cleanTitle.toLowerCase()
         );
         if (!alreadyPresent) {
-            selectedMaterials.push({ key, title: cleanTitle });
+            selectedMaterials.push({
+                key,
+                title: cleanTitle,
+                id: Number(id) || 0,
+                image: String(image || ''),
+                quantity: String(quantity || ''),
+            });
             syncHiddenInputs();
             renderList();
         }
     };
 
-    container.dcMaterialController = { addSyncedMaterial };
+    const updateMaterialTranslation = (key, title) => {
+        const cleanTitle = String(title || '').trim().replace(/\s+/g, ' ');
+        if (cleanTitle === '') {
+            return;
+        }
+
+        const item = selectedMaterials.find((candidate) => candidate.key === key);
+        if (item) {
+            item.title = cleanTitle;
+        } else {
+            selectedMaterials.push({
+                key,
+                title: cleanTitle,
+                id: Number(window.dcMaterialIds[key]) || 0,
+                image: String(window.dcMaterialImages[key] || ''),
+                quantity: '',
+            });
+        }
+        syncHiddenInputs();
+        renderList();
+    };
+
+    const updateMaterialQuantity = (key, quantity) => {
+        const item = selectedMaterials.find((candidate) => candidate.key === key);
+        if (!item) {
+            return;
+        }
+
+        item.quantity = String(quantity || '');
+        syncHiddenInputs();
+        listEl.querySelectorAll('[data-material-quantity-input]').forEach((quantityInput) => {
+            if (quantityInput.getAttribute('data-material-quantity-key') === key) {
+                quantityInput.value = item.quantity;
+            }
+        });
+    };
+
+    container.dcMaterialController = {
+        addSyncedMaterial,
+        updateMaterialTranslation,
+        updateMaterialQuantity,
+    };
     window.dcMaterialContainers.push(container);
 
     const renderSuggestions = () => {
@@ -549,6 +957,43 @@ function syncNewTag(sourceTitle, sourceContainer) {
             container.dcTagController.addSyncedTag(key, title);
         }
     });
+    window.dcTagTranslations[key] = translations;
+}
+
+function initTagTranslationDialog() {
+    const dialog = document.querySelector('[data-tag-translation-dialog]');
+    const fields = dialog.querySelector('[data-tag-translation-fields]');
+
+    dialog.querySelector('[data-tag-translation-cancel]').addEventListener('click', () => {
+        dialog.close();
+    });
+
+    dialog.querySelector('[data-tag-translation-save]').addEventListener('click', () => {
+        const key = dialog.getAttribute('data-tag-key') || '';
+        const translations = collectTranslationFields(fields, window.dcTagTranslations[key] || {});
+
+        window.dcTagTranslations[key] = translations;
+        (window.dcTagContainers || []).forEach((container) => {
+            const lang = container.getAttribute('data-lang') || '';
+            const title = translations[lang] || '';
+            if (title !== '' && container.dcTagController) {
+                container.dcTagController.updateTagTranslation(key, title);
+            }
+        });
+        dialog.close();
+    });
+}
+
+function editTagTranslations(key, tagTitle) {
+    const dialog = document.querySelector('[data-tag-translation-dialog]');
+    const fields = dialog.querySelector('[data-tag-translation-fields]');
+    const translations = window.dcTagTranslations[key] || {};
+
+    fields.innerHTML = '';
+    dialog.setAttribute('data-tag-key', key);
+    dialog.querySelector('[data-tag-translation-name]').textContent = tagTitle;
+    renderTranslationFields(fields, window.dcTagContainers || [], window.dcTagTranslations[key] || {}, 'tag');
+    dialog.showModal();
 }
 
 /**
@@ -582,6 +1027,19 @@ function initDisciplineTags(container) {
         .map((v) => String(v || '').trim())
         .filter((v, idx, arr) => v !== '' && arr.indexOf(v) === idx);
 
+    availableTags.forEach((tag) => {
+        window.dcTagTranslations[tag.id] = {
+            ...(window.dcTagTranslations[tag.id] || {}),
+            ...tag.translations,
+        };
+    });
+    Object.entries(langTagLabels).forEach(([key, title]) => {
+        window.dcTagTranslations[key] = {
+            ...(window.dcTagTranslations[key] || {}),
+            [lang]: title,
+        };
+    });
+
     let selectedEntries = [...initialSelected];
     container.dcTagController = {
         addSyncedTag: (key, label) => {
@@ -590,6 +1048,16 @@ function initDisciplineTags(container) {
             }
             if (!selectedEntries.includes(key)) {
                 selectedEntries.push(key);
+                syncHiddenInputs();
+                renderSelectedChips();
+            }
+        },
+        updateTagTranslation: (key, label) => {
+            if (label !== '') {
+                langTagLabels[key] = label;
+                if (!selectedEntries.includes(key)) {
+                    selectedEntries.push(key);
+                }
                 syncHiddenInputs();
                 renderSelectedChips();
             }
@@ -647,8 +1115,15 @@ function initDisciplineTags(container) {
             const chip = document.createElement('span');
             chip.className = 'dc-tag-chip';
 
-            const labelSpan = document.createElement('span');
-            labelSpan.textContent = getTagLabel(key);
+            const labelButton = document.createElement('button');
+            labelButton.type = 'button';
+            labelButton.className = 'dc-tag-chip-label';
+            labelButton.textContent = getTagLabel(key);
+            labelButton.setAttribute(
+                'aria-label',
+                `${container.getAttribute('data-edit-tag-label') || 'Edit translations'}: ${getTagLabel(key)}`
+            );
+            labelButton.addEventListener('click', () => editTagTranslations(key, getTagLabel(key)));
 
             const removeBtn = document.createElement('button');
             removeBtn.type = 'button';
@@ -665,7 +1140,7 @@ function initDisciplineTags(container) {
                 }
             });
 
-            chip.appendChild(labelSpan);
+            chip.appendChild(labelButton);
             chip.appendChild(removeBtn);
             selectedListEl.appendChild(chip);
         });

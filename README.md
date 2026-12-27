@@ -2,7 +2,7 @@
 
 ## Discipline Management and Training Preparation Platform for Joomla
 
-**Version / Versie:** 0.2.2
+**Version / Versie:** 0.2.3
 
 ---
 
@@ -14,11 +14,11 @@ DisciplineCoach is een Joomla-component voor het beheren van disciplines, member
 
 Het platform ondersteunt trainers bij het organiseren, voorbereiden en delen van kennis, oefeningen en trainingen.
 
-Versie 0.2.2 bouwt voort op de meertalige oefeningen en media uit versie 0.2.1. Bestaande tags en materialen worden bij selectie in alle talen ingevuld; nieuwe invoer krijgt vertaalvoorstellen. Moderators kunnen tags en materialen van hun discipline beheren.
+Versie 0.2.3 laat trainers vertalingen van geselecteerde tags en benodigde materialen beheren, materiaalafbeeldingen koppelen en per oefening een verplicht aantal per materiaal vastleggen. Oefenings- en materiaalafbeeldingen worden ook in het oefeningenoverzicht, de detailweergave en het mutatiescherm getoond.
 
 ---
 
-## Huidige Functionaliteit (v0.2.2)
+## Huidige Functionaliteit (v0.2.3)
 
 ### Disciplinebeheer
 
@@ -115,6 +115,7 @@ Ingelogde leden van een discipline krijgen toegang tot het oefeningenoverzicht (
 - Filteren op status (`Alle statussen`, `Gepubliceerd`, `Concept`)
 - Sorteren op titel of status
 - Paginering en directe navigatie naar nieuwe of bestaande oefeningen
+- Optionele oefeningsafbeelding per rij, begrensd tot maximaal 150 × 150 pixels
 - Taalfallback naar `nl-NL` of een beschikbare vertaling zodat oefeningen zichtbaar blijven bij taalwissel
 
 ---
@@ -125,13 +126,15 @@ Trainers kunnen oefeningen aanmaken, bewerken en bekijken (`view=exercise`):
 
 - **Taaltabbladen**: per actieve Joomla Content Language, standaard geopend op de actieve taal van de gebruiker
 - **Velden per taal**: titel, doel, uitvoering en aanwijzingen
-- **Afbeeldingen**: uploaden, vervangen en verwijderen van oefeningafbeeldingen (max. 5 MB, MIME-check via `getimagesize()`, opgeslagen onder `images/disciplinecoach/exercises/<discipline_id>/`)
+- **Oefeningsafbeeldingen**: uploaden, vervangen en verwijderen (max. 5 MB, MIME-check via `getimagesize()`, opgeslagen onder `images/disciplinecoach/exercises/<discipline_id>/`); maximaal 150 × 150 pixels in de lijst en 500 × 500 pixels in de detail- en mutatieweergave
 - **Benodigde materialen**: per taal invoeren met automatische suggesties vanuit bestaande materialen in dezelfde discipline; bestaande materialen worden direct in alle beschikbare talen ingevuld en nieuwe materialen krijgen een vertaalvoorstel per andere taal
+- **Materiaalaantallen**: per geselecteerd materiaal een verplicht geheel aantal vanaf 1; het aantal hoort bij de oefening-materiaal-koppeling en is niet taalafhankelijk
+- **Materiaalafbeeldingen**: JPG, PNG of WebP tot 512 KB en maximaal 400 × 400 pixels uploaden bij toevoegen of wijzigen; afbeeldingen zijn gedeeld binnen de discipline en worden in de detail- en mutatieweergave op 100 × 100 pixels getoond
 - **Discipline-gebonden tags**: bestaande tags direct in alle beschikbare talen selecteren of nieuwe tags aanmaken met een vertaalvoorstel per andere taal
 - **Statusbeheer**: opslaan als *Concept* (`0`) of *Gepubliceerd* (`1`), met knoppen voor *Opslaan*, *Opslaan en sluiten* en *Annuleren*
 - **Moderatorbeheer**: tags en materialen per discipline toevoegen, wijzigen en verwijderen; nieuwe materialen zijn beschikbaar als suggestie bij volgende oefeningen
 - **Vertaalbeheer**: bestaande tags en materialen worden bij selectie in alle beschikbare talen ingevuld; voor nieuwe tags en materialen worden vertaalvelden voorgesteld
-- **Alleen-lezen detailweergave**: gepubliceerde oefeningen van andere trainers worden alleen-lezen getoond; de eigenaar ziet ook een knop *Oefening wijzigen*
+- **Alleen-lezen detailweergave**: gepubliceerde oefeningen van andere trainers worden alleen-lezen getoond; de eigenaar ziet ook een knop *Oefening wijzigen*. De oefeningsafbeelding is maximaal 500 × 500 pixels; materiaalaantallen worden naast de materialen getoond en tags zijn kommagescheiden.
 
 ---
 
@@ -258,7 +261,7 @@ Daarnaast wordt het contenttype `com_disciplinecoach.exercise` geregistreerd in 
 
 ### Database-upgrade voor bestaande installaties
 
-Schone installaties krijgen het volledige 0.2.2-schema via de installer. Een bestaande installatie moet vóór gebruik van de bijgewerkte component eenmalig de phpMyAdmin-migratie uitvoeren uit [`docs/sql/material-catalog-upgrade-moofe.sql`](docs/sql/material-catalog-upgrade-moofe.sql). Deze SQL gebruikt prefix `moofe_`; maak eerst een databaseback-up. Pas bij een andere databaseprefix de tabelnamen in de SQL aan.
+Schone installaties krijgen het volledige 0.2.3-schema via de installer. Bij installatie of update voegt `script.php` ontbrekende materiaalafbeeldings- en materiaalaantal-kolommen toe. Als de kolom `quantity` nog ontbreekt, kan de migratie ook handmatig via phpMyAdmin worden uitgevoerd met [`docs/sql/material-quantity-upgrade-0.2.3.sql`](docs/sql/material-quantity-upgrade-0.2.3.sql); vervang daarin `#__` door de Joomla-databaseprefix en voer de SQL slechts eenmaal uit. Bestaande materiaalkoppelingen krijgen geen standaardhoeveelheid: trainers vullen die bij het bewerken van de oefening in. Installaties van vóór 0.2.2 die de materiaalcatalogus nog niet hebben, moeten daarnaast de eerdere migratie [`docs/sql/material-catalog-upgrade-moofe.sql`](docs/sql/material-catalog-upgrade-moofe.sql) uitvoeren; die gebruikt prefix `moofe_`.
 
 ---
 
@@ -318,11 +321,11 @@ DisciplineCoach is a Joomla component for managing disciplines, memberships, mod
 
 The platform supports trainers in organizing, preparing and sharing knowledge, exercises and training plans.
 
-Version 0.2.2 builds on the multilingual exercises and media introduced in version 0.2.1. Existing tags and materials are filled in across all available languages when selected; new entries receive translation prompts. Moderators can add, edit and delete discipline tags and catalog materials; catalog materials are available as suggestions in future exercises.
+Version 0.2.3 lets trainers manage translations for selected tags and required materials, attach material images, and set a required quantity for each material in an exercise. Exercise and material images are also shown in the exercises overview, detail view and edit form.
 
 ---
 
-## Current Functionality (v0.2.2)
+## Current Functionality (v0.2.3)
 
 ### Discipline Management
 
@@ -419,6 +422,7 @@ Logged-in members of a discipline can access the exercises overview (`view=exerc
 - Filter by status (`All statuses`, `Published`, `Draft`)
 - Sort by title or status
 - Pagination and direct navigation to create or open exercises
+- Optional exercise thumbnail per row, limited to 150 × 150 pixels
 - Language fallback to `nl-NL` or another available translation so items remain visible when switching site language
 
 ---
@@ -429,13 +433,15 @@ Trainers can create, edit and view exercises (`view=exercise`):
 
 - **Language tabs**: one tab per active Joomla Content Language, defaulting to the user's active language
 - **Per-language fields**: title, goal, instructions and points of attention
-- **Images**: upload, replace and delete exercise images (max 5 MB, MIME check via `getimagesize()`, stored under `images/disciplinecoach/exercises/<discipline_id>/`)
+- **Exercise images**: upload, replace and delete (max 5 MB, MIME check via `getimagesize()`, stored under `images/disciplinecoach/exercises/<discipline_id>/`); displayed up to 150 × 150 pixels in the list and 500 × 500 pixels in detail and edit views
 - **Required materials**: entered per language with autocomplete suggestions from existing materials in the same discipline; existing materials are filled directly in all available languages, while new materials receive a translation proposal for each other language
+- **Material quantities**: each selected material requires a positive whole-number quantity; the value belongs to the exercise-material link and is shared across translations
+- **Material images**: upload JPG, PNG or WebP images up to 512 KB and 400 × 400 pixels when adding or editing a material; images are shared within the discipline and displayed at 100 × 100 pixels in exercise detail and edit views
 - **Discipline-scoped tags**: existing tags are selected in all available languages directly, while new tags receive a translation proposal for each other language
 - **Status management**: save as *Draft* (`0`) or *Published* (`1`), with *Save*, *Save and close* and *Cancel* actions
 - **Moderator management**: add, edit and delete tags; add materials to the discipline catalog, edit their translations and remove material entries
 - **Translation management**: selecting existing tags and materials fills all available languages; new entries provide translation fields
-- **Read-only detail view**: published exercises created by other trainers are displayed read-only; the owner also sees an *Edit exercise* button
+- **Read-only detail view**: published exercises created by other trainers are displayed read-only; the owner also sees an *Edit exercise* button. The exercise image is limited to 500 × 500 pixels; material quantities appear next to their items and tags are comma-separated.
 
 ---
 
@@ -562,7 +568,7 @@ In addition, the content type `com_disciplinecoach.exercise` is registered in `#
 
 ### Database upgrade for existing installations
 
-Fresh installations receive the complete 0.2.2 schema through the installer. Existing installations must run the phpMyAdmin migration in [`docs/sql/material-catalog-upgrade-moofe.sql`](docs/sql/material-catalog-upgrade-moofe.sql) once before using the updated component. This SQL uses the `moofe_` prefix; back up the database first. For another database prefix, update the table names in the SQL.
+Fresh installations receive the complete 0.2.3 schema through the installer. During installation or update, `script.php` adds missing material-image and material-quantity columns. If `quantity` is still missing, run [`docs/sql/material-quantity-upgrade-0.2.3.sql`](docs/sql/material-quantity-upgrade-0.2.3.sql) once in phpMyAdmin after replacing `#__` with the Joomla database prefix. Existing exercise-material links remain unset; trainers enter quantities when editing exercises. Installations from before 0.2.2 that do not yet have the material catalog also need the earlier [`docs/sql/material-catalog-upgrade-moofe.sql`](docs/sql/material-catalog-upgrade-moofe.sql) migration, which targets the `moofe_` prefix.
 
 ---
 

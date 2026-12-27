@@ -13,8 +13,8 @@
  *
  * Author      : Frits van Leeuwen
  * Created     : 2026-12-06
- * Modified    : 2026-12-20
- * Version     : 0.2.2
+ * Modified    : 2026-12-26
+ * Version     : 0.2.3
  *
  * Copyright   : Copyright (C) 2026 Frits van Leeuwen
  * License     : GNU General Public License version 2 or later
@@ -29,6 +29,7 @@ defined('_JEXEC') or die;
 use Exception;
 use Fvl\Component\DisciplineCoach\Site\Helper\ExerciseMetadataHelper;
 use Fvl\Component\DisciplineCoach\Site\Service\ExerciseImageService;
+use Fvl\Component\DisciplineCoach\Site\Service\MaterialImageService;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Filter\OutputFilter;
 use Joomla\CMS\Form\Form;
@@ -55,6 +56,9 @@ class ExerciseModel extends FormModel
 
     /** @var ExerciseImageService|null Lazy-loaded image service. */
     private ?ExerciseImageService $imageService = null;
+
+    /** @var MaterialImageService|null Lazy-loaded material image service. */
+    private ?MaterialImageService $materialImageService = null;
 
     /** @var ExerciseMetadataHelper|null Lazy-loaded metadata helper. */
     private ?ExerciseMetadataHelper $metadataHelper = null;
@@ -139,6 +143,7 @@ class ExerciseModel extends FormModel
             $db->createQuery()
                 ->select([
                     $db->quoteName('m.id'),
+                    $db->quoteName('m.image'),
                     $db->quoteName('ml.language'),
                     $db->quoteName('ml.title'),
                 ])
@@ -150,19 +155,26 @@ class ExerciseModel extends FormModel
 
         $byMaterial = [];
         foreach ($rows as $row) {
+            $materialId = (int) $row->id;
             $lang  = trim((string) $row->language);
             $title = trim((string) $row->title);
             if ($lang !== '' && $title !== '') {
-                $byMaterial[(int) $row->id][$lang] = $title;
+                $byMaterial[$materialId]['translations'][$lang] = $title;
             }
+            $byMaterial[$materialId]['image'] = trim((string) ($row->image ?? ''));
         }
 
         $result = [];
         $seen = [];
-        foreach ($byMaterial as $materialId => $translations) {
+        foreach ($byMaterial as $materialId => $material) {
+            $translations = $material['translations'] ?? [];
             $normalized = $translations;
             ksort($normalized);
-            $signature = json_encode(array_map('mb_strtolower', $normalized), JSON_UNESCAPED_UNICODE);
+            $image = (string) ($material['image'] ?? '');
+            $signature = json_encode(
+                ['translations' => array_map('mb_strtolower', $normalized), 'image' => $image],
+                JSON_UNESCAPED_UNICODE
+            );
             if (isset($seen[$signature])) {
                 continue;
             }
@@ -170,6 +182,7 @@ class ExerciseModel extends FormModel
             $result[] = [
                 'id'           => $materialId,
                 'translations' => $translations,
+                'image'        => $image,
             ];
         }
 
@@ -517,20 +530,42 @@ class ExerciseModel extends FormModel
         $exerciseId   = (int) $preparedData['id'];
         $db           = $this->getDatabase();
         $images       = $this->images();
+        $materialImages = $this->materialImages();
         $existingImg  = $exerciseId > 0 ? $images->getStoredPath($db, $exerciseId) : '';
 
         $files     = Factory::getApplication()->getInput()->files->get('jform', [], 'array');
         $imageFile = is_array($files['image_file'] ?? null) ? $files['image_file'] : [];
         $hasUpload = !empty($imageFile['tmp_name']) && (int) ($imageFile['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
+        $materialFiles = is_array($files['material_images'] ?? null) ? $files['material_images'] : [];
 
         $uploadedNewPath = '';
-        if ($hasUpload) {
-            $uploadedNewPath       = $images->upload($imageFile, (int) $preparedData['discipline_id']);
-            $preparedData['image'] = $uploadedNewPath;
-        } elseif (!empty($preparedData['remove_image'])) {
-            $preparedData['image'] = '';
-        } else {
-            $preparedData['image'] = $existingImg;
+        $uploadedMaterialPaths = [];
+        try {
+            if ($hasUpload) {
+                $uploadedNewPath       = $images->upload($imageFile, (int) $preparedData['discipline_id']);
+                $preparedData['image'] = $uploadedNewPath;
+            } elseif (!empty($preparedData['remove_image'])) {
+                $preparedData['image'] = '';
+            } else {
+                $preparedData['image'] = $existingImg;
+            }
+
+            foreach ($preparedData['material_items'] as &$materialItem) {
+                $formKey = (string) ($materialItem['form_key'] ?? '');
+                $fileData = is_array($materialFiles[$formKey] ?? null) ? $materialFiles[$formKey] : [];
+                $uploadedPath = $materialImages->upload($fileData, (int) $preparedData['discipline_id']);
+                if ($uploadedPath !== '') {
+                    $materialItem['image_path'] = $uploadedPath;
+                    $uploadedMaterialPaths[] = $uploadedPath;
+                }
+            }
+            unset($materialItem);
+        } catch (Throwable $exception) {
+            $images->deleteIfManaged($uploadedNewPath);
+            foreach ($uploadedMaterialPaths as $path) {
+                $materialImages->deleteIfUnreferenced($db, $path);
+            }
+            throw $exception;
         }
 
         $date = Factory::getDate()->toSql();
@@ -544,18 +579,24 @@ class ExerciseModel extends FormModel
             }
             $this->saveTranslations($exerciseId, $preparedData);
             $this->saveCustomTags($exerciseId, $preparedData);
-            $this->saveExerciseMaterials($exerciseId, $preparedData);
+            $oldMaterialImages = $this->saveExerciseMaterials($exerciseId, $preparedData);
             $db->transactionCommit();
         } catch (Throwable $exception) {
             $db->transactionRollback();
             // Roll back a newly uploaded file so failed saves leave no orphans.
             $images->deleteIfManaged($uploadedNewPath);
+            foreach ($uploadedMaterialPaths as $path) {
+                $materialImages->deleteIfUnreferenced($db, $path);
+            }
             throw $exception;
         }
 
         // Remove the previous file only after the DB transaction commits.
         if ($existingImg !== '' && $existingImg !== (string) $preparedData['image']) {
             $images->deleteIfManaged($existingImg);
+        }
+        foreach (array_unique($oldMaterialImages) as $path) {
+            $materialImages->deleteIfUnreferenced($db, $path);
         }
 
         $this->item = $this->discipline = null;
@@ -685,12 +726,14 @@ class ExerciseModel extends FormModel
         }
     }
 
-    /** Replaces this exercise's links to discipline-scoped material records. */
-    protected function saveExerciseMaterials(int $exerciseId, array $data): void
+    /** Saves exercise links and submitted translations to discipline-scoped materials. */
+    protected function saveExerciseMaterials(int $exerciseId, array $data): array
     {
         $db   = $this->getDatabase();
         $meta = $this->metadata();
+        $images = $this->materialImages();
         $disciplineId = (int) ($data['discipline_id'] ?? 0);
+        $replacedImages = [];
         $db->setQuery(
             $db->createQuery()
                 ->delete($db->quoteName('#__dc_exercise_material_map'))
@@ -712,26 +755,45 @@ class ExerciseModel extends FormModel
                 $defaultLang = (string) array_key_first($cleanTrans);
             }
 
-            $materialId = 0;
-            foreach ($cleanTrans as $language => $title) {
-                $materialId = (int) $db->setQuery(
+            $materialId = (int) ($item['id'] ?? 0);
+            $wasExplicitlySelected = $materialId > 0;
+            $createdMaterial = false;
+
+            if ($materialId > 0) {
+                $belongsToDiscipline = (int) $db->setQuery(
                     $db->createQuery()
-                        ->select('m.id')
-                        ->from($db->quoteName('#__dc_exercise_materials', 'm'))
-                        ->innerJoin(
-                            $db->quoteName('#__dc_exercise_materials_lang', 'ml')
-                            . ' ON ml.material_id = m.id'
-                        )
-                        ->where('m.discipline_id = :discipline_id')
-                        ->where('ml.language = :language')
-                        ->where('LOWER(ml.title) = LOWER(:title)')
-                        ->order('m.id ASC')
+                        ->select('COUNT(*)')
+                        ->from($db->quoteName('#__dc_exercise_materials'))
+                        ->where('id = :material_id')
+                        ->where('discipline_id = :discipline_id')
+                        ->bind(':material_id', $materialId, ParameterType::INTEGER)
                         ->bind(':discipline_id', $disciplineId, ParameterType::INTEGER)
-                        ->bind(':language', $language, ParameterType::STRING)
-                        ->bind(':title', $title, ParameterType::STRING)
-                )->loadResult();
-                if ($materialId > 0) {
-                    break;
+                )->loadResult() > 0;
+
+                if (!$belongsToDiscipline) {
+                    throw new RuntimeException(Text::_('COM_DISCIPLINECOACH_EXERCISE_MATERIAL_INVALID'), 400);
+                }
+            } else {
+                foreach ($cleanTrans as $language => $title) {
+                    $materialId = (int) $db->setQuery(
+                        $db->createQuery()
+                            ->select('m.id')
+                            ->from($db->quoteName('#__dc_exercise_materials', 'm'))
+                            ->innerJoin(
+                                $db->quoteName('#__dc_exercise_materials_lang', 'ml')
+                                . ' ON ml.material_id = m.id'
+                            )
+                            ->where('m.discipline_id = :discipline_id')
+                            ->where('ml.language = :language')
+                            ->where('LOWER(ml.title) = LOWER(:title)')
+                            ->order('m.id ASC')
+                            ->bind(':discipline_id', $disciplineId, ParameterType::INTEGER)
+                            ->bind(':language', $language, ParameterType::STRING)
+                            ->bind(':title', $title, ParameterType::STRING)
+                    )->loadResult();
+                    if ($materialId > 0) {
+                        break;
+                    }
                 }
             }
 
@@ -739,29 +801,64 @@ class ExerciseModel extends FormModel
                 $materialRow = (object) [
                     'discipline_id'    => $disciplineId,
                     'default_language' => $defaultLang,
+                    'image'            => trim((string) ($item['image_path'] ?? '')),
                 ];
                 $db->insertObject('#__dc_exercise_materials', $materialRow);
                 $materialId = (int) $db->insertid();
                 if ($materialId <= 0) {
                     throw new RuntimeException(Text::_('COM_DISCIPLINECOACH_EXERCISE_SAVE_FAILED'), 500);
                 }
+                $createdMaterial = true;
+            }
+
+            $uploadedImagePath = trim((string) ($item['image_path'] ?? ''));
+            if ($uploadedImagePath !== '') {
+                $existingImagePath = $images->getStoredPath($db, $materialId);
+                if ($existingImagePath !== '' && $existingImagePath !== $uploadedImagePath) {
+                    $replacedImages[] = $existingImagePath;
+                }
+                if ($existingImagePath !== $uploadedImagePath) {
+                    $materialRow = (object) ['id' => $materialId, 'image' => $uploadedImagePath];
+                    $db->updateObject('#__dc_exercise_materials', $materialRow, 'id');
+                }
+            }
+
+            if ($wasExplicitlySelected || $createdMaterial) {
                 foreach ($cleanTrans as $language => $title) {
+                    $translationId = (int) $db->setQuery(
+                        $db->createQuery()
+                            ->select('id')
+                            ->from($db->quoteName('#__dc_exercise_materials_lang'))
+                            ->where('material_id = :material_id')
+                            ->where('language = :language')
+                            ->bind(':material_id', $materialId, ParameterType::INTEGER)
+                            ->bind(':language', $language, ParameterType::STRING)
+                    )->loadResult();
                     $langRow = (object) [
                         'material_id' => $materialId,
                         'language'    => $language,
                         'title'       => $title,
                     ];
-                    $db->insertObject('#__dc_exercise_materials_lang', $langRow);
+
+                    if ($translationId > 0) {
+                        $langRow->id = $translationId;
+                        $db->updateObject('#__dc_exercise_materials_lang', $langRow, 'id');
+                    } else {
+                        $db->insertObject('#__dc_exercise_materials_lang', $langRow);
+                    }
                 }
             }
 
             $mapRow = (object) [
                 'exercise_id' => $exerciseId,
                 'material_id' => $materialId,
+                'quantity'    => (int) ($item['quantity'] ?? 0),
                 'ordering'    => $ordering++,
             ];
             $db->insertObject('#__dc_exercise_material_map', $mapRow);
         }
+
+        return $replacedImages;
     }
 
     /** Returns the primary key of an existing exercise translation row, or 0. */
@@ -778,6 +875,12 @@ class ExerciseModel extends FormModel
     private function images(): ExerciseImageService
     {
         return $this->imageService ??= new ExerciseImageService();
+    }
+
+    /** Returns the lazy-loaded material image service. */
+    private function materialImages(): MaterialImageService
+    {
+        return $this->materialImageService ??= new MaterialImageService();
     }
 
     /** Returns the lazy-loaded metadata helper bound to the current database. */
